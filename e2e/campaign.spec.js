@@ -51,6 +51,18 @@ async function checkLayout(page, name) {
   await page.screenshot({ path: `test-results/shots/${name}.png`, fullPage: true });
 }
 
+/** Opens one of a signed-in person's screens. Only one of the Admin's two menus is ever visible. */
+const go = (page, view) => page.locator(`nav a[href="#${view}"]:visible`).click();
+
+async function checkBottomBar(page, labels) {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const bar = page.getByRole("navigation", { name: "Menu" });
+  await expect(bar.getByRole("listitem")).toHaveText(labels);
+  const box = await bar.boundingBox();
+  expect(Math.round(box.y + box.height)).toBe(800);
+  for (const tab of await bar.getByRole("listitem").all()) expect((await tab.boundingBox()).height).toBeGreaterThanOrEqual(44);
+}
+
 const row = (page, text) => page.getByRole("listitem").filter({ hasText: text });
 
 test("the whole campaign, from first invitation to a verified prayer", async ({ browser, request }) => {
@@ -59,14 +71,19 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
 
   await test.step("Admin signs up, starts a cycle and authorizes a mentor", async () => {
     await acceptInvite(admin, await linkFor(request, "admin@example.com"));
+    await checkBottomBar(admin, ["Overview", "Mentors", "Participants", "Campaign", "More"]);
+    await go(admin, "campaign");
     await admin.getByLabel("Start date").fill(today());
     await admin.getByRole("button", { name: "Start the campaign" }).click();
     await expect(admin.getByText("Cycle 1")).toBeVisible();
-    await admin.getByRole("tab", { name: "Mentors" }).click();
+    await go(admin, "mentors");
     await admin.getByLabel("Name").fill("Mentor One");
     await admin.getByLabel("Email").fill("mentor@example.com");
     await admin.getByRole("button", { name: "Authorize a mentor" }).click();
     await expect(row(admin, "Mentor One")).toContainText("Invitation pending");
+    await admin.getByRole("button", { name: "More" }).click();
+    await admin.getByRole("dialog").getByRole("link", { name: "Audit log" }).click();
+    await expect(admin.getByText("MENTOR_AUTHORIZED")).toBeVisible();
   });
 
   await test.step("Mentor joins, adds a child and records Fajr", async () => {
@@ -74,14 +91,14 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await mentor.getByLabel("Name").fill("আব্দুল্লাহ ক্ষিপ্র");
     await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 10}-01-01`);
     await mentor.getByRole("button", { name: "Add participant" }).click();
-    await mentor.getByRole("button", { name: "Open", exact: true }).click();
-    await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
+    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
+    await row(mentor.getByRole("dialog"), "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
     await expect(mentor.getByRole("alert").filter({ hasText: "consent" })).toBeVisible();
 
     // Consent is recorded by the Admin, never the mentor
     await admin.reload();
-    await admin.getByRole("tab", { name: "Participants" }).click();
+    await go(admin, "people");
     await expect(admin.getByText("Consent needed")).toBeVisible();
     await expect(admin.getByRole("button", { name: "Activation code" })).toBeHidden();
     await admin.getByRole("button", { name: "Consent", exact: true }).click();
@@ -92,14 +109,14 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(admin.getByText("Consent needed")).toBeHidden();
 
     await mentor.reload();
-    await mentor.getByRole("button", { name: "Open", exact: true }).click();
-    await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
+    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
+    await row(mentor.getByRole("dialog"), "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    await expect(row(mentor, "Fajr")).toContainText("Verified");
+    await expect(row(mentor.getByRole("dialog"), "Fajr")).toContainText("Verified");
   });
 
   await test.step("A child who is too old is refused", async () => {
-    await mentor.getByRole("button", { name: "Back" }).click();
+    await mentor.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await mentor.getByLabel("Name").fill("Older");
     await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 17}-01-01`);
     await mentor.getByRole("button", { name: "Add participant" }).click();
@@ -109,7 +126,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
   let lines;
   await test.step("Admin issues a code; the child activates and keeps their history", async () => {
     await admin.reload();
-    await admin.getByRole("tab", { name: "Participants" }).click();
+    await go(admin, "people");
     await admin.getByRole("button", { name: "Activation code" }).click();
     const codes = admin.getByRole("dialog").locator("p.font-mono");
     await expect(codes).toHaveCount(2);
@@ -120,7 +137,8 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await child.getByLabel(/New password/).fill("my password");
     await child.getByRole("button", { name: "Activate account" }).click();
     await expect(row(child, "Fajr")).toContainText("Verified");
-    await child.getByRole("link", { name: "Ranking" }).click();
+    await checkBottomBar(child, ["Home", "Progress", "Ranking", "Profile"]);
+    await go(child, "ranking");
     const top = row(child, "(you)");
     await expect(top).toContainText(/P-[A-Z2-9]{5}/);
     await expect(child.getByText("আব্দুল্লাহ ক্ষিপ্র")).toHaveCount(0); // never a real name
@@ -133,21 +151,32 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await child.reload();
     await expect(top).toContainText("Falcon");
     await checkLayout(child, "child-ranking-en");
-    for (const name of ["Qaza", "Prayers"]) {
-      await child.getByRole("link", { name }).click();
-      await expect(child.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
-    }
+    await go(child, "progress");
     await expect(child.getByLabel("Date")).toBeVisible();
-    await child.getByRole("link", { name: "Home" }).click();
+    await go(child, "profile");
+    await expect(child.getByText("Falcon")).toBeVisible();
+    await child.getByRole("link", { name: "Settings" }).click();
+    const isDark = () => child.evaluate(() => document.documentElement.classList.contains("dark"));
+    await child.getByRole("button", { name: "Dark" }).click();
+    expect(await isDark()).toBe(true);
+    await child.reload();
+    await expect(child.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+    expect(await isDark()).toBe(true);
+    await child.getByRole("button", { name: "Light" }).click();
+    expect(await isDark()).toBe(false);
+    await child.getByRole("button", { name: "System" }).click();
+    await go(child, "home");
   });
 
   await test.step("The child's own entry counts only after the mentor accepts it", async () => {
     await row(child, "Asr").getByRole("button", { name: "Record" }).click();
     await child.getByRole("button", { name: "Home or elsewhere" }).click();
     await expect(row(child, "Asr")).toContainText("Waiting for mentor");
+    await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("1");
     await mentor.reload();
-    await mentor.getByRole("link", { name: "Verify" }).click();
+    await checkBottomBar(mentor, ["Home", "Verify", "Ranking", "Profile"]);
+    await go(mentor, "verify");
     await mentor.getByRole("button", { name: "Accept" }).click();
     await expect(mentor.getByText("Nothing here yet")).toBeVisible();
     await child.reload();
@@ -157,7 +186,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
   });
 
   await test.step("A mentor who lost their phone and password recovers both", async () => {
-    await admin.getByRole("tab", { name: "Mentors" }).click();
+    await go(admin, "mentors");
     await admin.getByRole("button", { name: "Lost phone" }).click();
     await admin.getByLabel(/checked who they are/).check();
     await admin.getByLabel("Reason").fill("Met in person");
@@ -165,8 +194,9 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await admin.getByRole("button", { name: "Send link" }).click();
     await expect(admin.getByRole("dialog")).toBeHidden();
 
+    await go(mentor, "profile");
     await mentor.getByRole("button", { name: "Sign out" }).click();
-    await expect(mentor.getByText("Who's signing in?")).toBeVisible();
+    await expect(mentor.locator("#sign-in")).toBeVisible();
     await checkLayout(mentor, "signin-en");
     await mentor.getByRole("button", { name: /^Mentor/ }).click();
     await mentor.getByRole("link", { name: /Forgot your password/ }).click();
@@ -192,11 +222,12 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
       await page.goto("/");
       await page.getByRole("button", { name: choice }).click();
       await page.getByLabel(/^Email/).fill(id);
-      await page.getByLabel("Password").fill(password);
+      await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
     };
+    await go(child, "profile");
     await child.getByRole("button", { name: "Sign out" }).click();
-    await expect(child.getByText("Who's signing in?")).toBeVisible();
+    await expect(child.locator("#sign-in")).toBeVisible();
     await signIn(child, /^Mentor/, "nobody@example.com", "my password");
     await expect(child.getByRole("alert").filter({ hasText: /./ })).toContainText("Couldn't sign you in");
     await signIn(child, /^User/, "mentor@example.com", "another long password");
@@ -213,12 +244,13 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
   await test.step("Admin reviews a mentor's history, suspends, restores and revokes", async () => {
     const line = row(admin, "Mentor One");
     await admin.reload();
-    await admin.getByRole("tab", { name: "Mentors" }).click();
+    await go(admin, "mentors");
     await expect(line).toContainText("Invitation accepted");
     await admin.getByRole("button", { name: "Suspend" }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Suspend" }).click();
     await expect(line).toContainText("Suspended");
     await mentor.reload();
-    await expect(mentor.getByText("Who's signing in?")).toBeVisible();
+    await expect(mentor.locator("#sign-in")).toBeVisible();
     await line.getByRole("button", { name: "Reinstate" }).click();
     await line.getByRole("button", { name: "Revoke" }).click();
     await admin.getByLabel("Reason").fill("Browser test");
@@ -237,6 +269,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
   await test.step("Bangla, and every screen size", async () => {
     await child.getByRole("button", { name: "বাংলা" }).click();
     await expect(child.getByText("ফজর", { exact: true })).toBeVisible();
+    await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("২");
     expect(await child.evaluate(() => document.documentElement.lang)).toBe("bn");
     const family = await child.evaluate(() => getComputedStyle(document.body).fontFamily);
@@ -251,7 +284,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
   });
 
   await test.step("Deleting takes two confirmations", async () => {
-    await admin.getByRole("tab", { name: "অংশগ্রহণকারী" }).click();
+    await go(admin, "people");
     await admin.getByRole("button", { name: "মুছুন" }).click();
     await admin.getByRole("button", { name: "এগিয়ে যান" }).click();
     await admin.getByLabel(/DELETE/).fill("DELETE");
@@ -259,7 +292,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await admin.getByRole("dialog").getByRole("button", { name: "মুছুন" }).click();
     await expect(admin.getByRole("dialog")).toBeHidden();
     await child.reload();
-    await expect(child.getByText("কে সাইন ইন করছেন?")).toBeVisible();
+    await expect(child.locator("#sign-in")).toBeVisible();
   });
 
   expect(problems).toEqual([]);
@@ -269,7 +302,7 @@ test("the offline page works, and no personal data is ever cached", async ({ pag
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await expect(page.getByText("কে সাইন ইন করছেন?")).toBeVisible();
+  await expect(page.locator("#sign-in")).toBeVisible();
   const cached = await page.evaluate(async () => {
     const c = await caches.open("salah40-v1");
     return (await c.keys()).map((r) => new URL(r.url).pathname);
@@ -299,7 +332,7 @@ test("a visitor sees the hero in both languages, above a working sign-in", async
   await expect(page.getByText("মেন্টরের যাচাই করা উপস্থিতি")).toBeVisible();
   await expect(page.getByRole("link", { name: "ফেসবুক পেজ" })).toBeVisible();
   await page.getByRole("button", { name: /^ব্যবহারকারী/ }).click();
-  await expect(page.getByLabel("পাসওয়ার্ড")).toBeVisible();
+  await expect(page.getByLabel("পাসওয়ার্ড", { exact: true })).toBeVisible();
   await expect(title).toHaveCount(1);
   await checkLayout(page, "public-bn");
   expect(problems).toEqual([]);
