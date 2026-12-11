@@ -7,7 +7,7 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: "http://localhost:3100", channel: "chrome", timezoneId: "Asia/Dhaka", trace: "off" },
   webServer: [
-    { command: "node scripts/e2e-server.js", cwd: "../salah40-server", url: "http://127.0.0.1:4101", timeout: 60_000 },
+    { command: "node scripts/e2e-server.js", cwd: "../salah40-server", url: "http://127.0.0.1:4100/api/health", timeout: 60_000 },
     {
       command: "npm run build && npx next start -p 3100",
       url: "http://localhost:3100/manifest.webmanifest",

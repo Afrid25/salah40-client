@@ -5,6 +5,7 @@ import { Field, Form } from "@/components/parts";
 import { api } from "@/lib/api";
 import { useAction, useText } from "@/lib/hooks";
 
+/** Undoes a withdrawal. Consent first comes from the mentor, when they create the child's login. */
 function GrantForm({ path, today, done }) {
   const { t } = useText();
   const action = useAction();
@@ -44,18 +45,20 @@ function ManageForms({ path, person, done }) {
   );
 }
 
+const HELP = { NONE: "consentFromMentor", GRANTED: "consentGiven", WITHDRAWN: "consentWithdrawn" };
+
 export function ConsentDialog({ person, today, close, done }) {
   const { t } = useText();
   const path = `/admin/participants/${person._id}/consent`;
-  const granted = person.consentStatus === "GRANTED";
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="leading-relaxed">{person.displayName}</DialogTitle>
-          <DialogDescription className="leading-relaxed">{t(granted ? "consentGiven" : "consentNeededHelp")}</DialogDescription>
+          <DialogDescription className="leading-relaxed">{t(HELP[person.consentStatus])}</DialogDescription>
         </DialogHeader>
-        {granted ? <ManageForms path={path} person={person} done={done} /> : <GrantForm path={path} today={today} done={done} />}
+        {person.consentStatus === "GRANTED" && <ManageForms path={path} person={person} done={done} />}
+        {person.consentStatus === "WITHDRAWN" && <GrantForm path={path} today={today} done={done} />}
       </DialogContent>
     </Dialog>
   );

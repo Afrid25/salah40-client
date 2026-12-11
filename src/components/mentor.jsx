@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronRight, Search, Settings as SettingsIcon, X } from "lucide-react";
+import { ChildLogin } from "@/components/child-login";
 import { Empty, ErrorNote, Field, Form, Loaded, Panel } from "@/components/parts";
 import { AddParticipant, useCycles } from "@/components/participants";
 import { TodayDots } from "@/components/prayer-day";
@@ -88,7 +89,10 @@ function ChildSheet({ enrollment, today, close }) {
           </div>
           <Button variant="ghost" onClick={close}><X aria-hidden="true" />{t("close")}</Button>
         </SheetHeader>
-        <div className="p-4"><Progress enrollmentId={enrollment._id} today={today} role="MENTOR" /></div>
+        <div className="grid gap-4 p-4">
+          <ChildLogin enrollmentId={enrollment._id} />
+          <Progress enrollmentId={enrollment._id} today={today} role="MENTOR" />
+        </div>
       </SheetContent>
     </Sheet>
   );

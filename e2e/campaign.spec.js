@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PASSWORD = "correct horse battery";
+const NEW_PASSWORD = "another good password";
 const USERNAME = "blue.falcon";
 const GOOGLE = "https://accounts.google.com/**";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
@@ -75,7 +76,7 @@ async function checkBottomBar(page, labels) {
 
 const row = (page, text) => page.getByRole("listitem").filter({ hasText: text });
 
-test("the whole campaign, from first sign-in to a verified prayer", async ({ browser, request }) => {
+test("the whole campaign, from first sign-in to a verified prayer", async ({ browser }) => {
   const problems = [];
   const [admin, mentor, child] = [await person(browser, problems), await person(browser, problems), await person(browser, problems)];
 
@@ -106,20 +107,42 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
     await expect(mentor.getByRole("alert").filter({ hasText: "consent" })).toBeVisible();
 
-    // Consent is recorded by the Admin, never the mentor
+    // Consent is the mentor's tick when they create the login; the Admin only sees that it is missing
     await admin.reload();
     await go(admin, "people");
     await expect(admin.getByText("Consent needed")).toBeVisible();
     await admin.getByRole("button", { name: "Consent", exact: true }).click();
-    await checkLayout(admin, "consent-en");
-    await admin.getByLabel("Date on the form").fill(today());
-    await admin.getByLabel(/checked the signed form/).check();
-    await admin.getByRole("button", { name: "Record consent" }).click();
-    await expect(admin.getByText("Consent needed")).toBeHidden();
+    await expect(admin.getByText("when creating the child's login")).toBeVisible();
+    await expect(admin.getByRole("button", { name: "Record consent" })).toHaveCount(0);
+    await admin.getByRole("button", { name: "Close", exact: true }).click();
 
-    await mentor.reload();
-    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
-    await row(mentor.getByRole("dialog"), "Fajr").getByRole("button", { name: "Record" }).click();
+    const sheet = mentor.getByRole("dialog", { name: "আব্দুল্লাহ ক্ষিপ্র" });
+    const form = mentor.getByRole("dialog", { name: "Create a login" });
+    await sheet.getByRole("button", { name: "Create a login" }).click();
+    await form.getByLabel("Username").fill(USERNAME);
+    await form.getByLabel("Password", { exact: true }).fill("short12");
+    await form.getByRole("button", { name: "Confirm" }).click();
+    expect(await form.getByLabel("Password", { exact: true }).evaluate((e) => e.validity.tooShort)).toBe(true);
+    await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await form.getByRole("button", { name: "Show password" }).click();
+    await expect(form.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+    await form.getByRole("button", { name: "Confirm" }).click(); // stopped: the consent box is not ticked
+    expect(await form.getByRole("checkbox").evaluate((e) => e.validity.valueMissing)).toBe(true);
+    await checkLayout(mentor, "create-login-en");
+    await form.getByLabel("The guardian has given consent").check();
+    await form.getByRole("button", { name: "Confirm" }).click();
+
+    const made = mentor.getByRole("dialog", { name: "Login created" });
+    await expect(made).toContainText(USERNAME);
+    await expect(made).toContainText("won't be shown again");
+    await expect(made).not.toContainText(PASSWORD);
+    await mentor.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await made.getByRole("button", { name: "Copy username" }).click();
+    await expect(made.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await mentor.evaluate(() => navigator.clipboard.readText())).toBe(USERNAME);
+    await checkLayout(mentor, "login-created-en");
+    await made.getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect(sheet).toContainText(`Username: ${USERNAME}`);
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
     await expect(row(mentor.getByRole("dialog"), "Fajr")).toContainText("Verified");
   });
@@ -132,9 +155,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await expect(mentor.getByRole("alert").filter({ hasText: "7–15" })).toBeVisible();
   });
 
-  await test.step("The child gets a login and keeps their history", async () => {
-    const res = await request.post(`http://127.0.0.1:4101/?${new URLSearchParams({ username: USERNAME, password: PASSWORD })}`);
-    expect(res.status(), await res.text()).toBe(200);
+  await test.step("The child signs in and finds their history", async () => {
     await userSignIn(child, USERNAME, PASSWORD);
     await expect(row(child, "Fajr")).toContainText("Verified");
     await checkBottomBar(child, ["Home", "Progress", "Ranking", "Profile"]);
@@ -185,6 +206,44 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await expect(child.getByTestId("home")).toContainText("1");
   });
 
+  await test.step("The mentor resets the child's password, which signs the child out", async () => {
+    await go(mentor, "home");
+    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
+    await mentor.getByRole("button", { name: "Reset password" }).click();
+    const form = mentor.getByRole("dialog", { name: "Reset password" });
+    await expect(form).toContainText("signed out everywhere");
+    await form.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
+    await checkLayout(mentor, "reset-password-en");
+    await form.getByRole("button", { name: "Confirm" }).click();
+    await mentor.getByRole("dialog", { name: "Password changed" }).getByRole("button", { name: "Close", exact: true }).first().click();
+
+    // A second child cannot have the same username
+    const sheet = mentor.getByRole("dialog", { name: "আব্দুল্লাহ ক্ষিপ্র" });
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await mentor.getByLabel("Name").fill("Second Child");
+    await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 9}-01-01`);
+    await mentor.getByRole("button", { name: "Add participant" }).click();
+    await mentor.getByRole("button", { name: "Second Child" }).click();
+    await mentor.getByRole("button", { name: "Create a login" }).click();
+    const create = mentor.getByRole("dialog", { name: "Create a login" });
+    await create.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await create.getByRole("checkbox").check();
+    for (const [username, message] of [["second.child", "can't be their full name"], [USERNAME, "username is taken"]]) {
+      await create.getByLabel("Username").fill(username);
+      await create.getByRole("button", { name: "Confirm" }).click();
+      await expect(create.getByRole("alert")).toContainText(message);
+    }
+    await create.getByRole("button", { name: "Close" }).click();
+    await mentor.getByRole("dialog", { name: "Second Child" }).getByRole("button", { name: "Close" }).click();
+
+    await child.reload();
+    await expect(child.locator("#sign-in")).toBeVisible();
+    await userSignIn(child, USERNAME, PASSWORD);
+    await expect(alert(child)).toContainText("Check your username and password");
+    await userSignIn(child, USERNAME, NEW_PASSWORD);
+    await expect(row(child, "Fajr")).toContainText("Verified");
+  });
+
   await test.step("The tab chosen at sign-in gives nobody extra access", async () => {
     for (const page of [child, mentor]) {
       await go(page, "profile");
@@ -209,7 +268,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     }
     await userSignIn(child, "someone.else", "wrong password"); // locks even though no such account exists
     await expect(alert(child)).toContainText("15 minutes");
-    await userSignIn(child, USERNAME, PASSWORD);
+    await userSignIn(child, USERNAME, NEW_PASSWORD);
     await expect(row(child, "Fajr")).toContainText("Verified");
     await mentorSignIn(mentor, "mentor@example.com");
     await expect(mentor.getByRole("link", { name: "Verify" })).toBeVisible();
@@ -232,7 +291,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await admin.getByLabel("Reason").fill("Browser test");
     await admin.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
     await expect(line).toContainText("Revoked");
-    await expect(line).toContainText("1 need a new mentor");
+    await expect(line).toContainText("2 need a new mentor");
     await checkLayout(admin, "mentors-en");
     await line.getByRole("button", { name: "History" }).click();
     for (const text of ["Revoked", "Reinstated", "Suspended", "Authorized"]) await expect(admin.getByRole("dialog").getByText(text, { exact: true }).first()).toBeVisible();
@@ -261,7 +320,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
   await test.step("Deleting takes two confirmations", async () => {
     await go(admin, "people");
-    await admin.getByRole("button", { name: "মুছুন" }).click();
+    await row(admin, "আব্দুল্লাহ ক্ষিপ্র").getByRole("button", { name: "মুছুন" }).click();
     await admin.getByRole("button", { name: "এগিয়ে যান" }).click();
     await admin.getByLabel(/DELETE/).fill("DELETE");
     await admin.getByLabel("কারণ").fill("Browser test");
