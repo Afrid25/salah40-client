@@ -1,24 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import { CloudSun, House, Moon, Sun, Sunrise, Sunset } from "lucide-react";
+import { MosqueIcon } from "@/components/brand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ErrorNote, Field, Loaded } from "@/components/parts";
+import { ErrorNote, Field, Loaded, ProgressRing } from "@/components/parts";
+import { DayDots, placeKey, PRAYERS, readPrayer, StateMark, STATES } from "@/components/prayer-states";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
-export const PRAYERS = ["FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA"];
+const PRAYER_ICONS = { FAJR: Sunrise, DHUHR: Sun, ASR: CloudSun, MAGHRIB: Sunset, ISHA: Moon };
 const CHOICES = {
   mosqueJamaat: { kind: "ON_TIME", location: "MOSQUE", congregation: true },
   mosqueAlone: { kind: "ON_TIME", location: "MOSQUE", congregation: false },
   homePlace: { kind: "ON_TIME", location: "HOME", congregation: false },
   QAZA: { kind: "QAZA" },
 };
+const CAMPAIGN_CHOICES = Object.keys(CHOICES);
+const PERSONAL_CHOICES = ["mosqueJamaat", "mosqueAlone", "homePlace"];
 
-function label(t, p) {
-  if (p.kind === "QAZA") return t("QAZA");
-  if (p.location === "HOME") return t("homePlace");
-  return t(p.congregation ? "mosqueJamaat" : "mosqueAlone");
+/** Verified records, submissions still waiting, and any Qaza for one day. */
+async function loadDay(enrollmentId, date) {
+  const [day, qazas] = await Promise.all([
+    api.get(`/enrollments/${enrollmentId}/attendance?from=${date}&to=${date}`),
+    api.get(`/enrollments/${enrollmentId}/qaza`),
+  ]);
+  return { ...day, qazas: qazas.filter((q) => q.originalDate === date) };
 }
 
 function Choices({ prayer, choices, onPick, busy }) {
@@ -34,26 +42,37 @@ function Choices({ prayer, choices, onPick, busy }) {
   );
 }
 
-function PrayerRow({ prayer, saved, pending, choices, onPick, busy }) {
+function Place({ known }) {
+  const { t } = useText();
+  const Icon = known.location === "HOME" ? House : MosqueIcon;
+  return (
+    <span className="flex items-center gap-1.5">
+      {known.kind !== "QAZA" && <Icon aria-hidden="true" className="size-4 shrink-0" />}{t(placeKey(known))}
+    </span>
+  );
+}
+
+function PrayerCard({ prayer, day, choices, onPick, busy }) {
   const { t } = useText();
   const [open, setOpen] = useState(false);
-  const known = saved ?? pending;
+  const { known, state } = readPrayer(prayer, day);
+  const Icon = PRAYER_ICONS[prayer];
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
-      <span className="text-lg font-medium leading-relaxed">{t(prayer)}</span>
-      {known ? (
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="leading-relaxed">{label(t, known)}</span>
-          {saved?.late && <Badge variant="outline">{t("late")}</Badge>}
-          {"verification" in known || pending ? <Badge variant={pending ? "secondary" : "default"}>{t(pending ? "waiting" : "verified")}</Badge> : null}
-        </span>
-      ) : (
-        <span className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{t("notReported")}</span>
-          <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t("record")}</Button>
-        </span>
-      )}
-      {!known && open && <Choices prayer={prayer} choices={choices} busy={busy} onPick={(c) => onPick(c, () => setOpen(false))} />}
+    <li className="grid gap-3 rounded-xl border bg-card p-3">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-info"><Icon aria-hidden="true" className="size-6" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-base leading-relaxed font-semibold">{t(prayer)}</p>
+          <div className="flex flex-wrap items-center gap-x-2 text-sm leading-relaxed text-muted-foreground">
+            {known && state !== "qazaDue" && <Place known={known} />}
+            {known?.late && <Badge variant="outline">{t("late")}</Badge>}
+            <span className={known && STATES[state].color}>{t(STATES[state].label)}</span>
+          </div>
+        </div>
+        {!known && <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t("record")}</Button>}
+        <StateMark state={state} />
+      </div>
+      {!known && open && <Choices prayer={prayer} choices={choices} busy={busy} onPick={(choice) => onPick(choice, () => setOpen(false))} />}
     </li>
   );
 }
@@ -64,13 +83,11 @@ function DayList({ day, choices, save, reload }) {
     if (await action.run(() => save(prayer, choice))) done();
     reload();
   }
-  const find = (list, prayer) => list.find((r) => r.prayer === prayer);
   return (
     <>
-      <ul className="divide-y">
+      <ul className="grid gap-2">
         {PRAYERS.map((p) => (
-          <PrayerRow key={p} prayer={p} saved={find(day.records, p)} pending={find(day.pending, p)} choices={choices} busy={action.busy}
-            onPick={(choice, done) => pick(p, choice, done)} />
+          <PrayerCard key={p} prayer={p} day={day} choices={choices} busy={action.busy} onPick={(choice, done) => pick(p, choice, done)} />
         ))}
       </ul>
       <ErrorNote error={action.error} />
@@ -88,26 +105,40 @@ function DatePicker({ date, setDate, min, max }) {
   );
 }
 
-const withVerified = (list) => list.map((r) => ({ ...r, verification: "VERIFIED" }));
+function DaySummary({ date, isToday, day }) {
+  const { t, num, day: showDay } = useText();
+  const states = PRAYERS.map((p) => readPrayer(p, day).state);
+  const verified = states.filter((s) => s === "verified").length;
+  const waiting = states.filter((s) => s === "waiting").length;
+  return (
+    <div className="flex items-center gap-4">
+      <ProgressRing value={verified} max={PRAYERS.length} label={t("verifiedOf", { n: verified, total: PRAYERS.length })} className="size-24">
+        <span className="text-2xl font-bold">{num(verified)}/{num(PRAYERS.length)}</span>
+      </ProgressRing>
+      <div>
+        <h2 className="text-lg leading-relaxed font-semibold">{t(isToday ? "todayProgress" : "dayProgress")}</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{showDay(date)}</p>
+        {waiting > 0 && <p className="text-sm leading-relaxed text-late">{t("waitingCount", { n: waiting })}</p>}
+      </div>
+    </div>
+  );
+}
 
-/** One day's five prayers for a campaign participant. `isLatestOnly` hides the choice of another day. */
-export function CampaignDay({ enrollmentId, today, cycle, isLatestOnly = false, onSaved }) {
+/** One day's five prayers for a campaign participant. `isSummary` shows the latest day alone, with its total. */
+export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onSaved }) {
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
-  const { day: showDay } = useText();
-  const day = useLoad(`${enrollmentId}|${date}`, async () => {
-    const d = await api.get(`/enrollments/${enrollmentId}/attendance?from=${date}&to=${date}`);
-    return { ...d, records: withVerified(d.records) };
-  });
+  const day = useLoad(`${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
   const save = (prayer, choice) => api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: crypto.randomUUID() });
   return (
     <>
-      {isLatestOnly
-        ? <p className="leading-relaxed text-muted-foreground">{showDay(date)}</p>
-        : <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />}
-      <Loaded from={day}>
-        {(d) => <DayList key={date} day={d} choices={Object.keys(CHOICES)} save={save} reload={() => { day.reload(); onSaved?.(); }} />}
-      </Loaded>
+      {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />}
+      <Loaded from={day}>{(d) => (
+        <>
+          {isSummary && <DaySummary date={date} isToday={date === today} day={d} />}
+          <DayList key={date} day={d} choices={CAMPAIGN_CHOICES} save={save} reload={() => { day.reload(); onSaved?.(); }} />
+        </>
+      )}</Loaded>
     </>
   );
 }
@@ -119,8 +150,13 @@ export function PersonalDay({ data, reload }) {
   return (
     <>
       <DatePicker date={date} setDate={setDate} max={data.today} />
-      <DayList key={date} day={{ records: data.prayers.filter((p) => p.date === date), pending: [] }} save={save} reload={reload}
-        choices={["mosqueJamaat", "mosqueAlone", "homePlace"]} />
+      <DayList key={date} day={{ records: data.prayers.filter((p) => p.date === date), isPersonal: true }} save={save} reload={reload} choices={PERSONAL_CHOICES} />
     </>
   );
+}
+
+/** One day's marks for a child in a mentor's list. Room is kept, so the list does not jump. */
+export function TodayDots({ enrollmentId, date }) {
+  const day = useLoad(`dots|${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
+  return <span className="block h-5">{day.data && <DayDots day={day.data} />}</span>;
 }
