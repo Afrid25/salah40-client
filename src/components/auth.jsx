@@ -2,52 +2,59 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AtSign, LockKeyhole, Mail, ShieldCheck, UserCheck, UserRound } from "lucide-react";
+import { LogoMark } from "@/components/brand";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ErrorNote, Field, Form, Loaded, Panel } from "@/components/parts";
+import { Card, CardContent } from "@/components/ui/card";
+import { ErrorNote, Field, Form, Loaded, Panel, PasswordField, Segmented } from "@/components/parts";
 import { api, signOut } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
 const ACCOUNT_TYPES = {
-  USER: { label: "userAccount", help: "userAccountHelp", loginId: "loginId" },
-  MENTOR: { label: "mentorAccount", help: "mentorAccountHelp", loginId: "email" },
-  ADMIN: { label: "adminAccount", help: "adminAccountHelp", loginId: "email" },
+  USER: { label: "userAccount", icon: UserRound, loginId: "loginId", idIcon: AtSign },
+  MENTOR: { label: "mentorAccount", icon: UserCheck, loginId: "email", idIcon: Mail },
+  ADMIN: { label: "adminAccount", icon: ShieldCheck, loginId: "email", idIcon: Mail },
 };
+const PUBLIC_TYPES = ["USER", "MENTOR"];
 
-/** Asks who is signing in. The server decides the real role; a wrong choice only fails to sign in. */
-function ChooseAccount({ onChoose }) {
+/** Children ask their mentor for help. Staff can still reset their own password by email. */
+function SignInHelp({ isUser }) {
   const { t } = useText();
+  if (!isUser) return <Link href="/forgot-password" className={buttonVariants({ variant: "link" })}>{t("forgotPassword")}</Link>;
   return (
-    <Panel title={t("whoAreYou")}>
-      {["USER", "MENTOR"].map((type) => (
-        <button key={type} type="button" onClick={() => onChoose(type)} className="grid min-h-20 gap-1 rounded-xl border-2 p-4 text-left hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-          <span className="text-lg font-semibold leading-relaxed">{t(ACCOUNT_TYPES[type].label)}</span>
-          <span className="text-sm leading-relaxed text-muted-foreground">{t(ACCOUNT_TYPES[type].help)}</span>
-        </button>
-      ))}
-      <Button variant="link" onClick={() => onChoose("ADMIN")}>{t("adminSignIn")}</Button>
-    </Panel>
+    <div className="grid justify-items-center gap-1 text-center">
+      <p className="text-sm leading-relaxed text-muted-foreground">{t("askMentor")}</p>
+      <Link href="/activate" className={buttonVariants({ variant: "link" })}>{t("haveCode")}</Link>
+    </div>
   );
 }
 
-export function SignIn({ onDone }) {
+/** The server decides the real role; a wrong choice of type only fails to sign in. */
+export function SignIn({ onDone, types = PUBLIC_TYPES }) {
   const { t } = useText();
   const action = useAction();
-  const [type, setType] = useState(null);
-  if (!type) return <ChooseAccount onChoose={setType} />;
+  const [type, setType] = useState(types[0]);
   const account = ACCOUNT_TYPES[type];
   const isUser = type === "USER";
+  const choose = (next) => { action.clear(); setType(next); };
   return (
-    <Panel title={`${t("signIn")}: ${t(account.label)}`}>
-      <p className="leading-relaxed text-muted-foreground">{t(account.help)}</p>
-      <Form key={type} action={action} submitLabel={t("signIn")} onSubmit={async (v) => { await api.post("/legacy-auth/login", { ...v, accountType: type }); onDone(); }}>
-        <Field label={t(account.loginId)} name="loginId" type={isUser ? "text" : "email"} autoComplete="username" autoCapitalize="none" required />
-        <Field label={t("password")} name="password" type="password" autoComplete="current-password" required />
-      </Form>
-      {isUser
-        ? <Link href="/activate" className={buttonVariants({ variant: "link" })}>{t("haveCode")}</Link>
-        : <Link href="/forgot-password" className={buttonVariants({ variant: "link" })}>{t("forgotPassword")}</Link>}
-      <Button variant="ghost" onClick={() => { action.clear(); setType(null); }}>{t("back")}</Button>
-    </Panel>
+    <Card className="[--card-spacing:--spacing(6)]">
+      <CardContent className="grid gap-5">
+        <div className="grid justify-items-center gap-2">
+          <LogoMark className="size-16 rounded-2xl" />
+          <h2 className="text-xl leading-relaxed font-bold">{t("signInTitle")}</h2>
+        </div>
+        {types.length > 1 && (
+          <Segmented label={t("accountType")} value={type} onChange={choose}
+            options={types.map((value) => ({ value, label: t(ACCOUNT_TYPES[value].label), icon: ACCOUNT_TYPES[value].icon }))} />
+        )}
+        <Form key={type} action={action} submitLabel={t("signIn")} onSubmit={async (v) => { await api.post("/legacy-auth/login", { ...v, accountType: type }); onDone(); }}>
+          <Field label={t(account.loginId)} icon={account.idIcon} name="loginId" type={isUser ? "text" : "email"} autoComplete="username" autoCapitalize="none" required />
+          <PasswordField label={t("password")} icon={LockKeyhole} name="password" autoComplete="current-password" required />
+        </Form>
+        <SignInHelp isUser={isUser} />
+      </CardContent>
+    </Card>
   );
 }
 

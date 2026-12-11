@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const ORGANIZATION_FACEBOOK = "https://www.facebook.com/profile.php?id=61596996368020";
 const DEVELOPER = "MD Afrid Foisal Opu";
+const DEVELOPER_BIO = "Full-Stack Web Developer in Progress · CSE Student at IIUC";
 const DEVELOPER_LINKS = [
   { icon: Globe, label: "portfolio", href: "https://md-afrid-foisal-opu.xyz" },
   { icon: GitHubIcon, label: "gitHub", href: "https://github.com/Afrid25" },
@@ -37,12 +38,12 @@ function Organization() {
   );
 }
 
+/** In English in both languages, as the developer asked. */
 function Developer() {
-  const { t } = useText();
   return (
     <div className="text-sm leading-relaxed text-muted-foreground md:text-right">
-      <p>{t("developedBy")} <span lang="en" className="font-medium text-foreground">{DEVELOPER}</span></p>
-      <p className="text-xs leading-relaxed">{t("developerBio")}</p>
+      <p lang="en">Developed by <span className="font-medium text-foreground">{DEVELOPER}</span></p>
+      <p lang="en" className="text-xs leading-relaxed">{DEVELOPER_BIO}</p>
       {/* Pulled out so the icons, not their padding, line up with the text. */}
       <ul className="-ml-3 flex md:-mr-3 md:ml-0 md:justify-end">
         {DEVELOPER_LINKS.map((link) => <li key={link.label}><IconLink {...link} /></li>)}

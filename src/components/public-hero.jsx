@@ -1,6 +1,8 @@
 "use client";
 
 import { CalendarCheck, UserCheck, Users } from "lucide-react";
+import { Wordmark } from "@/components/brand";
+import { MosqueScene } from "@/components/mosque-scene";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useText } from "@/lib/hooks";
@@ -12,22 +14,23 @@ const FEATURES = [
   { icon: CalendarCheck, title: "featureStreak", help: "featureStreakHelp" },
 ];
 
-function HeroText() {
+function Hero() {
   const { t } = useText();
   return (
-    <div className="hero grid content-center gap-4 p-6 sm:p-8 lg:gap-8 lg:p-14">
-      <div lang="bn" className="grid justify-items-start gap-1.5">
-        <Badge className="h-auto max-w-full shrink rounded-full bg-accent px-3.5 py-0.5 text-sm leading-relaxed font-semibold whitespace-normal text-accent-foreground">
+    <section className="relative isolate flex min-h-[calc(92svh-3.5rem)] flex-col items-center justify-center gap-4 overflow-hidden px-6 pt-8 pb-68 text-center lg:min-h-160 lg:pb-80">
+      <MosqueScene className="-z-10" />
+      <div lang="bn" className="grid justify-items-center gap-1.5">
+        <Badge className="h-auto max-w-full shrink rounded-full bg-card px-4 py-1 text-sm leading-relaxed font-semibold whitespace-normal text-card-foreground shadow-xs">
           {ORGANIZATION}
         </Badge>
-        <p className="text-sm leading-relaxed text-brand-foreground/85">{PARENT_ORGANIZATION}</p>
+        <p className="text-sm leading-relaxed text-foreground/85">{PARENT_ORGANIZATION}</p>
       </div>
       <div>
-        <h1 className="text-4xl leading-normal font-bold sm:text-5xl sm:leading-normal lg:text-6xl lg:leading-normal">{t("appName")}</h1>
-        <p className="text-lg leading-relaxed font-semibold sm:text-xl lg:text-2xl lg:leading-relaxed">{t("tagline")}</p>
+        <h1 className="text-6xl leading-normal font-extrabold lg:text-7xl lg:leading-normal"><Wordmark /></h1>
+        <p className="text-lg leading-relaxed font-semibold lg:text-xl">{t("tagline")}</p>
       </div>
-      <p className="max-w-prose leading-relaxed text-pretty text-brand-foreground/85 lg:text-lg lg:leading-relaxed">{t("heroIntro")}</p>
-    </div>
+      <p className="max-w-sm text-xl leading-relaxed font-medium lg:text-2xl lg:leading-relaxed">{t("motto")}</p>
+    </section>
   );
 }
 
@@ -36,7 +39,7 @@ function FeatureCard({ icon: Icon, title, help }) {
   return (
     <Card>
       <CardContent className="flex items-start gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-info">
           <Icon aria-hidden="true" className="size-5" />
         </span>
         <div className="grid gap-1">
@@ -52,17 +55,16 @@ function FeatureCard({ icon: Icon, title, help }) {
 export function PublicHome({ children }) {
   const { t } = useText();
   return (
-    <div className="grid gap-6 lg:gap-8">
-      <Card className="gap-0 py-0 lg:grid lg:grid-cols-[3fr_2fr]">
-        <HeroText />
-        {/* The form brings its own card; here it sits flat in this one. */}
-        <section id="sign-in" aria-label={t("signIn")} className="grid content-center sm:p-4 lg:p-8 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0">
-          {children}
+    <>
+      <div className="lg:grid lg:grid-cols-[3fr_2fr]">
+        <Hero />
+        <section id="sign-in" aria-label={t("signIn")} className="edges grid scroll-mt-14 content-center py-8">
+          <div className="mx-auto w-full max-w-md">{children}</div>
         </section>
-      </Card>
-      <div className="grid gap-4 md:grid-cols-3">
+      </div>
+      <div className="edges mx-auto grid max-w-6xl gap-4 py-8 md:grid-cols-3">
         {FEATURES.map((feature) => <FeatureCard key={feature.title} {...feature} />)}
       </div>
-    </div>
+    </>
   );
 }
