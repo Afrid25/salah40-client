@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Award, ChartLine, Settings as SettingsIcon } from "lucide-react";
 import { MosqueScene } from "@/components/mosque-scene";
 import { Empty, Loaded, Panel, Segmented } from "@/components/parts";
-import { CampaignDay, PersonalDay } from "@/components/prayer-day";
+import { CampaignDay } from "@/components/prayer-day";
 import { ProfileCard, ProfileLinks, Settings, SignOutButton } from "@/components/profile";
 import { CountsTable, currentCycle, loadProgress, Progress } from "@/components/progress";
 import { MyScore, Ranking } from "@/components/ranking";
@@ -160,20 +160,5 @@ export function ParticipantHome({ user, view }) {
       if (view === "ranking") return <><Ranking cycle={data.cycle} /><MyScore enrollmentId={data.enrollment._id} /></>;
       return <Today user={user} home={data} />;
     }}</Loaded>
-  );
-}
-
-export function TrackerHome() {
-  const { t } = useText();
-  const prayers = useLoad("tracker", () => api.get("/tracker/prayers?limit=100"));
-  const [seen, setSeen] = useState(null);
-  if (prayers.data && prayers.data !== seen) setSeen(prayers.data);
-  const data = prayers.data ?? seen;
-  if (!data) return <Loaded from={prayers}>{() => null}</Loaded>;
-  return (
-    <>
-      <Panel title={t("mosqueVsHome")}><CountsTable counts={data.counts} /></Panel>
-      <Panel title={t("trackerTitle")}><PersonalDay data={data} reload={prayers.reload} /></Panel>
-    </>
   );
 }

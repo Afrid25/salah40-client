@@ -115,8 +115,6 @@ export const STRINGS = {
   UPHELD: ["সঠিক", "Correct"],
   UNCLEAR: ["অস্পষ্ট", "Unclear"],
   WRONG: ["ভুল", "Wrong"],
-  saved: ["সংরক্ষিত হয়েছে", "Saved"],
-  trackerTitle: ["আমার নামাজ", "My prayers"],
   consent: ["সম্মতি", "Consent"],
   consentNeeded: ["সম্মতি প্রয়োজন", "Consent needed"],
   consentFromMentor: ["মেন্টর লগইন তৈরি করার সময় অভিভাবকের সম্মতি নথিভুক্ত করবেন।", "The mentor records the guardian's consent when creating the child's login."],

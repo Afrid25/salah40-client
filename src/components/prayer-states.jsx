@@ -9,7 +9,6 @@ export const PRAYERS = ["FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA"];
 // Shape as well as colour tells these apart. Nothing reported is an empty circle: it is not a miss.
 export const STATES = {
   verified: { icon: CircleCheck, label: "verified", color: "text-success" },
-  saved: { icon: CircleCheck, label: "saved", color: "text-success" },
   waiting: { icon: Clock3, label: "waiting", color: "text-late" },
   qazaDue: { icon: RotateCcw, label: "qazaDue", color: "text-late" },
   qazaWaiting: { icon: Clock3, label: "waiting", color: "text-late" },
@@ -26,12 +25,12 @@ export function placeKey({ kind, location, congregation }) {
 }
 
 /** One prayer of a day: what is known about it, and which of the states above it is in. */
-export function readPrayer(prayer, { records, pending = [], qazas = [], isPersonal }) {
+export function readPrayer(prayer, { records, pending = [], qazas = [] }) {
   const find = (list) => list.find((r) => r.prayer === prayer);
   const record = find(records);
   const request = find(pending);
   if (record?.kind === "QAZA") return { known: record, state: QAZA_STATES[find(qazas)?.status] ?? "qazaDue" };
-  if (record) return { known: record, state: isPersonal ? "saved" : "verified" };
+  if (record) return { known: record, state: "verified" };
   return request ? { known: request, state: "waiting" } : { state: "none" };
 }
 

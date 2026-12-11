@@ -17,8 +17,6 @@ const CHOICES = {
   homePlace: { kind: "ON_TIME", location: "HOME", congregation: false },
   QAZA: { kind: "QAZA" },
 };
-const CAMPAIGN_CHOICES = Object.keys(CHOICES);
-const PERSONAL_CHOICES = ["mosqueJamaat", "mosqueAlone", "homePlace"];
 
 /** Verified records, submissions still waiting, and any Qaza for one day. */
 async function loadDay(enrollmentId, date) {
@@ -29,11 +27,11 @@ async function loadDay(enrollmentId, date) {
   return { ...day, qazas: qazas.filter((q) => q.originalDate === date) };
 }
 
-function Choices({ prayer, choices, onPick, busy }) {
+function Choices({ prayer, onPick, busy }) {
   const { t } = useText();
   return (
     <div role="group" aria-label={t(prayer)} className="grid w-full gap-2 sm:grid-cols-2">
-      {choices.map((key) => (
+      {Object.keys(CHOICES).map((key) => (
         <Button key={key} variant={key === "mosqueJamaat" ? "default" : "outline"} disabled={busy} onClick={() => onPick(CHOICES[key])}>
           {t(key)}
         </Button>
@@ -52,7 +50,7 @@ function Place({ known }) {
   );
 }
 
-function PrayerCard({ prayer, day, choices, onPick, busy }) {
+function PrayerCard({ prayer, day, onPick, busy }) {
   const { t } = useText();
   const [open, setOpen] = useState(false);
   const { known, state } = readPrayer(prayer, day);
@@ -72,12 +70,12 @@ function PrayerCard({ prayer, day, choices, onPick, busy }) {
         {!known && <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t("record")}</Button>}
         <StateMark state={state} />
       </div>
-      {!known && open && <Choices prayer={prayer} choices={choices} busy={busy} onPick={(choice) => onPick(choice, () => setOpen(false))} />}
+      {!known && open && <Choices prayer={prayer} busy={busy} onPick={(choice) => onPick(choice, () => setOpen(false))} />}
     </li>
   );
 }
 
-function DayList({ day, choices, save, reload }) {
+function DayList({ day, save, reload }) {
   const action = useAction();
   async function pick(prayer, choice, done) {
     if (await action.run(() => save(prayer, choice))) done();
@@ -87,7 +85,7 @@ function DayList({ day, choices, save, reload }) {
     <>
       <ul className="grid gap-2">
         {PRAYERS.map((p) => (
-          <PrayerCard key={p} prayer={p} day={day} choices={choices} busy={action.busy} onPick={(choice, done) => pick(p, choice, done)} />
+          <PrayerCard key={p} prayer={p} day={day} busy={action.busy} onPick={(choice, done) => pick(p, choice, done)} />
         ))}
       </ul>
       <ErrorNote error={action.error} />
@@ -143,21 +141,9 @@ export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onS
       <Loaded from={day}>{(d) => (
         <>
           {isSummary && <DaySummary date={date} isToday={date === today} day={d} />}
-          <DayList key={date} day={d} choices={CAMPAIGN_CHOICES} save={save} reload={() => { day.reload(); onSaved?.(); }} />
+          <DayList key={date} day={d} save={save} reload={() => { day.reload(); onSaved?.(); }} />
         </>
       )}</Loaded>
-    </>
-  );
-}
-
-/** One day's five prayers for a personal tracker. */
-export function PersonalDay({ data, reload }) {
-  const [date, setDate] = useState(data.today);
-  const save = (prayer, { location, congregation }) => api.put("/tracker/prayers", { date, prayer, location, congregation });
-  return (
-    <>
-      <DatePicker date={date} setDate={setDate} max={data.today} />
-      <DayList key={date} day={{ records: data.prayers.filter((p) => p.date === date), isPersonal: true }} save={save} reload={reload} choices={PERSONAL_CHOICES} />
     </>
   );
 }

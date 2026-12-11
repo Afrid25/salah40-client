@@ -3,12 +3,12 @@
 import { AdminHome } from "@/components/admin";
 import { MeGate, useMe } from "@/components/auth";
 import { MentorHome } from "@/components/mentor";
-import { ParticipantHome, TrackerHome } from "@/components/participant";
+import { ParticipantHome } from "@/components/participant";
 import { PublicHome } from "@/components/public-hero";
 import { Shell } from "@/components/shell";
 import { useViews } from "@/lib/views";
 
-const HOMES = { ADMIN: AdminHome, MENTOR: MentorHome, PARTICIPANT: ParticipantHome, TRACKER: TrackerHome };
+const HOMES = { ADMIN: AdminHome, MENTOR: MentorHome, PARTICIPANT: ParticipantHome };
 
 export default function Home() {
   const me = useMe();
