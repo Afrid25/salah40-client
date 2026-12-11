@@ -3,25 +3,10 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RecoveryDialog } from "@/components/consent";
-import { ErrorNote, Field, Form, Loaded, Pager, Panel, Select } from "@/components/parts";
+import { ConfirmDialog, ErrorNote, Field, Form, Loaded, Modal, Pager, Panel, Select } from "@/components/parts";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
-
-function Modal({ title, help, close, children }) {
-  return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="leading-relaxed">{title}</DialogTitle>
-          <DialogDescription className="leading-relaxed">{help}</DialogDescription>
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function RevokeDialog({ mentor, close, done }) {
   const { t } = useText();
@@ -67,12 +52,12 @@ function MentorRow({ mentor, busy, act, show }) {
   const accepted = mentor.invitation === "ACCEPTED";
   const path = `/admin/mentors/${mentor._id}`;
   return (
-    <li className="grid gap-3 py-4">
+    <li className="grid gap-3 rounded-xl border p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:items-center md:rounded-none md:border-0 md:px-0">
       <div className="leading-relaxed">
         <p className="font-medium break-words">{mentor.name}</p>
         <p className="text-sm break-words text-muted-foreground">{mentor.email}</p>
         <p className="mt-1 flex flex-wrap gap-2">
-          <Badge variant={allowed ? "default" : "destructive"}>{t(mentor.authorization)}</Badge>
+          <Badge variant={allowed ? "secondary" : "destructive"}>{t(mentor.authorization)}</Badge>
           <Badge variant="secondary">{t(mentor.invitation)}</Badge>
           {!allowed && mentor.children > 0 && <Badge variant="destructive">{t("childrenNeedMentor", { n: mentor.children })}</Badge>}
         </p>
@@ -80,7 +65,7 @@ function MentorRow({ mentor, busy, act, show }) {
       <div className="flex flex-wrap gap-2">
         {allowed && !accepted && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/invite`)}>{t("resend")}</Button>}
         {allowed && accepted && mentor.totpEnabled && <Button variant="outline" onClick={() => show({ recover: mentor })}>{t("lostPhone")}</Button>}
-        {allowed && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/suspend`, { suspended: true })}>{t("suspend")}</Button>}
+        {allowed && <Button variant="outline" onClick={() => show({ suspend: mentor })}>{t("suspend")}</Button>}
         {mentor.authorization === "SUSPENDED" && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/suspend`, { suspended: false })}>{t("reinstate")}</Button>}
         {mentor.authorization !== "REVOKED" && <Button variant="destructive" onClick={() => show({ revoke: mentor })}>{t("revoke")}</Button>}
         <Button variant="ghost" onClick={() => show({ history: mentor })}>{t("history")}</Button>
@@ -99,10 +84,21 @@ export function Mentors() {
   const act = (path, body) => change.run(async () => { await api.post(path, body); list.reload(); });
   const close = () => setDialog(null);
   return (
-    <div className="grid gap-4">
+    <>
       {dialog?.recover && <RecoveryDialog mentor={dialog.recover} close={close} />}
       {dialog?.history && <HistoryDialog mentor={dialog.history} close={close} />}
+      {dialog?.suspend && <ConfirmDialog title={`${t("suspend")}: ${dialog.suspend.name}`} help={t("suspendHelp")} confirmLabel={t("suspend")} close={close}
+        work={{ ...change, run: () => act(`/admin/mentors/${dialog.suspend._id}/suspend`, { suspended: true }) }} />}
       {dialog?.revoke && <RevokeDialog mentor={dialog.revoke} close={close} done={() => { close(); list.reload(); }} />}
+      <Panel title={t("mentors")}>
+        <ErrorNote error={change.error} />
+        <Loaded from={list}>{({ data, meta }) => (
+          <>
+            <ul className="grid gap-3 md:gap-0 md:divide-y">{data.map((m) => <MentorRow key={m._id} mentor={m} busy={change.busy} act={act} show={setDialog} />)}</ul>
+            <Pager meta={meta} page={page} setPage={setPage} />
+          </>
+        )}</Loaded>
+      </Panel>
       <Panel title={t("authorizeMentor")}>
         <p className="leading-relaxed text-muted-foreground">{t("authorizeHelp")}</p>
         <Form action={add} submitLabel={t("authorizeMentor")} onSubmit={async (v) => { await api.post("/admin/mentors", v); list.reload(); }}>
@@ -110,16 +106,7 @@ export function Mentors() {
           <Field label={t("email")} name="email" type="email" required />
         </Form>
       </Panel>
-      <Panel title={t("mentors")}>
-        <ErrorNote error={change.error} />
-        <Loaded from={list}>{({ data, meta }) => (
-          <>
-            <ul className="divide-y">{data.map((m) => <MentorRow key={m._id} mentor={m} busy={change.busy} act={act} show={setDialog} />)}</ul>
-            <Pager meta={meta} page={page} setPage={setPage} />
-          </>
-        )}</Loaded>
-      </Panel>
-    </div>
+    </>
   );
 }
 
