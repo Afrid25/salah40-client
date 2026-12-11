@@ -45,6 +45,22 @@ async function mentorSignIn(page, email) {
   await googleButton(page).click();
 }
 
+async function emailSignIn(page, email, password) {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Mentor/ }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+/** The link in the last email to someone. Emails go out just after the answer. */
+async function lastLink(page, to) {
+  await page.waitForTimeout(500);
+  const sent = await (await page.request.get("/api/e2e/outbox")).json();
+  const url = new URL(/https?:\S+/.exec(sent.findLast((m) => m.to === to).text)[0]);
+  return url.pathname + url.hash;
+}
+
 async function userSignIn(page, username, password) {
   await page.goto("/");
   await page.getByLabel("Username").fill(username);
@@ -95,6 +111,52 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await admin.getByRole("button", { name: "More" }).click();
     await admin.getByRole("dialog").getByRole("link", { name: "Audit log" }).click();
     await expect(admin.getByText("MENTOR_AUTHORIZED")).toBeVisible();
+  });
+
+  await test.step("The mentor sets a password from the welcome email, then changes it", async () => {
+    const link = await lastLink(admin, "mentor@example.com");
+    await mentor.goto(link);
+    await mentor.getByLabel("New password").fill(PASSWORD);
+    await checkLayout(mentor, "reset-en");
+    await mentor.getByRole("button", { name: "Save" }).click();
+    await expect(mentor.getByRole("status")).toContainText("Your password is changed");
+    await mentor.goto("/");
+    await mentor.goto(link); // the link works once
+    await mentor.getByLabel("New password").fill(PASSWORD);
+    await mentor.getByRole("button", { name: "Save" }).click();
+    await expect(alert(mentor)).toContainText("no longer works");
+    await emailSignIn(mentor, "mentor@example.com", "wrong password");
+    await expect(alert(mentor)).toContainText("Check your email and password");
+    await emailSignIn(mentor, "mentor@example.com", PASSWORD);
+    await go(mentor, "profile");
+    await expect(mentor.getByText("mentor@example.com")).toBeVisible();
+    await mentor.getByLabel("Current password").fill("wrong password");
+    await mentor.getByLabel("New password").fill(NEW_PASSWORD);
+    await mentor.getByRole("button", { name: "Change password" }).click();
+    await expect(alert(mentor)).toContainText("isn't your current password");
+    await mentor.getByLabel("Current password").fill(PASSWORD);
+    await mentor.getByRole("button", { name: "Change password" }).click();
+    await expect(mentor.getByRole("status")).toContainText("Password changed");
+    await mentor.getByRole("button", { name: "Sign out" }).click();
+    await expect(mentor.locator("#sign-in")).toBeVisible();
+
+    // Forgotten: the same answer whether or not the account exists
+    for (const email of ["nobody@example.com", "mentor@example.com"]) {
+      await mentor.goto("/");
+      await mentor.getByRole("button", { name: /^Mentor/ }).click();
+      await mentor.getByRole("link", { name: "Forgot your password?" }).click();
+      await expect(mentor.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
+      await mentor.getByRole("textbox", { name: "Email" }).fill(email); // Next keeps the page before in the document, hidden
+      await mentor.getByRole("button", { name: "Send the link" }).click();
+      await expect(mentor.getByRole("status")).toContainText("If that account exists");
+    }
+    await checkLayout(mentor, "forgot-en");
+    const reset = await lastLink(admin, "mentor@example.com");
+    expect(reset).not.toBe(link);
+    await mentor.goto(reset);
+    await mentor.getByLabel("New password").fill(PASSWORD);
+    await mentor.getByRole("button", { name: "Save" }).click();
+    await expect(mentor.getByRole("status")).toContainText("Your password is changed");
   });
 
   await test.step("Mentor joins, adds a child and records Fajr", async () => {
@@ -175,7 +237,9 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await go(child, "progress");
     await expect(child.getByLabel("Date")).toBeVisible();
     await go(child, "profile");
-    await expect(child.getByText("Falcon")).toBeVisible();
+    await expect(child.getByText("আব্দুল্লাহ ক্ষিপ্র")).toBeVisible(); // on their own screen, their own name
+    await expect(child.getByText(`@${USERNAME}`)).toBeVisible();
+    await expect(child.getByText(/S40-|P-[A-Z2-9]{5}/)).toHaveCount(0);
     await child.getByRole("link", { name: "Settings" }).click();
     const isDark = () => child.evaluate(() => document.documentElement.classList.contains("dark"));
     await child.getByRole("button", { name: "Dark" }).click();
@@ -391,7 +455,8 @@ test("the sign-in pages offer only what each person needs", async ({ browser }) 
   await checkLayout(page, "signin-mentor-bn");
   await page.getByRole("button", { name: "English" }).click();
   await checkLayout(page, "signin-mentor-en");
-  expect(await page.locator('a[href*="admin"], a[href*="activate"], a[href*="password"], a[href*="invite"]').count()).toBe(0);
+  expect(await page.locator('a[href*="admin"], a[href*="activate"], a[href*="register"], a[href*="invite"]').count()).toBe(0);
+  await expect(page.getByRole("link", { name: "Forgot your password?" })).toHaveAttribute("href", "/forgot-password");
 
   await page.goto("/admin/login");
   await expect(page.getByRole("heading", { name: "Admin login" })).toBeVisible();
@@ -399,6 +464,6 @@ test("the sign-in pages offer only what each person needs", async ({ browser }) 
   await page.getByRole("button", { name: "বাংলা" }).click();
   await expect(page.getByRole("heading", { name: "এডমিন লগইন" })).toBeVisible();
   await checkLayout(page, "admin-login-bn");
-  for (const path of ["accept-invite", "activate", "forgot-password", "reset-password", "recover"]) expect((await page.request.get(`/${path}`)).status(), path).toBe(404);
+  for (const path of ["accept-invite", "activate", "register", "recover"]) expect((await page.request.get(`/${path}`)).status(), path).toBe(404);
   expect(problems).toEqual([]);
 });

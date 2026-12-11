@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 90_000,
   workers: 1,
   reporter: "list",
-  use: { baseURL: "http://localhost:3100", channel: "chrome", timezoneId: "Asia/Dhaka", trace: "off" },
+  use: { baseURL: "http://localhost:3100", channel: "chrome", timezoneId: "Asia/Dhaka", actionTimeout: 10_000, trace: "off" },
   webServer: [
     { command: "node scripts/e2e-server.js", cwd: "../salah40-server", url: "http://127.0.0.1:4100/api/health", timeout: 60_000 },
     {
