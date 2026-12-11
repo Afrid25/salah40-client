@@ -31,7 +31,7 @@ function Features() {
     <ul className="grid gap-3 border-t border-primary-foreground/20 pt-5 md:grid-cols-3 md:gap-5 lg:grid-cols-1 lg:gap-3">
       {FEATURES.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-3 md:items-start lg:items-center">
-          <Icon aria-hidden="true" className="size-5 shrink-0 text-(--dawn) md:mt-1 lg:mt-0" />
+          <Icon aria-hidden="true" className="size-5 shrink-0 text-accent md:mt-1 lg:mt-0" />
           <span className="leading-relaxed font-medium">{t(label)}</span>
         </li>
       ))}
@@ -43,11 +43,11 @@ function Features() {
 export function PublicHero() {
   const { t } = useText();
   return (
-    <section className="grid content-center gap-5 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8 lg:gap-6 lg:p-12">
+    <section className="grid content-center gap-5 rounded-2xl bg-brand p-6 text-brand-foreground sm:p-8 lg:gap-6 lg:p-12">
       <Organization />
       <div>
         <h1 className="text-5xl leading-relaxed font-bold lg:text-6xl lg:leading-relaxed">{t("appName")}</h1>
-        <p className="text-xl leading-relaxed font-semibold text-(--dawn) lg:text-2xl lg:leading-relaxed">{t("tagline")}</p>
+        <p className="text-xl leading-relaxed font-semibold lg:text-2xl lg:leading-relaxed">{t("tagline")}</p>
       </div>
       <p className="max-w-prose leading-relaxed text-pretty text-primary-foreground/90 lg:text-lg lg:leading-relaxed">{t("heroIntro")}</p>
       <Features />

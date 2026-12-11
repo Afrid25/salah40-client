@@ -94,7 +94,7 @@ function Campaign({ cycles }) {
     return (
       <Panel title={t("startSeries")}>
         <Form action={action} submitLabel={t("startSeries")} onSubmit={post("/admin/series")}>
-          <Field label={t("name")} name="name" defaultValue="রিজাযুল ফজর" required />
+          <Field label={t("name")} name="name" defaultValue="রিজাজুল ফজর" required />
           <Field label={t("startDate")} name="startDate" type="date" min={today} required />
         </Form>
       </Panel>

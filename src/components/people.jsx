@@ -16,7 +16,7 @@ export const useCycles = () => useLoad("cycles", () => api.get("/cycles"));
 export function Counts({ counts, streak }) {
   const { t, num } = useText();
   return (
-    <section className="hero grid gap-5 rounded-3xl p-6 shadow-lg">
+    <section className="hero grid gap-5 rounded-2xl p-6 shadow-xs">
       {streak && (
         <div>
           <p className="text-sm leading-relaxed opacity-85">{t("streak")}</p>
