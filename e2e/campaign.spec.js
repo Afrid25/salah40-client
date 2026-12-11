@@ -120,6 +120,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await child.getByLabel(/New password/).fill("my password");
     await child.getByRole("button", { name: "Activate account" }).click();
     await expect(row(child, "Fajr")).toContainText("Verified");
+    await child.getByRole("link", { name: "Ranking" }).click();
     const top = row(child, "(you)");
     await expect(top).toContainText(/P-[A-Z2-9]{5}/);
     await expect(child.getByText("আব্দুল্লাহ ক্ষিপ্র")).toHaveCount(0); // never a real name
@@ -131,6 +132,13 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(admin.getByRole("dialog")).toBeHidden();
     await child.reload();
     await expect(top).toContainText("Falcon");
+    await checkLayout(child, "child-ranking-en");
+    for (const name of ["Qaza", "Prayers"]) {
+      await child.getByRole("link", { name }).click();
+      await expect(child.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    }
+    await expect(child.getByLabel("Date")).toBeVisible();
+    await child.getByRole("link", { name: "Home" }).click();
   });
 
   await test.step("The child's own entry counts only after the mentor accepts it", async () => {
@@ -139,7 +147,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(row(child, "Asr")).toContainText("Waiting for mentor");
     await expect(child.getByTestId("total")).toContainText("1");
     await mentor.reload();
-    await mentor.getByRole("tab", { name: "To review" }).click();
+    await mentor.getByRole("link", { name: "Verify" }).click();
     await mentor.getByRole("button", { name: "Accept" }).click();
     await expect(mentor.getByText("Nothing here yet")).toBeVisible();
     await child.reload();
@@ -175,7 +183,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await mentor.getByRole("button", { name: "Continue" }).click();
     await expect(mentor.getByText("Set up two-step sign-in")).toBeVisible();
     await setUpAuthenticator(mentor);
-    await expect(mentor.getByRole("tab", { name: "To review" })).toBeVisible();
+    await expect(mentor.getByRole("link", { name: "Verify" })).toBeVisible();
   });
 
   await test.step("The account type chosen at sign-in gives nobody extra access", async () => {
@@ -279,7 +287,7 @@ test("a visitor sees the hero in both languages, above a working sign-in", async
   await page.goto("/");
   const title = page.getByRole("heading", { level: 1 });
   await expect(title).toHaveText("Salah40");
-  await expect(page.getByText("চিৎমরম মুসলিম পাড়া যুবসমাজ")).toBeVisible();
+  await expect(page.getByRole("main").getByText("চিৎমরম মুসলিম পাড়া যুবসমাজ")).toBeVisible();
   await expect(page.getByText("Mentor-verified attendance")).toBeVisible();
   const facebook = page.getByRole("contentinfo").getByRole("link", { name: "Facebook page" });
   await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/profile.php?id=61596996368020");

@@ -18,14 +18,16 @@ export function LanguageSwitch({ user }) {
 }
 
 /** The sticky bar on every screen. No blur: that would trap the fixed tab bar inside it. */
-export function SiteHeader({ nav, className, children }) {
+export function SiteHeader({ homeHref = "/", nav, className, children }) {
   const { t } = useText();
+  // A tab needs a plain link: Next's own does not announce a changed hash.
+  const HomeLink = homeHref.startsWith("#") ? "a" : Link;
   return (
     <header className="sticky top-0 z-40 border-b bg-card pt-[env(safe-area-inset-top)]">
       <div className={cn("edges mx-auto flex min-h-14 w-full items-center justify-between gap-2", className)}>
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-lg text-lg leading-relaxed font-bold text-primary focus-visible:outline-2">
+        <HomeLink href={homeHref} className="inline-flex min-h-11 items-center rounded-lg text-lg leading-relaxed font-bold text-primary focus-visible:outline-2">
           {t("appName")}
-        </Link>
+        </HomeLink>
         {nav}
         <div className="flex items-center gap-1">{children}</div>
       </div>

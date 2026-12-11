@@ -90,10 +90,11 @@ function DatePicker({ date, setDate, min, max }) {
 
 const withVerified = (list) => list.map((r) => ({ ...r, verification: "VERIFIED" }));
 
-/** One day's five prayers for a campaign participant. */
-export function CampaignDay({ enrollmentId, today, cycle, onSaved }) {
+/** One day's five prayers for a campaign participant. `isLatestOnly` hides the choice of another day. */
+export function CampaignDay({ enrollmentId, today, cycle, isLatestOnly = false, onSaved }) {
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
+  const { day: showDay } = useText();
   const day = useLoad(`${enrollmentId}|${date}`, async () => {
     const d = await api.get(`/enrollments/${enrollmentId}/attendance?from=${date}&to=${date}`);
     return { ...d, records: withVerified(d.records) };
@@ -101,7 +102,9 @@ export function CampaignDay({ enrollmentId, today, cycle, onSaved }) {
   const save = (prayer, choice) => api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: crypto.randomUUID() });
   return (
     <>
-      <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />
+      {isLatestOnly
+        ? <p className="leading-relaxed text-muted-foreground">{showDay(date)}</p>
+        : <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />}
       <Loaded from={day}>
         {(d) => <DayList key={date} day={d} choices={Object.keys(CHOICES)} save={save} reload={() => { day.reload(); onSaved?.(); }} />}
       </Loaded>

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorNote, Field, Form, Loaded, Pager, Panel, Select, Stat } from "@/components/parts";
 import { CampaignDay, PersonalDay } from "@/components/prayer-day";
 import { api } from "@/lib/api";
@@ -66,20 +65,26 @@ function QazaList({ enrollmentId, today, role, onSaved }) {
   );
 }
 
-function ProgressView({ progress, enrollmentId, today, role, reload }) {
+/** All of someone's progress, or the part of it that the participant's `view` asks for. */
+function ProgressView({ progress, enrollmentId, today, role, view, reload }) {
   const { t } = useText();
   const { streak, counts, cycle } = progress;
   const [version, setVersion] = useState(0);
+  const isShown = (...views) => !view || views.includes(view);
   const saved = () => { setVersion(version + 1); reload(); };
   return (
     <div className="grid gap-4">
-      <Counts counts={counts} streak={streak} />
-      <Panel title={t("cycle", { n: cycle.number })}>
-        <CampaignDay enrollmentId={enrollmentId} today={today} cycle={cycle} onSaved={saved} />
-      </Panel>
-      <Panel title={t("qazaTitle")}>
-        <QazaList key={version} enrollmentId={enrollmentId} today={today} role={role} onSaved={reload} />
-      </Panel>
+      {isShown("home") && <Counts counts={counts} streak={streak} />}
+      {isShown("home", "prayers") && (
+        <Panel title={t("cycle", { n: cycle.number })}>
+          <CampaignDay key={view} enrollmentId={enrollmentId} today={today} cycle={cycle} isLatestOnly={view === "home"} onSaved={saved} />
+        </Panel>
+      )}
+      {isShown("qaza") && (
+        <Panel title={t("qazaTitle")}>
+          <QazaList key={version} enrollmentId={enrollmentId} today={today} role={role} onSaved={reload} />
+        </Panel>
+      )}
     </div>
   );
 }
@@ -97,7 +102,7 @@ function Rename({ enrollmentId, name, reload }) {
   );
 }
 
-function Progress({ enrollmentId, today, role }) {
+function Progress({ enrollmentId, today, role, view }) {
   const progress = useLoad(`progress|${enrollmentId}`, () => api.get(`/enrollments/${enrollmentId}/progress`));
   // Keep showing the last numbers while new ones load, so the page does not jump.
   const [seen, setSeen] = useState(null);
@@ -108,7 +113,7 @@ function Progress({ enrollmentId, today, role }) {
     <>
       {role !== "PARTICIPANT" && <h2 className="text-xl font-semibold leading-relaxed">{data.person.displayName} <span className="text-sm text-muted-foreground">{data.person.code}</span></h2>}
       {role === "MENTOR" && <Rename key={data.person.displayName} enrollmentId={enrollmentId} name={data.person.displayName} reload={progress.reload} />}
-      <ProgressView progress={data} enrollmentId={enrollmentId} today={today} role={role} reload={progress.reload} />
+      <ProgressView progress={data} enrollmentId={enrollmentId} today={today} role={role} view={view} reload={progress.reload} />
     </>
   );
 }
@@ -121,7 +126,7 @@ function TopThree({ cycleId }) {
       <Loaded from={top}>{(list) => (
         <ul className="divide-y">
           {list.map((p, i) => (
-            <li key={i} className="flex items-center gap-3 py-2"><Badge>{num(p.rank)}</Badge><span className="leading-relaxed">{p.label}{p.mine && ` (${t("you")})`}</span></li>
+            <li key={i} className="flex items-center gap-3 py-2"><Badge className="bg-accent text-accent-foreground">{num(p.rank)}</Badge><span className="leading-relaxed">{p.label}{p.mine && ` (${t("you")})`}</span></li>
           ))}
         </ul>
       )}</Loaded>
@@ -153,7 +158,7 @@ function MilestonePopup({ enrollmentId }) {
 
 const currentCycle = (cycles) => cycles.find((c) => c.state === "ACTIVE") ?? cycles.find((c) => c.state === "ENDED") ?? cycles[0];
 
-export function ParticipantHome() {
+export function ParticipantHome({ view }) {
   const { t } = useText();
   const home = useLoad("participant", async () => {
     const [{ today, cycles }, enrollments] = await Promise.all([api.get("/cycles"), api.get("/enrollments")]);
@@ -166,8 +171,9 @@ export function ParticipantHome() {
       return (
         <div className="grid gap-4">
           <MilestonePopup enrollmentId={enrollment._id} />
-          <Progress enrollmentId={enrollment._id} today={today} role="PARTICIPANT" />
-          <TopThree cycleId={cycle._id} />
+          {view === "ranking"
+            ? <TopThree cycleId={cycle._id} />
+            : <Progress enrollmentId={enrollment._id} today={today} role="PARTICIPANT" view={view} />}
         </div>
       );
     }}</Loaded>
@@ -259,39 +265,35 @@ export function ParticipantList({ cycleId, onOpen, actions }) {
   );
 }
 
-function MentorTabs({ today, cycle, onOpen }) {
+function MentorPeople({ today, cycle }) {
   const { t } = useText();
   const [version, setVersion] = useState(0);
+  const [openId, setOpenId] = useState(null);
+  if (openId) {
+    return (
+      <div className="grid gap-4">
+        <Button variant="outline" className="justify-self-start" onClick={() => setOpenId(null)}>{t("back")}</Button>
+        <Progress key={openId} enrollmentId={openId} today={today} role="MENTOR" />
+      </div>
+    );
+  }
   return (
-    <Tabs defaultValue="people">
-      <TabsList className="w-full">
-        <TabsTrigger value="people">{t("participants")}</TabsTrigger>
-        <TabsTrigger value="review">{t("toReview")}</TabsTrigger>
-      </TabsList>
-      <TabsContent value="people" className="grid gap-4">
-        <Panel title={`${t("cycle", { n: cycle.number })}`}><ParticipantList key={version} cycleId={cycle._id} onOpen={onOpen} /></Panel>
-        {today <= cycle.endDate && <Panel title={t("addParticipant")}><AddParticipant cycle={cycle} onDone={() => setVersion(version + 1)} /></Panel>}
-      </TabsContent>
-      <TabsContent value="review"><Panel title={t("toReview")}><ReviewQueue /></Panel></TabsContent>
-    </Tabs>
+    <div className="grid gap-4">
+      <Panel title={t("cycle", { n: cycle.number })}><ParticipantList key={version} cycleId={cycle._id} onOpen={setOpenId} /></Panel>
+      {today <= cycle.endDate && <Panel title={t("addParticipant")}><AddParticipant cycle={cycle} onDone={() => setVersion(version + 1)} /></Panel>}
+    </div>
   );
 }
 
-export function MentorHome() {
+export function MentorHome({ view }) {
   const { t } = useText();
   const cycles = useCycles();
-  const [openId, setOpenId] = useState(null);
   return (
     <Loaded from={cycles}>{({ today, cycles: list }) => {
       const cycle = currentCycle(list);
       if (!cycle) return <p className="text-center">{t("noCycle")}</p>;
-      if (!openId) return <MentorTabs today={today} cycle={cycle} onOpen={setOpenId} />;
-      return (
-        <div className="grid gap-4">
-          <Button variant="outline" className="justify-self-start" onClick={() => setOpenId(null)}>{t("back")}</Button>
-          <Progress key={openId} enrollmentId={openId} today={today} role="MENTOR" />
-        </div>
-      );
+      if (view === "verify") return <Panel title={t("toReview")}><ReviewQueue /></Panel>;
+      return <MentorPeople today={today} cycle={cycle} />;
     }}</Loaded>
   );
 }
