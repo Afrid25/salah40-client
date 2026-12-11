@@ -2,55 +2,67 @@
 
 import { CalendarCheck, UserCheck, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { useText } from "@/lib/hooks";
-
-// Names, so they are never translated.
-const ORGANIZATION = "চিৎমরম মুসলিম পাড়া যুবসমাজ";
-const PARENT_ORGANIZATION = "গাউসিয়া কমিটি বাংলাদেশ চিৎমরম ইউনিয়ন শাখা";
+import { ORGANIZATION, PARENT_ORGANIZATION } from "@/lib/organization";
 
 const FEATURES = [
-  { icon: Users, label: "featureCongregation" },
-  { icon: UserCheck, label: "featureVerified" },
-  { icon: CalendarCheck, label: "featureStreak" },
+  { icon: Users, title: "featureCongregation", help: "featureCongregationHelp" },
+  { icon: UserCheck, title: "featureVerified", help: "featureVerifiedHelp" },
+  { icon: CalendarCheck, title: "featureStreak", help: "featureStreakHelp" },
 ];
 
-function Organization() {
+function HeroText() {
+  const { t } = useText();
   return (
-    <div lang="bn" className="grid justify-items-start gap-2">
-      <Badge className="h-auto max-w-full shrink rounded-full bg-primary-foreground px-4 py-1 text-sm leading-relaxed font-semibold whitespace-normal text-primary sm:text-base">
-        {ORGANIZATION}
-      </Badge>
-      <p className="text-sm leading-relaxed text-primary-foreground/85">{PARENT_ORGANIZATION}</p>
+    <div className="hero grid content-center gap-4 p-6 sm:p-8 lg:gap-8 lg:p-14">
+      <div lang="bn" className="grid justify-items-start gap-1.5">
+        <Badge className="h-auto max-w-full shrink rounded-full bg-accent px-3.5 py-0.5 text-sm leading-relaxed font-semibold whitespace-normal text-accent-foreground">
+          {ORGANIZATION}
+        </Badge>
+        <p className="text-sm leading-relaxed text-brand-foreground/85">{PARENT_ORGANIZATION}</p>
+      </div>
+      <div>
+        <h1 className="text-4xl leading-normal font-bold sm:text-5xl sm:leading-normal lg:text-6xl lg:leading-normal">{t("appName")}</h1>
+        <p className="text-lg leading-relaxed font-semibold sm:text-xl lg:text-2xl lg:leading-relaxed">{t("tagline")}</p>
+      </div>
+      <p className="max-w-prose leading-relaxed text-pretty text-brand-foreground/85 lg:text-lg lg:leading-relaxed">{t("heroIntro")}</p>
     </div>
   );
 }
 
-function Features() {
+function FeatureCard({ icon: Icon, title, help }) {
   const { t } = useText();
   return (
-    <ul className="grid gap-3 border-t border-primary-foreground/20 pt-5 md:grid-cols-3 md:gap-5 lg:grid-cols-1 lg:gap-3">
-      {FEATURES.map(({ icon: Icon, label }) => (
-        <li key={label} className="flex items-center gap-3 md:items-start lg:items-center">
-          <Icon aria-hidden="true" className="size-5 shrink-0 text-accent md:mt-1 lg:mt-0" />
-          <span className="leading-relaxed font-medium">{t(label)}</span>
-        </li>
-      ))}
-    </ul>
+    <Card>
+      <CardContent className="flex items-start gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+        <div className="grid gap-1">
+          <h2 className="text-base leading-relaxed font-semibold">{t(title)}</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t(help)}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
-/** What a visitor sees before signing in. It knows nothing about sign-in itself. */
-export function PublicHero() {
+/** What a visitor sees before signing in. `children` is the sign-in form, which this knows nothing about. */
+export function PublicHome({ children }) {
   const { t } = useText();
   return (
-    <section className="grid content-center gap-5 rounded-2xl bg-brand p-6 text-brand-foreground sm:p-8 lg:gap-6 lg:p-12">
-      <Organization />
-      <div>
-        <h1 className="text-5xl leading-relaxed font-bold lg:text-6xl lg:leading-relaxed">{t("appName")}</h1>
-        <p className="text-xl leading-relaxed font-semibold lg:text-2xl lg:leading-relaxed">{t("tagline")}</p>
+    <div className="grid gap-6 lg:gap-8">
+      <Card className="gap-0 py-0 lg:grid lg:grid-cols-[3fr_2fr]">
+        <HeroText />
+        {/* The form brings its own card; here it sits flat in this one. */}
+        <section id="sign-in" aria-label={t("signIn")} className="grid content-center sm:p-4 lg:p-8 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0">
+          {children}
+        </section>
+      </Card>
+      <div className="grid gap-4 md:grid-cols-3">
+        {FEATURES.map((feature) => <FeatureCard key={feature.title} {...feature} />)}
       </div>
-      <p className="max-w-prose leading-relaxed text-pretty text-primary-foreground/90 lg:text-lg lg:leading-relaxed">{t("heroIntro")}</p>
-      <Features />
-    </section>
+    </div>
   );
 }

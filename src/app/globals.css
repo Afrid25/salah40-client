@@ -113,3 +113,8 @@ html:lang(bn) body {
   background: var(--brand);
   color: var(--brand-foreground);
 }
+
+/* Side padding that also clears a notch. */
+.edges {
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}

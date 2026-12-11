@@ -4,7 +4,7 @@ import { AdminHome } from "@/components/admin";
 import { MeGate, useMe } from "@/components/auth";
 import { ReplaceAuthenticator } from "@/components/recovery";
 import { MentorHome, ParticipantHome, TrackerHome } from "@/components/people";
-import { PublicHero } from "@/components/public-hero";
+import { PublicHome } from "@/components/public-hero";
 import { Shell } from "@/components/shell";
 
 const HOMES = { ADMIN: AdminHome, MENTOR: MentorHome, PARTICIPANT: ParticipantHome, TRACKER: TrackerHome };
@@ -28,12 +28,7 @@ export default function Home() {
 
   return (
     <Shell user={me.data} isPublic={isVisitor}>
-      {isVisitor ? (
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-10">
-          <PublicHero />
-          {gate}
-        </div>
-      ) : gate}
+      {isVisitor ? <PublicHome>{gate}</PublicHome> : gate}
     </Shell>
   );
 }
