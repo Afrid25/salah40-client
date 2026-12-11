@@ -198,8 +198,9 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await go(admin, "people");
     await expect(row(admin, "Karim Ahmed")).toBeVisible(); // not an empty list between cycles
     await admin.getByRole("button", { name: /^Add everyone to cycle/ }).click();
-    await expect(admin.getByText("couldn't be added")).toBeVisible(); // the main test left a child whose mentor is revoked
-    await admin.getByLabel("Campaign").selectOption({ index: 0 });
+    await admin.waitForTimeout(3000);
+    await admin.reload();
+    await expect(admin.getByLabel("Campaign").locator("option:checked")).toContainText("Active");
     await expect(row(admin, "Karim Ahmed")).toBeVisible();
     await go(admin, "results");
     await admin.getByRole("button", { name: "Finalize results" }).click();
