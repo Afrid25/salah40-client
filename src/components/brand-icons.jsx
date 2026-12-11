@@ -1,4 +1,4 @@
-// Brand logos lucide no longer ships, drawn in its style.
+// Icons lucide does not have, drawn in its style.
 function BrandIcon({ children, ...props }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -28,4 +28,8 @@ export function LinkedInIcon(props) {
       <circle cx="4" cy="4" r="2" />
     </BrandIcon>
   );
+}
+
+export function MosqueIcon(props) {
+  return <BrandIcon {...props}><path d="M12 2v3M5 12c0-4 5-4 7-7 2 3 7 3 7 7zM4 12h16v9H4zM10 21v-4a2 2 0 0 1 4 0v4" /></BrandIcon>;
 }
