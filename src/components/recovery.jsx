@@ -27,7 +27,7 @@ export function ForgotPassword() {
   return (
     <Panel title={t("forgotPassword")}>
       <p className="leading-relaxed text-muted-foreground">{t("forgotHelp")}</p>
-      <Form action={action} submitLabel={t("sendLink")} onSubmit={async (v) => { await api.post("/auth/password/forgot", v); setSent(true); }}>
+      <Form action={action} submitLabel={t("sendLink")} onSubmit={async (v) => { await api.post("/legacy-auth/password/forgot", v); setSent(true); }}>
         <Field label={t("email")} name="email" type="email" autoComplete="username" required />
       </Form>
     </Panel>
@@ -41,7 +41,7 @@ export function ResetPassword() {
   if (done) return <Done text={t("passwordChanged")} />;
   return (
     <Panel title={t("choosePassword")}>
-      <Form action={action} submitLabel={t("save")} onSubmit={async ({ password }) => { await api.post("/auth/password/reset", { token: linkToken(), password }); setDone(true); }}>
+      <Form action={action} submitLabel={t("save")} onSubmit={async ({ password }) => { await api.post("/legacy-auth/password/reset", { token: linkToken(), password }); setDone(true); }}>
         <Field label={t("newPassword", { n: 12 })} name="password" type="password" autoComplete="new-password" minLength={12} required />
       </Form>
     </Panel>
@@ -52,7 +52,7 @@ export function RecoverMfa() {
   const { t } = useText();
   const action = useAction();
   async function start({ password }) {
-    await api.post("/auth/mfa/recover", { token: linkToken(), password });
+    await api.post("/legacy-auth/mfa/recover", { token: linkToken(), password });
     window.location.replace("/"); // which asks them to set up the new authenticator
   }
   return (
@@ -73,7 +73,7 @@ export function ReplaceAuthenticator({ onDone }) {
   return (
     <details className="rounded-xl border p-4">
       <summary className="min-h-11 cursor-pointer content-center leading-relaxed">{t("replaceMfa")}</summary>
-      <Form action={action} submitLabel={t("continue")} onSubmit={async (v) => { await api.post("/auth/mfa/replace", v); onDone(); }}>
+      <Form action={action} submitLabel={t("continue")} onSubmit={async (v) => { await api.post("/legacy-auth/mfa/replace", v); onDone(); }}>
         <p className="leading-relaxed text-muted-foreground">{t("replaceMfaHelp")}</p>
         <Field label={t("password")} name="password" type="password" autoComplete="current-password" required />
         <Field label={t("currentCode")} name="code" autoComplete="one-time-code" autoCapitalize="characters" minLength={6} required />

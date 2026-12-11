@@ -15,7 +15,7 @@ export function Shell({ user, children }) {
   function switchLang() {
     const language = lang === "bn" ? "en" : "bn";
     setLang(language);
-    if (user) api.patch("/auth/language", { language }).catch(() => {});
+    if (user) api.patch("/legacy-auth/language", { language }).catch(() => {});
   }
   return (
     <div className="mx-auto grid min-h-full w-full max-w-2xl content-start gap-4 p-4">

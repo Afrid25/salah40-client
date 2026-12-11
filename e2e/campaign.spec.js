@@ -194,7 +194,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await signIn(child, /^User/, "mentor@example.com", "another long password");
     await expect(child.getByRole("alert").filter({ hasText: /./ })).toContainText("Couldn't sign you in");
     // Even a tampered request: the server refuses a participant's details on the Mentor choice.
-    const status = await child.evaluate(async (loginId) => (await fetch("/api/auth/login", {
+    const status = await child.evaluate(async (loginId) => (await fetch("/api/legacy-auth/login", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accountType: "MENTOR", loginId, password: "my password" }),
     })).status, code);
     expect(status).toBe(401);

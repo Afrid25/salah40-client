@@ -39,7 +39,7 @@ export function SignIn({ onDone }) {
   return (
     <Panel title={`${t("signIn")}: ${t(account.label)}`}>
       <p className="leading-relaxed text-muted-foreground">{t(account.help)}</p>
-      <Form key={type} action={action} submitLabel={t("signIn")} onSubmit={async (v) => { await api.post("/auth/login", { ...v, accountType: type }); onDone(); }}>
+      <Form key={type} action={action} submitLabel={t("signIn")} onSubmit={async (v) => { await api.post("/legacy-auth/login", { ...v, accountType: type }); onDone(); }}>
         <Field label={t(account.loginId)} name="loginId" type={isUser ? "text" : "email"} autoComplete="username" autoCapitalize="none" required />
         <Field label={t("password")} name="password" type="password" autoComplete="current-password" required />
       </Form>
@@ -55,7 +55,7 @@ export function Activate() {
   const { t } = useText();
   const action = useAction();
   async function activate(values) {
-    await api.post("/auth/activate", values);
+    await api.post("/legacy-auth/activate", values);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload clears shared-phone memory
     window.location.assign("/");
   }
@@ -75,7 +75,7 @@ export function AcceptInvite() {
   const action = useAction();
   // The token is after the #, so it is never sent to any server as part of an address.
   const accept = async ({ password }) => {
-    await api.post("/auth/accept-invite", { token: window.location.hash.slice(1), password });
+    await api.post("/legacy-auth/accept-invite", { token: window.location.hash.slice(1), password });
     window.location.replace("/");
   };
   return (
@@ -95,7 +95,7 @@ export function MfaVerify({ onDone }) {
   return (
     <Panel title={t("mfaVerifyTitle")}>
       <p className="leading-relaxed text-muted-foreground">{t("mfaVerifyHelp")}</p>
-      <Form action={action} submitLabel={t("confirm")} onSubmit={async (v) => { await api.post("/auth/mfa/verify", v); onDone(); }}>
+      <Form action={action} submitLabel={t("confirm")} onSubmit={async (v) => { await api.post("/legacy-auth/mfa/verify", v); onDone(); }}>
         <Field label={t("code")} {...codeField} />
       </Form>
       <Button variant="ghost" onClick={signOut}>{t("signOut")}</Button>
@@ -124,14 +124,14 @@ export function MfaSetup({ onDone }) {
       {!key ? (
         <>
           <ErrorNote error={start.error} />
-          <Button disabled={start.busy} onClick={() => start.run(async () => setKey(await api.post("/auth/mfa/setup")))}>{t("continue")}</Button>
+          <Button disabled={start.busy} onClick={() => start.run(async () => setKey(await api.post("/legacy-auth/mfa/setup")))}>{t("continue")}</Button>
         </>
       ) : (
         <>
           <p className="leading-relaxed text-muted-foreground">{t("mfaSetupHelp")}</p>
           <code className="rounded-lg bg-muted p-3 text-center break-all select-all">{key.secret}</code>
           <a href={key.url} className={buttonVariants({ variant: "outline" })}>{t("mfaOpenApp")}</a>
-          <Form action={confirm} submitLabel={t("confirm")} onSubmit={async (v) => setCodes((await api.post("/auth/mfa/enable", v)).recoveryCodes)}>
+          <Form action={confirm} submitLabel={t("confirm")} onSubmit={async (v) => setCodes((await api.post("/legacy-auth/mfa/enable", v)).recoveryCodes)}>
             <Field label={t("code")} {...codeField} />
           </Form>
         </>
@@ -142,7 +142,7 @@ export function MfaSetup({ onDone }) {
 }
 
 export function useMe() {
-  return useLoad("me", () => api.get("/auth/me"));
+  return useLoad("me", () => api.get("/me"));
 }
 
 export function MeGate({ me, children }) {

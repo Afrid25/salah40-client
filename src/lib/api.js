@@ -39,7 +39,7 @@ export const api = {
 
 /** A full reload drops everything held in memory, which matters on shared phones. */
 export async function signOut() {
-  await api.post("/auth/logout").catch(() => {});
+  await api.post("/legacy-auth/logout").catch(() => {});
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload clears shared-phone memory
   window.location.assign("/");
 }
