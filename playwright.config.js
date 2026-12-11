@@ -1,0 +1,18 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 90_000,
+  workers: 1,
+  reporter: "list",
+  use: { baseURL: "http://localhost:3100", channel: "chrome", timezoneId: "Asia/Dhaka", trace: "off" },
+  webServer: [
+    { command: "node scripts/e2e-server.js", cwd: "../salah40-server", url: "http://127.0.0.1:4101", timeout: 60_000 },
+    {
+      command: "npm run build && npx next start -p 3100",
+      url: "http://localhost:3100/manifest.webmanifest",
+      timeout: 180_000,
+      env: { API_URL: "http://127.0.0.1:4100", NEXT_DIST_DIR: ".next-e2e" },
+    },
+  ],
+});
