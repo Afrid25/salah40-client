@@ -116,9 +116,9 @@
 
 | ID | Case | Expected |
 |---|---|---|
-| EC-66 | Mentor registers without being authorized | No such route; only an invitation works |
-| EC-67 | Mentor suspended while signed in, or while invited | Access ends at once; the invitation dies |
-| EC-68 | Invitation link opened twice or after 24 hours | Refused |
+| EC-66 | Someone not authorized tries to become a mentor | Refused: no sign-up exists, and an unknown Google account leaves nothing behind |
+| EC-67 | Mentor suspended while signed in | Access ends at once |
+| EC-68 | Welcome link opened twice or after 24 hours | Refused; the Admin sends another |
 
 ## Qaza deadline, age and cycles
 
@@ -132,7 +132,7 @@
 | EC-74 | Admin tries to change the Qaza deadline | Impossible |
 | EC-75 | Correction shows a lapsed Qaza was really on time | Streak re-evaluated; audited |
 | EC-76 | Participant older than 15 or younger than 7 | Refused for the campaign |
-| EC-77 | Tracker tries to open campaign pages | Refused |
+| EC-77 | Results while a submission or flag is open on day 42 | They wait; final on the next visit after it is dealt with |
 
 ## Mentor trust and review
 
@@ -153,16 +153,16 @@
 | EC-85 | Attendance is being saved as consent is withdrawn | Saved before it, or refused |
 | EC-86 | Consent withdrawn with a submission waiting | Mentor may reject it, not accept it |
 | EC-87 | Deleted child restored after consent was withdrawn | Profile returns; login does not |
-| EC-88 | Recovery link used twice, late, or by a suspended mentor | Refused |
-| EC-89 | Recovery started but not finished | Old authenticator still protects the account |
+| EC-88 | Password link used twice, late, or by a suspended mentor | Refused |
+| EC-89 | The API stops while saving | The next save may be refused with `BUSY` for up to a minute; trying again never saves twice |
 | EC-90 | Someone asks to reset an address that has no account | Same answer; no email |
 
 ## Signing in and mentor registry
 
 | ID | Case | Expected |
 |---|---|---|
-| EC-91 | Right password, wrong account type | Refused with the usual message |
-| EC-92 | Same email has a User and a Mentor account | Kept fully apart; revoking the mentor leaves the User account working |
+| EC-91 | Right password, wrong page for the role | Refused |
+| EC-92 | An email already in use is added as a mentor | Refused: one account per email |
 | EC-93 | Mentor revoked while using the app | Next request refused |
-| EC-94 | Revoked mentor is added again | New invitation and password; old history and authenticator kept |
+| EC-94 | Revoked mentor is added again | Works again with the same account; old sessions stay ended |
 | EC-95 | Revoked mentor had children | Admin sees the count and moves them |

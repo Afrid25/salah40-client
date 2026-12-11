@@ -119,13 +119,13 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ## Mentor limits
 
 ### BR-30
-**Confirmed 2026-12-11.** Mentors create participants, submit attendance, and accept or reject what their participants submit, for assigned participants only. They cannot delete, see passwords or activation codes, correct verified records, or change settings, ranking or awards. *Supersedes "view and submit only".*
+**Confirmed 2026-12-11.** Mentors create participants, submit attendance, and accept or reject what their participants submit, for assigned participants only. They create a child's login and reset its password. They cannot delete, read a password, correct verified records, or change settings, ranking or awards. *Supersedes "view and submit only".*
 
 ### BR-31
 **Confirmed 2026-12-11.** Nobody reviews their own submission. A mentor's own entry is official from the start, so it is never in a review queue.
 
 ### BR-32
-**Confirmed.** A mentor never accesses or controls a participant's password, impersonates a participant, or logs in as one.
+**Confirmed 2026-12-11.** A mentor sets and resets the passwords of the children they have now, as children have no email. Nobody can read a password, and each reset is audited. A mentor never signs in as a child. *Supersedes "a mentor never controls a password".*
 
 ## Admin limits
 
@@ -141,7 +141,7 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ## Guardian-like duties
 
 ### BR-36
-**Confirmed 2026-12-11.** There are no guardian accounts. Mentors carry out the guardian-like day-to-day duties. This does **not** let a mentor give a parent's legal consent ([OQ-07](OPEN-QUESTIONS.md#oq-07)). *Supersedes guardian accounts.*
+**Confirmed 2026-12-11.** There are no guardian accounts. Mentors carry out the guardian-like day-to-day duties. A mentor records that a parent agreed ([BR-52](#br-52)); they do not agree in the parent's place. *Supersedes guardian accounts.*
 
 ## Awards
 
@@ -189,13 +189,13 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ## Accounts by age
 
 ### BR-46
-**Confirmed 2026-12-11.** Ages 7–15 are campaign participants. Ages 16–17 and 18 or over may only use a personal tracker; 16–17 is a temporary decision. Nobody younger than 7 may register. Age is taken on the cycle's first day ([OQ-43](OPEN-QUESTIONS.md#oq-43)). The policy is one table in code, so it can be changed without restructuring.
+**Confirmed 2026-12-11.** Ages 7–15 are campaign participants. Nobody younger or older may register. Age is taken on the cycle's first day ([OQ-43](OPEN-QUESTIONS.md#oq-43)). The policy is one table in code, so it can be changed without restructuring.
 
 ### BR-47
-**Confirmed 2026-12-11.** Personal tracker records are separate from campaign records. They have no enrollment, mentor, ranking or award.
+**Withdrawn 2026-12-11.** There are no personal trackers.
 
 ### BR-48
-**Confirmed 2026-12-11.** A mentor account must be authorized by the Admin, and works only after the person proves they control that email address. Email verification does not prove identity or trustworthiness; the Admin's authorization does that. The Admin may suspend access at any time.
+**Confirmed 2026-12-11.** A mentor account must be authorized by the Admin, and works only for the person who controls that email address, by an emailed link or Google. Email verification does not prove identity or trustworthiness; the Admin's authorization does that. The Admin may suspend access at any time.
 
 ### BR-49
 **Confirmed 2026-12-11.** Every prayer is at `MOSQUE` or `HOME`, where home means anywhere else, and is counted once. Dashboards show mosque, home and total counts.
@@ -204,18 +204,18 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 **Confirmed 2026-12-11.** An active cycle cannot be paused. The Admin may pause only between cycles.
 
 ### BR-51
-**Confirmed 2026-12-11.** Admins and mentors must use an authenticator app, as must trackers aged 18 or over. Children are never required to.
+**Withdrawn 2026-12-11.** There is no authenticator app. Admins and mentors sign in with a password or Google.
 
 ## Consent, privacy and recovery
 
 ### BR-52
-**Confirmed 2026-12-11.** No child takes part without recorded consent. Mentor authorization is never consent. **Proposed, awaiting approval:** how consent is given and checked ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
+**Confirmed 2026-12-11.** No child takes part without recorded consent. The mentor records it with a tick when creating the child's login, or the Admin from a paper form. Only the Admin can withdraw or restore it. No lawyer has reviewed this ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
 
 ### BR-53
 **Confirmed 2026-12-11.** Other participants never see a child's full name, login code, figures or attendance. They see a neutral code, or a nickname the Admin approved. Whether nicknames need their own consent is [OQ-46](OPEN-QUESTIONS.md#oq-46).
 
 ### BR-54
-**Confirmed 2026-12-11.** Account recovery must prove ownership, be audited, and never weaken or skip the second factor.
+**Confirmed 2026-12-11.** Admins and mentors recover a password by an emailed link that works once, for an hour. A child asks their mentor. Every recovery is audited and ends all sessions.
 
 ## Signing in
 
@@ -223,7 +223,7 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 **Confirmed 2026-12-11.** Only the Admin can make someone a mentor. Nobody can register as one, and an ordinary account never becomes one. Admin authorization and email verification are two separate requirements, and both are needed.
 
 ### BR-56
-**Confirmed 2026-12-11.** People choose User or Mentor when signing in. The choice only decides which accounts are searched; the role always comes from the server.
+**Confirmed 2026-12-11.** People choose User or Mentor when signing in. The Admin has a separate page, `/admin/login`. The role always comes from the server, and each role can enter only by its own page. Only emails in `ADMIN_EMAILS` can be Admins.
 
 ### BR-57
-**Confirmed 2026-12-11.** Suspending or revoking a mentor ends access at once and deletes no attendance, verification or audit history. A suspended mentor can be restored; a revoked one must be authorized and verified again.
+**Confirmed 2026-12-11.** Suspending or revoking a mentor ends access at once and deletes no attendance, verification or audit history. A suspended mentor can be restored; a revoked one must be authorized again.

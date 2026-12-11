@@ -1,6 +1,6 @@
 # Database Design
 
-MongoDB with Mongoose, **as built** in `salah40-server/src/models/index.js`. Needs a replica set, for transactions.
+MongoDB with Mongoose, **as built** in `salah40-server/src/models/index.js`. Needs a replica set, for transactions. Indexes are built by `set-admin`, by the daily job, and when the local server starts; never by a visitor's request.
 
 ## ERD
 
@@ -9,8 +9,7 @@ erDiagram
   USERS |o--o| PARTICIPANTS : "logs in as"
   USERS ||--o{ SESSIONS : has
   USERS ||--o| MENTOR_AUTHORIZATIONS : "allowed to mentor by"
-  USERS ||--o{ ONE_TIME_CODES : "invited by"
-  PARTICIPANTS ||--o{ ONE_TIME_CODES : "activated by"
+  USERS ||--o{ ACCOUNTS : "signs in by"
   PARTICIPANTS ||--o{ CONSENT_RECORDS : "covered by"
   SERIES ||--|{ CYCLES : "runs as"
   CYCLES ||--o{ ENROLLMENTS : includes
@@ -23,7 +22,6 @@ erDiagram
   ENROLLMENTS ||--o{ MILESTONES : earns
   PRAYER_RECORDS ||--o{ REVIEWS : "checked in"
   CYCLES ||--o| RANKING_SNAPSHOTS : "finalized as"
-  USERS ||--o{ PERSONAL_PRAYERS : "tracks, outside the campaign"
   USERS ||--o{ DELETION_REQUESTS : makes
   USERS |o--o{ AUDIT_LOGS : acts
 ```
@@ -32,11 +30,12 @@ erDiagram
 
 | Collection | Main fields |
 |---|---|
-| `users` | `role` (ADMIN, MENTOR, PARTICIPANT, TRACKER), `loginId`, `name`, `passwordHash`, `status` (INVITED, ACTIVE, SUSPENDED), `emailVerifiedAt`, `language`, `totpSecret` (encrypted), `recoveryHashes`, `failedLogins`, `lockedUntil`, `participantId`, `birthDate` (trackers) |
-| `mentorAuthorizations` | `userId`, `email`, `status` (AUTHORIZED, SUSPENDED, REVOKED), `authorizedBy`, `authorizedAt`, `inviteExpiresAt`. The Mentor registry |
-| `sessions` | `userId`, `tokenHash`, `csrf`, `mfa`, `recovering`, `pendingTotpSecret` (encrypted), `expiresAt` |
-| `oneTimeCodes` | `purpose` (INVITE, ACTIVATE, PASSWORD_RESET, MFA_RECOVERY), `userId` or `participantId`, `codeHash`, `attempts`, `usedAt`, `expiresAt` |
-| `participants` | `code` (a login name), `displayName`, `birthDate`, `publicCode`, `publicName`, `consentStatus` (NONE, GRANTED, WITHDRAWN), `createdBy`, `userId`, `archivedAt` |
+| `user` | BetterAuth's. `role` (ADMIN, MENTOR, PARTICIPANT), `name`, `email` (a child's is hidden and unusable), `username` (children), `status` (INVITED, ACTIVE, SUSPENDED), `language`, `participantId` |
+| `account` | BetterAuth's. `userId`, `providerId` (`google`, or `credential` with an Argon2id `password`) |
+| `mentorAuthorizations` | `userId`, `email`, `status` (AUTHORIZED, SUSPENDED, REVOKED), `authorizedBy`, `authorizedAt`. The Mentor registry |
+| `session`, `verification` | BetterAuth's: who is signed in; password links, hashed |
+| `signInLocks`, `rateCounts` | Wrong passwords and requests, counted under a hash. They delete themselves |
+| `participants` | `code` (for staff to tell children apart), `displayName`, `birthDate`, `publicCode`, `publicName`, `consentStatus` (NONE, GRANTED, WITHDRAWN), `createdBy`, `userId`, `archivedAt` |
 | `consentRecords` | `participantId`, `status`, `method`, `consentDate`, `reason`, `recordedBy`. Never edited; nothing about the guardian |
 | `series` | `name`, `timeZone`, `pauseNext` |
 | `cycles` | `seriesId`, `number`, `startDate`, `endDate`, `awards`, `finalizedAt` |
@@ -47,7 +46,6 @@ erDiagram
 | `milestones` | `enrollmentId`, `firstDate`, `lastDate`, `runLength`, `status` (EARNED, REVOKED), `shownAt` |
 | `reviews` | `recordId`, `cycleId`, `kind`, `status`, `flagReason`, `outcome`, `decisionReason`, `decidedBy` |
 | `rankingSnapshots` | `cycleId`, `rulesVersion`, `entries` |
-| `personalPrayers` | `userId`, `date`, `prayer`, `location`, `congregation`. No link to any campaign collection |
 | `deletionRequests` | `adminId`, `targetId`, `targetVersion`, `state`, `expiresAt` |
 | `auditLogs` | See [AUDIT-LOGGING.md](AUDIT-LOGGING.md) |
 
@@ -55,7 +53,7 @@ erDiagram
 
 | Collection | Unique | Protects |
 |---|---|---|
-| `users` | `loginId` + `role` | One account per email or code in each role |
+| `user` | `email`; `username` | One account per email or username |
 | `mentorAuthorizations` | `userId`; `email` | One authorization per mentor |
 | `participants` | `code`; `publicCode`; `userId` where set | One login per profile |
 | `cycles` | `seriesId` + `number` | A cycle never starts twice |
@@ -85,4 +83,4 @@ Only these fields may decide rank. Adding an ID or date would silently break tie
 
 ## Size
 
-About 500 participants × 200 prayers is 100,000 prayer records per cycle. Lists are paged; images are never stored; expired codes and sessions delete themselves. Retention is [OQ-13](OPEN-QUESTIONS.md#oq-13).
+About 500 participants × 200 prayers is 100,000 prayer records per cycle. Lists are paged; images are never stored; expired sessions and counts delete themselves. Retention is [OQ-13](OPEN-QUESTIONS.md#oq-13).

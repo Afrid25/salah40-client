@@ -8,16 +8,16 @@ flowchart TD
   B --> C{"Is day 41, the last Qaza day, over?"}
   C -- No --> X["Finalizing refused"]
   C -- Yes --> D{"Anything pending or flagged?"}
-  D -- Yes --> Y["Refused until resolved"]
-  D -- No --> E["Admin finalizes: cycle locked, ranking calculated and saved"]
+  D -- Yes --> Y["Waits until resolved"]
+  D -- No --> E["Final, by itself or by the Admin: cycle locked, ranking calculated and saved"]
   E --> F["Everyone at a rank gets that rank's award"]
   F --> G["Admin downloads the results file"]
 ```
 
 | | |
 |---|---|
-| Trigger | Admin finalizes an ended cycle |
-| Actor | Admin, then the system |
+| Trigger | The first visit or daily job from day 42, or the Admin's button |
+| Actor | The system (`SYSTEM` in the audit log), or the Admin |
 | Preconditions | Day 41 has passed, so the last day's Qaza has had its full time; nothing pending or flagged |
 | Success | Results locked for good; two files are available: one safe to share, with ranks, codes or nicknames and awards; one private, with real names and figures, for giving out awards |
 | Failure | Not ended, items pending, or already final |
@@ -33,6 +33,7 @@ flowchart TD
 - Prizes are never written into the code.
 - Ties mean the number of winners is unknown in advance. Minimum scores, and what happens if prizes run short, are [OQ-09](OPEN-QUESTIONS.md#oq-09).
 - There is no public news feed. Dashboards show the top three ranks, including everyone tied, as codes or approved nicknames with no figures.
+- Final results cannot be corrected, so spot checks must be done by the end of day 41. An open flag holds results back.
 - Results cannot be reopened ([OQ-28](OPEN-QUESTIONS.md#oq-28)).
 
 | Participant | Rank | Award |

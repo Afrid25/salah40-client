@@ -1,5 +1,7 @@
 # Documentation Consistency Report
 
+> **Historical record.** It describes an earlier design with personal trackers, invitations and authenticator apps, which are gone.
+
 **Date:** 2026-12-11, after the post-implementation review.
 
 **Result:** links, IDs and ranking text pass an automated check. The documents and code were written by the same author, so an independent review is still needed.

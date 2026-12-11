@@ -1,103 +1,54 @@
 # UI/UX Specification
 
-Audience: children, parents, mentors at a mosque, and one or more Admins. Mostly low-cost Android phones.
+Audience: children, parents, mentors at a mosque, and an Admin. Mostly low-cost Android phones.
 
 ## Principles
 
 1. Today's five prayers come first.
-2. Encourage, never shame. No red "failed" labels and no comparison with other children.
-3. Be honest about uncertainty: pending is shown as pending.
-4. Never rely on colour alone.
+2. Encourage, never shame. A prayer nobody reported is an empty circle, never a cross.
+3. Be honest about uncertainty: waiting is shown as waiting.
+4. Shape as well as colour tells states apart.
+
+## Look
+
+Taken from the logo, in `src/app/globals.css`. Light, dark or the device's choice, saved per device.
+
+| Colour | Used for |
+|---|---|
+| Navy | Dark backgrounds, icons, the brand |
+| Red | Main buttons and the current tab only |
+| Blue | Progress and information |
+| Orange and gold | Awards, streaks, the 0 of 40 |
+
+The mosque is drawn in code (`mosque-scene.jsx`), so it has no picture to load. Inter is used for English and Noto Sans Bengali for Bangla, with Bangla digits.
 
 ## Screens
 
-| Role | Screens |
+| Role | Tabs |
 |---|---|
-| Public | Choose User or Mentor (small Admin link below), sign in, activate, accept invitation, forgot password, recover, language switcher |
-| Participant | One page: streak and counts, day's prayers, Qaza, top three, popup |
-| Mentor | Own dashboard, chosen by the server: participants, participant detail, to review, add participant |
-| Tracker | Counts and day's prayers |
+| Visitor | Welcome and sign in. Also `/admin/login`, `/forgot-password`, `/reset-password` |
+| Child | Home (greeting, today's prayers) · Progress (day, streak, mosque and home, Qaza, any past campaign) · Ranking · Profile |
+| Mentor | Home (children, searchable, with today's five marks) · Verify · Ranking · Profile |
 | Admin | See [ADMIN-DASHBOARD.md](ADMIN-DASHBOARD.md) |
 
-The sketches and labels below are the design target; the app covers their content with simpler wording.
+A bottom bar on phones; a sidebar on computers. Settings holds language, theme and version.
 
-## Participant: Today
+- A child sees their **own** name and username on their own screens. Others see only a nickname or neutral code.
+- Recording a prayer takes one choice: mosque in congregation, mosque alone, home or elsewhere, or Qaza.
+- The public code (`P-…`) is what other children may see. The registration code (`S40-…`) is for staff.
 
-```text
-+--------------------------------+
-| Day 12 of 40  [Bangla|English] |
-| Streak 6 days                  |
-| 1 day awaiting confirmation    |
-+--------------------------------+
-| Fajr     [tick]  Verified      |
-| Dhuhr    [clock] Pending       |
-| Asr      [ + ]   Add           |
-| Maghrib          Later today   |
-| Isha             Later today   |
-+--------------------------------+
-| Today   40 days   Requests     |
-+--------------------------------+
-```
+## Status marks
 
-Adding a prayer takes one choice: mosque in congregation, mosque alone, home or elsewhere, or Qaza.
-
-## Status labels
-
-| State | Label | Icon |
-|---|---|---|
-| Not yet submitted | Not recorded yet | Empty circle |
-| Unreported | No report received | Dashed circle |
-| Pending | Waiting for review | Clock |
-| Verified, mosque point | In mosque congregation | Filled tick |
-| Verified, other | Prayed on time | Tick |
-| Qaza due | Qaza to complete | Arrow |
-| Qaza pending | Qaza waiting for review | Clock |
-| Qaza completed | Qaza completed | Tick with Q |
-| Rejected | Please check and resubmit | Information |
-
-## Mentor
-
-- Choose a participant, then record the day's prayers. The name stays at the top, to prevent entering it for the wrong child.
-- Accept or reject what participants submit; rejecting needs a reason.
-- No correction, deletion, settings, ranking, award, code or password controls exist.
-
-## Style
-
-Dawn: deep green and warm paper, with the streak as the large element. Bangla wording needs native review.
-
-## Weekly popup
-
-Specified in [MILESTONES.md](MILESTONES.md).
-
-## Deletion dialogs
-
-Admin only, two steps, specified in [ADMIN-DASHBOARD.md](ADMIN-DASHBOARD.md). Cancel is always the default button.
-
-## Status labels in Bangla
-
-Draft wording for a native speaker to review.
-
-| English | বাংলা |
+| State | Mark |
 |---|---|
-| Not recorded yet | এখনো রেকর্ড করা হয়নি |
-| No report received | কোনো তথ্য পাওয়া যায়নি |
-| Waiting for review | যাচাইয়ের অপেক্ষায় |
-| In mosque congregation | মসজিদে জামাতে |
-| Prayed on time | সময়মতো আদায় |
-| Qaza to complete | কাজা বাকি আছে |
-| Qaza waiting for review | কাজা যাচাইয়ের অপেক্ষায় |
-| Qaza completed | কাজা সম্পন্ন |
-| Please check and resubmit | যাচাই করে আবার জমা দিন |
-
-## Responsive layout
-
-| Width | Layout |
-|---|---|
-| All widths | One centered column, checked at 320, 375, 768 and 1440 px; wide tables scroll inside their own box |
+| Not reported | Empty circle |
+| Waiting for mentor | Clock |
+| Verified | Green tick |
+| Qaza due | Turning arrow |
+| Qaza completed | Green tick |
 
 ## Accessibility and states
 
-- WCAG 2.2 AA; touch targets at least 44 px; text readable at 200% zoom; full keyboard use.
-- Plain words for a young reader, in Bangla and English. Fonts, spacing and text checks are in [LOCALIZATION.md](LOCALIZATION.md).
-- Every screen has loading, empty, error and offline states.
-- Sign out is always visible, as phones are often shared.
+- WCAG 2.2 AA; targets at least 44 px; one main heading on each screen; full keyboard use; less motion when asked.
+- Checked automatically at 320, 375, 768 and 1280 px, in both languages and themes.
+- Every screen has loading, empty and error states, with a way to try again.

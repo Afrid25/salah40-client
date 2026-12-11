@@ -1,24 +1,25 @@
 # System Architecture
 
-As built, except hosting and backups ([OQ-24](OPEN-QUESTIONS.md#oq-24)).
+As built. Two Vercel projects and MongoDB Atlas; not deployed yet.
 
 ```mermaid
 flowchart LR
   UI["Phone: Next.js app and PWA"] -- "HTTPS, one address" --> WEB["Next.js server"]
-  WEB -- "/api passed on" --> API["Express API"]
+  WEB -- "/api passed on, with a secret and the visitor's address" --> API["Express API"]
+  CRON["Vercel Cron, daily"] --> API
   API -- Mongoose --> DB[("MongoDB replica set")]
-  API -- "invitations" --> MAIL["Email service"]
-  DB -.-> BK[("Encrypted backups, planned")]
+  API -- "password links" --> MAIL["Email service"]
 ```
 
 | Decision | Why |
 |---|---|
-| One address for app and `/api` | Strict first-party cookies |
+| One address for app and `/api` | First-party cookies |
 | Business rules only in the API | The client cannot bypass them |
 | Rules in `src/domain` as pure functions | Easy to test and change: `rules.js`, `dates.js`, `ranking.js`, `streak.js` |
 | Streak and live ranking calculated, never stored | They cannot drift or be edited |
 | Final ranking saved once | Results must not move |
-| Trackers in their own collection | They can never reach campaign ranking |
+| No timers: what time makes due happens on a visit or a daily job | A free host stops the program between requests |
+| Rate limits and lockouts in MongoDB | Every copy of the API shares them |
 | Server sends codes; client holds all text | One API, two languages |
 | JavaScript, not TypeScript | Matches the approved stack list. Moving to TypeScript is possible later |
 
@@ -54,6 +55,5 @@ Days are stored as `YYYY-MM-DD` text in Bangladesh time, so no conversion can sh
 
 ## Limits to know
 
-- Login rate limits are kept in memory, so running several API servers needs a shared store first.
 - The top three are refreshed at most once a minute.
 - Images and ImgBB are not used: no approved need exists, and children's photos must not go to a public host.

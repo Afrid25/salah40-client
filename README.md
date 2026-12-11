@@ -1,20 +1,26 @@
-# Salah40 Documentation
+# Salah40
 
 **Salah40**, powered by the **Rizazul Fazar Campaign**: a repeating 40-day prayer campaign for about 500 children aged 7–15.
 
-> **Status: in development, not ready for real children.** The core works and is tested, but child and tracker registration are switched off until open questions are answered: see [OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
+> **Status: ready to deploy, not deployed.** To put it online, follow `salah40-server/docs/DEPLOY.md`. Open questions, including legal advice on consent, are in [OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
 
 ## Run it
 
-You need Node 22 or later and MongoDB as a replica set. The API is in the sibling folder `salah40-server`. Setup steps are in [DEPLOYMENT-AND-OPERATIONS.md](docs/DEPLOYMENT-AND-OPERATIONS.md#running-it).
+You need Node 22 or later and MongoDB as a replica set. The API is in the sibling folder `salah40-server`. Setup steps are in [DEPLOYMENT-AND-OPERATIONS.md](docs/DEPLOYMENT-AND-OPERATIONS.md#running-it-on-your-own-computer).
 
-| Built | Not built yet |
+| Command here | Does |
 |---|---|
-| Sign-in by account type, second factor, Admin-controlled mentors, activation, staff recovery | An approved consent process; recovery for trackers |
-| Cycles, attendance, Qaza, streaks, milestones | Re-enrolling people in a new cycle (API only); editing awards for a running series |
-| Ranking, awards, results files; consent records; privacy codes | Own-rank display; statistics |
-| Spot checks, corrections, two-step deletion, audit log | In-app messages to mentors; automatic flagging; screens for restoring and amending |
-| Bangla and English, installable app | Tracker registration screen; permanent erasure |
+| `npm run dev` | Runs the website on <http://localhost:3000>; the API must be running too |
+| `npm run e2e` | Tests it in Chrome, with its own throwaway database |
+| `npm run lint`, `npm run build` | Checks and builds |
+
+| Built | Not built |
+|---|---|
+| Sign-in for children, mentors and Admins; password recovery by email | A second factor |
+| Cycles that repeat by themselves; moving children to the next one | Editing awards for a running series |
+| Attendance, Qaza, streaks, milestones, ranking, results files | Seeing your own rank |
+| Consent, privacy codes, spot checks, corrections, deletion, audit log | Screens for restoring a deleted child or amending a record; permanent erasure |
+| Bangla and English, light and dark, installable app | Notifications; offline submission |
 
 ## Start here
 
@@ -37,7 +43,7 @@ You need Node 22 or later and MongoDB as a replica set. The API is in the siblin
 | [QAZA-AND-STREAK.md](docs/QAZA-AND-STREAK.md) | Qaza workflow, streak calculation | Yes |
 | [RANKING-LOGIC.md](docs/RANKING-LOGIC.md) | Automatic ranking, dense ranks | Yes |
 | [REWARD-WORKFLOW.md](docs/REWARD-WORKFLOW.md) | Results and awards | Yes |
-| [ACCOUNT-ACTIVATION.md](docs/ACCOUNT-ACTIVATION.md) | Mentor invitations, profiles, activation | Yes |
+| [ACCOUNT-ACTIVATION.md](docs/ACCOUNT-ACTIVATION.md) | Accounts, signing in, consent, passwords | Yes |
 
 ## Technical design
 
@@ -59,7 +65,7 @@ You need Node 22 or later and MongoDB as a replica set. The API is in the siblin
 | [PWA-SPEC.md](docs/PWA-SPEC.md) | Installation, caching, offline | |
 | [TEST-PLAN.md](docs/TEST-PLAN.md) | Test cases | |
 | [EDGE-CASES.md](docs/EDGE-CASES.md) | Unusual situations and expected results | |
-| [DEPLOYMENT-AND-OPERATIONS.md](docs/DEPLOYMENT-AND-OPERATIONS.md) | Deployment, backup, recovery, maintenance | Yes |
+| [DEPLOYMENT-AND-OPERATIONS.md](docs/DEPLOYMENT-AND-OPERATIONS.md) | Databases, running it, backups, calendar | |
 
 ## Conventions
 

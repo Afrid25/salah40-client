@@ -13,8 +13,6 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 | [OQ-07](#oq-07) | Parental consent process | No: built, switched off | **Yes** |
 | [OQ-46](#oq-46) | Nicknames in the top three | No | **Yes** |
 | [OQ-13](#oq-13) | Retention and erasure | Yes: erasure | **Yes** |
-| [OQ-44](#oq-44) | Delivering activation codes | No | **Yes** |
-| [OQ-24](#oq-24) | Hosting | No | **Yes** |
 | [OQ-10](#oq-10) | Where a day begins | No | **Yes** |
 | [OQ-02](#oq-02) | Home prayers in streaks | No | Before cycle 1 |
 | [OQ-03](#oq-03) | Unreported attendance | No | Before cycle 1 |
@@ -27,7 +25,6 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 | [OQ-15](#oq-15) | Jumu'ah and travel | No | Before cycle 1 |
 | [OQ-33](#oq-33) | Leaving a cycle | No | Before cycle 1 |
 | [OQ-39](#oq-39) | Flagged entries | No | Before cycle 1 |
-| [OQ-45](#oq-45) | Personal tracker registration | Yes: its screen | Trackers only |
 | [OQ-19](#oq-19) | Approving corrections | Yes: a second approver | No |
 | [OQ-28](#oq-28) | Reopening final results | Yes: reopening | No |
 | [OQ-21](#oq-21) | Mentor assignments | Yes: co-mentors | No |
@@ -102,7 +99,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 ## Blocks launch
 
 ### OQ-07
-**Parental consent process.** A workflow is built and switched off; see [ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#proposed-consent-workflow). Is a signed paper form, confirmed by the Admin, acceptable? Also to decide:
+**Parental consent process.** *Decided 2026-12-11:* the mentor ticks it when creating the child's login; a paper form checked by the Admin also works ([ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#consent)). **Still open, and worth legal advice:**
 
 1. Does consent last for one cycle or for all of them? *Built: until withdrawn.*
 2. A mentor enters the child's name and birth date **before** consent is recorded, so the Admin knows whose form it is. Is that acceptable, and how soon must an unconsented profile be removed? *Built: kept, but unable to take part.*
@@ -117,9 +114,9 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 | In person, mentor records | A mentor could invent it |
 | In the app | Excludes families without phones |
 
-*Recommended:* Signed paper, confirmed by the Admin, after local legal and safeguarding advice.
+*Recommended:* Local legal and safeguarding advice before real children register.
 
-*Blocks building:* no: built, switched off. *Blocks launch:* yes. *Project Owner approval needed.*
+*Blocks building:* no. *Blocks launch:* the Project Owner decides.
 
 ### OQ-46
 **Nicknames in the top three.** By default others see only a neutral code such as `P-7K2MQ`. May the Admin show a nickname instead, and must the consent form ask for that separately?
@@ -151,7 +148,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 *Blocks building:* yes: erasure. *Blocks launch:* yes. *Project Owner approval needed.*
 
 ### OQ-44
-**Delivering activation codes.** *Includes the former OQ-08.* How does a child receive their code?
+**Resolved 2026-12-11:** there are no codes; the mentor creates the login. *The original question:* **Delivering activation codes.** *Includes the former OQ-08.* How does a child receive their code?
 
 *Why it matters:* A mentor who sees the code could take over the account, so only the Admin sees it, yet the mentor is the person who meets the child.
 
@@ -165,7 +162,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 *Blocks building:* no. *Blocks launch:* yes. *Project Owner approval needed.*
 
 ### OQ-24
-**Hosting.** Which host, budget, domain, and acceptable downtime and data loss?
+**Resolved 2026-12-11:** Vercel and Atlas, free plans; see `salah40-server/docs/DEPLOY.md`. Backups are still to be chosen. *The original question:* **Hosting.** Which host, budget, domain, and acceptable downtime and data loss?
 
 *Why it matters:* Deployment.
 
@@ -357,7 +354,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 ## Can wait
 
 ### OQ-45
-**Personal tracker registration.** May anyone register as a tracker? Do 16–17-year-olds need consent, and must their email be verified?
+**Withdrawn 2026-12-11:** there are no personal trackers. *The original question:* **Personal tracker registration.** May anyone register as a tracker? Do 16–17-year-olds need consent, and must their email be verified?
 
 *Why it matters:* 16–17-year-olds are still minors in many laws.
 
@@ -498,15 +495,14 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 
 | Question | Behavior now |
 |---|---|
-| OQ-07 | Registering a child is refused. Once switched on, a child still cannot take part without recorded consent |
+| OQ-07 | A child can be added only when `MINOR_REGISTRATION_ENABLED` is `true`, and takes part only once consent is recorded |
 | OQ-46 | Others see a code, or a nickname if the Admin set one |
 | OQ-33 | Records and ranks stay, but the child is hidden from others |
-| OQ-45 | Tracker registration is refused |
 | OQ-02 | A full on-time day containing a home prayer waits: it neither adds to nor breaks a streak |
 | OQ-03 | An unreported day waits, and late entries are allowed until results are final |
 | OQ-16 | A Qaza-preserved day keeps the streak but does not add to it, and ends a run toward a popup |
 | OQ-35 | A Qaza submitted in time but unreviewed breaks nothing |
-| OQ-11 | Entries stay open after day 40 until the Admin finalizes (day 42 at the earliest), and finalizing waits for pending items |
+| OQ-11 | Entries stay open after day 40 until results become final: day 42, by themselves, or later if items are pending |
 | OQ-14 | Late joiners rank normally; earlier days are refused |
 | OQ-28 | Final results cannot be reopened |
 | OQ-39 | A flagged entry keeps counting, and results cannot be final while a flag is open |

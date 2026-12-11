@@ -11,7 +11,7 @@ stateDiagram-v2
   [*] --> SCHEDULED: created
   SCHEDULED --> ACTIVE: start date arrives
   ACTIVE --> ENDED: day 40 is over
-  ENDED --> FINALIZED: Admin finalizes
+  ENDED --> FINALIZED: day 42, or Admin finalizes
 ```
 
 ```mermaid
@@ -25,7 +25,7 @@ flowchart TD
 
 | | |
 |---|---|
-| Trigger | Admin starts the campaign; afterwards the server checks every five minutes |
+| Trigger | Admin starts the campaign; afterwards it happens on the next visit, or by the daily job just after midnight |
 | Actor | Admin, system |
 | Preconditions | Start date today or later; one series for now |
 | Success | Exactly 40 days; the end date is calculated |
@@ -40,14 +40,13 @@ flowchart TD
 - **An active cycle cannot be paused.** Pausing holds back only the next one.
 - Each cycle keeps its own awards. The Qaza deadline is a fixed rule, not a setting.
 - Awards can be set only before a cycle starts, so a change can never favor someone. A new cycle copies the previous one's awards.
-- Participants must be enrolled in each new cycle; assignments belong to one cycle.
-- Ended cycles and their results stay available. Entries remain possible until results are final, pending [OQ-11](OPEN-QUESTIONS.md#oq-11).
+- Participants must be enrolled in each new cycle; assignments belong to one cycle. Participants → **Add everyone** does it at once, each with the mentor they had.
+- Ended cycles and their results stay available. Entries remain possible until results are final: from day 42, by themselves, once nothing waits for review.
 - Dates use Bangladesh time.
 
 ## Known gaps
 
 - Because the next cycle starts as soon as one ends, its awards cannot be edited unless the next cycle is paused and resumed with a later date. Likewise, a campaign that starts today has no chance to set awards. **Choose a start date at least one day ahead.**
-- Re-enrolling everyone in a new cycle works through the API only.
 - Only one series can exist.
 
 ## Project Owner

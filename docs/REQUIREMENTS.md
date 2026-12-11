@@ -7,8 +7,8 @@
 | FR-01 | The Admin starts a series of shared 40-day cycles that repeat by themselves | BR-01, BR-02, BR-26, BR-50 |
 | FR-02 | Mentors and the Admin create participant profiles without a login | BR-16 |
 | FR-03 | The system warns of likely duplicate profiles at creation | BR-18 |
-| FR-04 | Minor registration stays off until consent is approved; after that, no child takes part without recorded consent | BR-23, BR-52 |
-| FR-05 | A participant activates an existing profile | BR-17, BR-18 |
+| FR-04 | Registration can be switched off; no child takes part without recorded consent | BR-23, BR-52 |
+| FR-05 | A mentor creates a login for an existing profile, and resets its password | BR-17, BR-18 |
 | FR-06 | A participant submits attendance per prayer and sees request status | BR-03, BR-19 |
 | FR-07 | A mentor submits attendance for assigned participants | BR-16, BR-20 |
 | FR-08 | Mentor entries are official at once; mentors review their participants' own entries; the Admin spot checks and flags | BR-04, BR-30, BR-42 |
@@ -23,17 +23,17 @@
 | FR-17 | Personal data can be exported and erased through a restricted process *(export is recommended)* | BR-25, BR-35 |
 | FR-18 | Settings belong to a cycle and never rewrite the past | BR-27, BR-29 |
 | FR-19 | Deletion needs two Admin confirmations and archives | BR-34, BR-35 |
-| FR-20 | Accounts follow age: participant 7–15, separate personal tracker 16 and over | BR-46, BR-47 |
+| FR-20 | Participants are 7–15 | BR-46 |
 | FR-21 | A popup congratulates every seven consecutive verified complete days, each once | BR-39 |
 | FR-22 | The interface works in Bangla and English | BR-40 |
 | FR-23 | No one can set or override ranks or points | BR-33 |
-| FR-25 | Qaza must be completed by the end of the following day | BR-15 |
-| FR-26 | Admins and mentors can recover a password or authenticator | BR-54 |
+| FR-29 | Qaza must be completed by the end of the following day | BR-15 |
 | FR-27 | The Admin authorizes, suspends, restores and revokes mentors, and sees their history | BR-55, BR-57 |
+| FR-30 | What time makes due happens without a timer, safely if repeated | BR-01 |
 | FR-28 | People choose User or Mentor when signing in; the server decides the role | BR-56 |
 | FR-24 | Finalized results are protected and stay available | BR-38 |
 | FR-25 | Other participants see only neutral codes or approved nicknames | BR-53 |
-| FR-26 | Admins and mentors can recover a password or authenticator | BR-54 |
+| FR-26 | Admins and mentors can recover and change their password | BR-54 |
 
 ## Non-functional
 

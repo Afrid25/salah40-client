@@ -1,21 +1,22 @@
 # API Design
 
-REST under `/api`, **as built** in `salah40-server/src/routes`. Permissions follow [ROLE-PERMISSIONS.md](ROLE-PERMISSIONS.md).
+REST under `/api`, as built in `salah40-server/src/routes`. Permissions follow [ROLE-PERMISSIONS.md](ROLE-PERMISSIONS.md).
 
 ## A request's path
 
 ```mermaid
 flowchart TD
-  A["Request"] --> B["Rate limit"]
-  B --> C["Session loaded; CSRF token checked on changes"]
-  C --> D{"Role allowed, second factor done?"}
-  D -- No --> X["401 or 403"]
+  A["Request"] --> P{"Came through the website? (production)"}
+  P -- No --> X["403"]
+  P -- Yes --> B["Rate limit, per visitor"]
+  B --> C["A change must come from the app's own page (Origin)"]
+  C --> D{"Signed in, access still valid, role allowed?"}
+  D -- No --> Y["401 or 403"]
   D -- Yes --> E{"Input valid?"}
-  E -- No --> Y["400"]
+  E -- No --> Z["400"]
   E -- Yes --> F{"In scope?"}
-  F -- No --> Z["404"]
+  F -- No --> W["404"]
   F -- Yes --> G["Business rules, change and audit"]
-  G --> H["Answer, never cached"]
 ```
 
 ## Conventions
@@ -25,67 +26,74 @@ flowchart TD
 ```
 
 - Unknown fields are refused, so nobody can send `status`, `rank` or `verifiedBy`.
-- Errors are codes; the client shows Bangla or English. `meta` appears on paged lists (100 at most).
-- No `DELETE` method exists.
+- Errors are codes; the website shows Bangla or English. Lists hold 100 at most.
+- No `DELETE` exists. Answers are never cached. `/api/auth` is BetterAuth's and has no envelope.
 
 | Code | Meaning |
 |---|---|
 | 400 | Invalid input |
 | 401 | Not signed in, or wrong details |
-| 403 | Role refused, CSRF, second factor needed, or own submission |
+| 403 | Role or page refused |
 | 404 | Not found, or out of scope |
 | 409 | Conflict: slot taken, already reviewed, duplicate, items pending |
+| 413 | More than 50 kB |
 | 422 | Breaks a rule, such as `NOT_ELIGIBLE`, `CYCLE_CLOSED`, `CONSENT_REQUIRED` |
-| 429 | Too many attempts |
+| 429 | Too many attempts, or locked out |
+| 503 | `BUSY`: the database is slow. Nothing was saved; try again |
 
 ## Endpoints
 
-T = tracker, P = participant, M = mentor, A = Admin.
+P = participant, M = mentor, A = Admin.
 
-### Accounts: `/api/auth`
-
-| Method and path | Who | Purpose |
-|---|---|---|
-| POST `/login`, `/accept-invite`, `/activate` | Public | Sign in, with `accountType` `USER`, `MENTOR` or `ADMIN`; staff invitation; participant activation or reset |
-| POST `/register-tracker` | Public | Off until [OQ-45](OPEN-QUESTIONS.md#oq-45) |
-| GET `/me` · POST `/logout` · PATCH `/language` | Signed in | Own account |
-| POST `/mfa/setup`, `/mfa/enable`, `/mfa/verify` | Signed in | Second factor |
-| POST `/mfa/replace` | M A | Change phones: password and a code |
-| POST `/password/forgot`, `/password/reset` | Public; staff accounts | Reset by emailed link. Always the same answer |
-| POST `/mfa/recover` | Public, with a link | Lost phone: link and password |
-
-### Campaign: `/api`
+### Accounts
 
 | Method and path | Who | Purpose |
 |---|---|---|
-| GET `/cycles` · GET `/cycles/:id/top` | P M A | Cycles; `{ rank, label, mine }` for the top three. Never a real name |
-| POST `/participants` | M A | Create and enroll |
+| POST `/auth/sign-in/username` | P | Child sign-in |
+| POST `/auth/sign-in/email`, `/auth/sign-in/social` · GET `/auth/callback/google` | M A | Email or Google. Header `x-portal`: `mentor` or `admin` |
+| POST `/auth/request-password-reset`, `/auth/reset-password` | M A | Forgotten password |
+| POST `/auth/sign-out` | All | |
+| GET `/me` · PATCH `/me/language` | All | Own account |
+| POST `/me/password` | M A | Change own password |
+
+### Campaign
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| GET `/cycles` | P M A | Cycles. Also does whatever time has made due |
+| GET `/cycles/:id/top` | P M A | `{ rank, label, mine }` for the top three. Never a real name |
+| POST `/participants` | M A | Add a child and enroll them |
 | GET `/enrollments` | P M A | Those in scope |
 | PATCH `/enrollments/:id/participant` | M A | Correct a name |
+| GET, POST `/enrollments/:id/login` · POST `/enrollments/:id/login/password` | M | A child's login |
 | GET `/enrollments/:id/progress`, `/attendance`, `/qaza` | P M A | Progress and records |
 | POST `/enrollments/:id/attendance` | P M | Submit a prayer |
-| POST `/enrollments/:id/qaza/:qazaId/complete` | P M | Report Qaza completed |
-| POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject |
-| GET `/requests` · POST `/requests/:id/review` | M | Review participants' submissions |
+| POST `/enrollments/:id/qaza/:qazaId/complete` | P M | Qaza completed |
+| POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject it |
+| GET `/requests` · POST `/requests/:id/review` | M | Review submissions |
 | GET `/enrollments/:id/milestones` · POST `/enrollments/:id/milestones/seen` | P | Popups |
-| GET, PUT `/tracker/prayers` | T | Personal prayers |
-| GET `/health` | Public | Server check |
 
 ### Admin: `/api/admin`
 
 | Method and path | Purpose |
 |---|---|
-| GET, POST `/mentors` · POST `/mentors/:id/invite`, `/mentors/:id/suspend`, `/mentors/:id/revoke`, `/mentors/:id/mfa-recovery` · GET `/mentors/:id/history` | Mentor registry. `suspend` also restores |
+| GET, POST `/mentors` · POST `/mentors/:id/welcome`, `/password`, `/suspend`, `/revoke` · GET `/mentors/:id/history` | Mentors. `suspend` also restores |
 | POST `/series`, `/series/pause`, `/series/resume` | Campaign |
 | PUT `/cycles/:id/awards` | Awards, before the cycle starts |
-| GET `/cycles/:id/ranking`, `/cycles/:id/results.csv`, `/cycles/:id/spot-check` | View, export, sample. The export has real names only with `?names=true` |
-| POST `/cycles/:id/finalize` | Lock results |
-| POST `/enrollments` · PATCH `/enrollments/:id/mentor` | Enroll again; reassign |
+| GET `/cycles/:id/ranking`, `/results.csv`, `/spot-check` · POST `/cycles/:id/finalize` | Results. Real names only with `?names=true` |
+| POST `/enrollments` · PATCH `/enrollments/:id/mentor` | Enroll in another cycle; change mentor |
 | GET, POST `/participants/:id/consent` · PUT `/participants/:id/public-name` | Consent; nickname |
-| POST `/participants/:id/code` | Activation or reset code |
+| GET `/waiting` | How many submissions and flags are open |
 | POST `/records/:id/flag`, `/records/:id/correct` · GET `/reviews` · POST `/reviews/:id/decide` | Investigate and correct |
 | POST `/participants/:id/deletion`, `/deletions/:id/acknowledge`, `/deletions/:id/execute`, `/participants/:id/restore` | Two-step deletion |
 | GET `/audit` | Audit log |
+
+### The server itself
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| GET `/health` | Public | Is the database connected? |
+| GET, POST `/cron/daily` | `CRON_SECRET` | The daily job |
 
 ## Ranking
 

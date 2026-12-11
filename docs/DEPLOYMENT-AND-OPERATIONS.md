@@ -1,76 +1,43 @@
-# Deployment, Backup, Recovery and Maintenance
+# Deployment and Operations
 
-A plan only: nothing has been deployed. Provider, budget and targets are [OQ-24](OPEN-QUESTIONS.md#oq-24).
+**To put it online, follow `salah40-server/docs/DEPLOY.md`.** It lists every step, setting and check. Hosting is Vercel's free plan for the website and the API, and MongoDB Atlas.
 
-## Environments
+## Databases
 
-| Environment | Data |
+| Name | For |
 |---|---|
-| Local | Invented |
-| Staging | Invented |
-| Production | Real, restricted access |
+| `salah40` | Production only, with its own database user |
+| `salah40_dev` | Working on your own computer |
+| In memory | Tests. They never touch Atlas |
 
-```mermaid
-flowchart LR
-  A["Code change"] --> B["Automated checks"]
-  B --> C["Staging"]
-  C --> D{"Approved by a person?"}
-  D -- Yes --> E["Production"]
-  D -- No --> A
-  E --> F{"Healthy?"}
-  F -- No --> G["Roll back"]
-```
+`npm run reset-data` wipes test data and keeps Admins. It refuses the production database unless given `--i-understand`, and always asks for the database's name.
 
-## Needs
-
-- HTTPS, and app and API on one origin
-- MongoDB as a replica set, for transactions
-- Secrets in the provider's secret store
-- A hosting region that suits children's data law
-
-- An email service (`SMTP_URL`); without it, mentors cannot be invited, and production refuses to start
-
-## Running it
-
-Copy `.env.example` to `.env` in both folders and fill it in. The client reads `API_URL` when it is **built**.
+## Running it on your own computer
 
 | Step | In `salah40-server` | In `salah40-client` |
 |---|---|---|
+| Settings | Copy `.env.example` to `.env`, and fill it in | The same |
 | Install | `npm ci` | `npm ci` |
-| First Admin | `npm run create-admin -- email "Name"` | |
-| Admin lost their authenticator | `npm run recover-admin -- email` | |
+| Make an Admin, or reset their password | `npm run set-admin -- email "Name"`, in PowerShell | |
 | Develop | `npm run dev` | `npm run dev` |
-| Production | `npm start` | `npm run build`, `npm start` |
+| Test | `npm test` | `npm run lint`, `npm run e2e` |
 
-Leave these switches `false` until the owner decides: `MINOR_REGISTRATION_ENABLED` (OQ-07), `TRACKER_REGISTRATION_ENABLED` (OQ-45).
+## Work that depends on time
 
-## Backup and recovery
+There is no timer. The next cycle starting and results becoming final happen when someone opens the app, and once a day from a cron job. Both are safe to repeat. Qaza deadlines are worked out from dates when read. Every day begins at midnight in Bangladesh, whatever the server's clock says.
 
-| Item | Recommendation |
-|---|---|
-| Frequency | Daily, plus continuous recovery if the plan allows |
-| Protection | Encrypted, separate credentials |
-| Retention | 30 days |
-| Data loss accepted | 24 hours, or 1 hour with continuous recovery |
-| Recovery time | 4 hours |
-| Rehearsal | Before launch, and on campaign day 20 |
+## Backups
 
-Recovery: stop writes, restore to a new database, re-apply deletions, check counts and unique constraints, recalculate live rankings, resume, and tell mentors which period to re-enter. Whether deadlines are extended is [OQ-36](OPEN-QUESTIONS.md#oq-36).
+Atlas's free plan has none. Before real children use it, choose a plan with daily backups, or export weekly; keep them encrypted for 30 days; and rehearse restoring one. What happens to deadlines after an outage is [OQ-36](OPEN-QUESTIONS.md#oq-36).
 
-## Monitoring
-
-Watch availability, errors, slow responses, failed sign-ins, review backlog, backup success and storage. Alerts contain no personal data.
-
-## Calendar for each event
+## Calendar for each cycle
 
 | When | Task |
 |---|---|
-| Two weeks before | Critical open questions closed, restore rehearsed, mentors trained |
-| One week before | Consent and profiles complete, awards set, load test |
-| Days 1–40 | Daily check; urgent fixes only, away from prayer times |
-| After day 40 | Closing policy (OQ-11), final ranking, rewards |
-| After results | Retention and deletion (OQ-13) |
+| A week before | Consent complete, children added to the new cycle, awards set |
+| Days 1–40 | Glance at flagged records and the audit log; urgent fixes only |
+| Day 41 | The next cycle begins. **The last day for spot checks, corrections and reviews** |
+| Day 42 | Results become final by themselves, once nothing waits for review |
+| Afterwards | Download results; give out awards |
 
-## Maintenance
-
-Security updates weekly outside the campaign and at once if critical. Review Admin and mentor access monthly.
+Update packages monthly, or at once if a security problem is announced.

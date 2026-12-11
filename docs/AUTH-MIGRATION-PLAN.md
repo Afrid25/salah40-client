@@ -1,5 +1,7 @@
 # Auth Migration Plan: custom auth → BetterAuth (2026-12-11)
 
+> **Historical record.** The plan was carried out, and email sign-in was added to it. How signing in works now: [ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md).
+
 `S/` = salah40-server, `C/` = salah40-client. **[T]** = tested in a throwaway script against the installed BetterAuth with an in-memory DB. **[S]** = read in the installed source or the official docs. **[E]** = estimate. Not tested yet: the real Google redirect, Atlas, and the MongoDB adapter.
 
 **In short:** run BetterAuth inside Express, with one account per email. Admin and Mentor accounts are created *before* their first Google sign-in, so unknown Google accounts are refused and leave nothing in the database. Every request re-checks access in MongoDB.

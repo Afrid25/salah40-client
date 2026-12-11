@@ -2,7 +2,7 @@
 
 ## Installation
 
-Installable from the browser with a manifest (name Salah40, standalone display, icons). The browser's own install prompt is used; a custom prompt and iPhone instructions are not built.
+Installable from the browser with a manifest (name Salah40, standalone display, icons). The browser's own install prompt is used; on an iPhone, Safari → Share → Add to Home Screen.
 
 ## Caching policy
 
@@ -10,7 +10,7 @@ Installable from the browser with a manifest (name Salah40, standalone display, 
 |---|---|
 | App scripts, styles, icons, both languages' text | Cached, versioned |
 | Noto Sans Bengali and Inter subsets | Cached, versioned, served by the app |
-| Language choice | Stored on the device; not personal data |
+| Language and theme | Stored on the device; not personal data |
 | Offline page | Cached |
 | Every `/api` response | **Never cached** |
 | Pages containing personal data | **Never cached** |

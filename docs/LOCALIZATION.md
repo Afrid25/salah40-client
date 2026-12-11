@@ -24,7 +24,7 @@ flowchart TD
 - Not translated: names, reasons and other text people type.
 - The API returns error codes, and the client shows the text, with a general message for unknown ones. Every entry in `src/lib/i18n.js` holds both languages side by side.
 - The page declares its language (`bn` or `en`) for screen readers.
-- The language choice is the only thing saved on a device. It is not personal data.
+- Language and theme are the only things saved on a device. A signed-in person's language is also saved with their account.
 
 ## Text and formats
 
@@ -32,7 +32,7 @@ flowchart TD
 |---|---|
 | Encoding | UTF-8 Unicode; Bijoy/ANSI never used |
 | Normalization | NFC before storing, searching or checking duplicates, so letters such as য় and ড় match however they were typed |
-| Dates, times, numbers | Standard `bn-BD` and `en` formats; Bangla digits are [OQ-34](OPEN-QUESTIONS.md#oq-34) |
+| Dates, times, numbers | Standard `bn-BD` and `en` formats; Bangla digits in Bangla |
 | Time zone | The event's, `Asia/Dhaka` by default |
 
 ## Typography

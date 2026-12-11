@@ -129,10 +129,10 @@ TC-57 to TC-60 also depend on [OQ-02](OPEN-QUESTIONS.md#oq-02) and [OQ-16](OPEN-
 | TC-66 | Exception | Every invalid lifecycle transition | Refused | |
 | TC-67 | Normal | Pause and resume | Only the next cycle is affected | EC-50, EC-81 |
 | TC-68 | Normal | One person and one mentor in two cycles | Fully separate | EC-51, EC-52 |
-| TC-69 | Exception | Mentor invitation: wrong, expired, reused, suspended | All refused | EC-66 to EC-68 |
+| TC-69 | Exception | Mentor welcome link: wrong, expired, reused, suspended | All refused | EC-67, EC-68 |
 | TC-70 | Exception | Mentor requests a login code | `403` |  |
 | TC-71 | Normal | Every text key exists in both languages; switch mid-form | Nothing missing or lost | EC-64 |
-| TC-72 | Security | CSRF, query injection, sign-in limits and lockout, second factor | All enforced |  |
+| TC-72 | Security | Other origins, query injection, sign-in limits and lockout, hidden child email | All refused |  |
 | TC-73 | Exception | Any mentor approves a correction through any endpoint | `403` | |
 | TC-74 | Property | Random results | Dense ranks: start at 1, no gaps, equal only when all metrics equal | |
 
@@ -164,7 +164,6 @@ The 17 scenarios from the second remediation, in the same order.
 
 | ID | Type | Test | Expected | Edge |
 |---|---|---|---|---|
-| TC-92 | Exception | Tracker uses campaign routes | `403`; no campaign record created | EC-77 |
 | TC-93 | Normal | 4 mosque + 1 home | 4, 1 and 5; congregation at home refused | |
 | TC-94 | Normal | Late entry | Keeps original date, real submission date, marked late | |
 | TC-95 | Boundary | Cycle of 40 days; next starts by itself, even if checked twice | One new cycle, the day after | EC-81 |
@@ -183,8 +182,7 @@ The 17 scenarios from the second remediation, in the same order.
 | TC-103 | Privacy | Top three seen by another child | Code or nickname only | |
 | TC-104 | Privacy | Both results files | Names only in the private one; both logged | |
 | TC-105 | Security | Every campaign and Admin route without signing in; every Admin route as mentor and child | All refused | |
-| TC-106 | Security | Password reset: used, expired, suspended, unknown, locked | Safe each time; second factor still required | EC-88, EC-90 |
-| TC-107 | Security | Authenticator recovery, finished and unfinished | New one works; old one protects until then | EC-88, EC-89 |
+| TC-106 | Security | Password reset: used, expired, suspended, unknown, locked | Safe each time | EC-88, EC-90 |
 
 ## Mentor authorization and sign-in
 
@@ -203,18 +201,22 @@ The owner's eleven required tests, in order, then two more.
 | TC-116 | 9 | Role changed in the request | Refused or ignored | |
 | TC-117 | 10 | Mentor APIs after revocation | All refused | EC-93 |
 | TC-118 | 11 | History after revocation | Identical | |
-| TC-119 | | One email with both accounts | Never mix | EC-92 |
 | TC-120 | | Add a revoked Mentor again; move their children | Verified again; children reassigned | EC-94, EC-95 |
 
 ## Automated today
 
-| Suite | Runs | Result on 2026-12-11 |
-|---|---|---|
-| `salah40-server/test/unit.test.js` | Ranking, Qaza, streak, milestones, dates, ages | Passed |
-| `salah40-server/test/api.test.js` | Real MongoDB and HTTP: permissions, accounts, attendance, cycles, results, deletion | Passed |
-| `salah40-server/test/safeguards.test.js` | Same: ranking precedence, consent, privacy, recovery | Passed |
-| `salah40-server/test/mentors.test.js` | Same: mentor registry and sign-in by role | Passed |
-| `salah40-client/e2e` | Chrome: the end-to-end journey with consent and recovery, Bangla, four widths, offline page | 2 passed |
+| Suite | Covers |
+|---|---|
+| `salah40-server/test/unit.test.js` | Ranking, Qaza, streak, milestones, dates, ages |
+| `salah40-server/test/api.test.js`, `safeguards.test.js` | Permissions, attendance, cycles, results, consent, privacy, deletion |
+| `salah40-server/test/auth.test.js`, `identity.test.js`, `mentors.test.js`, `childLogins.test.js`, `passwords.test.js` | Signing in, each role's door, the mentor registry, children's logins, passwords and email |
+| `salah40-server/test/attendanceTimeout.test.js` | Every prayer, place and role; a save after the API died mid-save |
+| `salah40-server/test/deploy.test.js` | The daily job twice, Bangladesh days under other clocks, the proxy, cookies, production settings, wiping data |
+| `salah40-client/e2e/campaign.spec.js` | Chrome: the main journey |
+| `salah40-client/e2e/smoke.spec.js` | Chrome: every other feature, by each role |
+| `salah40-client/e2e/visual.spec.js` | Chrome: every screen at 320, 375, 768 and 1280 px, in Bangla and English, light and dark |
+
+Server tests use a real MongoDB in memory and real HTTP.
 
 Commands: `npm test` and `npm run coverage` in the server; `npm run lint`, `npm run build` and `npm run e2e` in the client.
 
@@ -222,6 +224,6 @@ Commands: `npm test` and `npm run coverage` in the server; `npm run lint`, `npm 
 
 ## Release checks
 
-- End to end: Admin signs up and starts a cycle; mentor joins, adds a child and records a prayer; child activates and submits; mentor accepts; Admin deletes with two confirmations.
+- End to end: Admin signs up and starts a cycle; mentor joins, adds a child and records a prayer; child signs in and submits; mentor accepts; Admin deletes with two confirmations.
 - Load: 500 participants submitting within 10 minutes.
 - Accessibility: automated checks plus a manual keyboard and screen-reader pass.

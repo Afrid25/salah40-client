@@ -8,7 +8,7 @@ Salah40 holds religious-activity records of children aged 7–15. This is not le
 |---|---|
 | Display name | Mentors must recognise the participant |
 | Birth date | The age rule needs it ([BR-46](BUSINESS-RULES.md#br-46)) |
-| Staff and tracker email | Sign-in |
+| Staff email | Sign-in |
 | Language | Interface |
 | Prayer place category, congregation | Ranking |
 
@@ -16,14 +16,14 @@ Salah40 holds religious-activity records of children aged 7–15. This is not le
 
 ## Parental consent
 
-**Proposed, built and switched off ([OQ-07](OPEN-QUESTIONS.md#oq-07)).** The workflow is in [ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#proposed-consent-workflow). Mentors cannot consent for a child. There are two gates: `MINOR_REGISTRATION_ENABLED` stays `false` until a process is approved, and after that no child can take part without recorded consent. A paper form is **not** known to be legally sufficient.
+A child takes part only once consent is recorded: by their mentor's tick when creating the login, or by the Admin from a paper form. The owner decided this; **no lawyer has reviewed it** ([OQ-07](OPEN-QUESTIONS.md#oq-07)). `MINOR_REGISTRATION_ENABLED` must also be `true` before any child can be added. See [ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#consent).
 
 ## Visibility
 
 | Data | Participant | Assigned mentor | Others in the cycle | Admin | Public |
 |---|---|---|---|---|---|
 | Prayer history | Own | Yes | No | Yes, audited | Never |
-| Real name, login code | Own | Yes | Never | Yes | Never |
+| Real name, username | Own | Yes | Never | Yes | Never |
 | Neutral code or approved nickname | Own | Not shown | Top three only | Yes | Never |
 | Birth date | Never shown again after entry | Never | Never | Never | Never |
 | Consent status | No | Status only | No | Yes | Never |
@@ -35,24 +35,25 @@ Salah40 holds religious-activity records of children aged 7–15. This is not le
 | Mentor dashboard | Assigned children only: name, code, attendance, whether consent is missing |
 | Shareable results file | Rank, code or nickname, award |
 | Private results file | Real names, codes and totals. Admin only, logged; **never post it** |
-| Pages without signing in | Sign-in, activation, invitation and recovery forms only. Search engines are told not to list the site |
+| Pages without signing in | The welcome page, sign-in and password forms only. Search engines are told not to list the site |
 
-The participant code (`S40-…`) is a login name, so other children never see it: five wrong passwords would lock that child out.
+A child's username is never shown to other children: five wrong passwords would lock that child out for 15 minutes.
 
 ## Security controls
 
 | Area | Control |
 |---|---|
-| Passwords | Argon2id |
-| Sessions | Random token, stored hashed; `HttpOnly`, `Secure` (production), `SameSite=Strict` cookie; ended on reset or suspension |
-| Second factor | Required for Admins, mentors and trackers aged 18+; secret encrypted; codes single-use; recovery codes hashed. Fresh sign-in before sensitive actions is not built |
-| Login and codes | Limited per address; account locks after five failures |
+| Passwords | Argon2id, 8 characters or more, never returned or logged |
+| Sessions | BetterAuth; `HttpOnly`, `Secure` (production), `SameSite=Lax` cookie; ended on a new password, suspension or revocation |
+| Admins | Only emails in `ADMIN_EMAILS`, checked by `set-admin`, at sign-in and on every request. No second factor is built: Google accounts should have their own |
+| Sign-in | Limited per visitor; five failures lock a username or email for 15 minutes; three reset emails an hour per address |
 | Authorization | Role and scope checked on every request |
 | Input | Schema validation; query operators in input refused |
-| Browser | CSRF tokens, escaped output, HSTS, no framing, Content Security Policy. Scripts need `'unsafe-inline'` because pages are prebuilt; nothing loads from or sends to other sites |
-| Transport and storage | TLS, encryption at rest and a least-privilege database user: to set up when hosting |
+| Browser | Changes only from the app's own page (`Origin`), no CORS, escaped output, HSTS, no framing, Content Security Policy. Scripts need `'unsafe-inline'` because pages are prebuilt; nothing loads from or sends to other sites |
+| API | Reachable only through the website, which proves itself with `PROXY_SECRET`; requests over 50 kB refused |
+| Transport and storage | TLS and encryption at rest by Vercel and Atlas; a database user limited to one database. Atlas must accept any address, so its password is the only lock |
 | Secrets | Environment or secret manager only, checked at startup |
-| Logs | Audit log holds no names, emails, codes or passwords |
+| Logs | Neither the audit log nor the error log holds names, emails or passwords |
 
 ## Main threats
 
@@ -61,18 +62,17 @@ The participant code (`S40-…`) is a login name, so other children never see it
 | A participant reads another's history by changing an ID | Scope check and `404` |
 | A mentor inflates points | **Accepted risk:** mentors are trusted, so false entries count until found. Reduced by recorded identity, random checks, flags and audit |
 | A participant awards themselves points | Own submissions wait for their mentor |
-| A mentor takes over a child's login | Mentors never see codes ([OQ-44](OPEN-QUESTIONS.md#oq-44)) |
-| A stranger becomes a mentor | Needs both Admin authorization and the emailed link, which works once, for 24 hours |
-| A User picks "Mentor", or edits the request | The server searches only real mentor accounts and ignores any other role sent |
+| A mentor signs in as a child | **Accepted risk:** mentors set children's passwords. Each reset is audited and signs the child out |
+| A stranger becomes a mentor | Needs the Admin's authorization, and that email's inbox or Google account |
+| A User picks "Mentor", or edits the request | The role comes from the database; each role has its own door |
 | A removed mentor keeps working | Sessions are deleted, and every request rechecks the registry |
-| Someone registers with a mentor's email first | User and mentor accounts are separate |
 | A mentor sees other children | Assignment belongs to one enrollment |
 | An Admin manipulates ranking | No endpoint sets ranks; deletion does not remove points; corrections need a reason and are audited; a second person is undecided ([OQ-19](OPEN-QUESTIONS.md#oq-19)) |
 | An Admin deletes by accident | Two confirmations, archive, audit, restore |
-| Someone else redeems a code | In-person handover, short expiry, attempt lock |
 | A shared family phone exposes data | No cached data, easy sign-out, session expiry |
 | A child is identified in results | Neutral codes by default; nicknames need a decision ([OQ-46](OPEN-QUESTIONS.md#oq-46)) |
-| Recovery is used to steal an account | Ownership proven twice, the second factor never skipped, links single-use, everything audited and emailed ([details](ACCOUNT-ACTIVATION.md#account-recovery)) |
+| A password link is stolen | Works once, for an hour; stored hashed; a new password ends every session |
+| Someone calls the API directly, inventing an address | Refused without `PROXY_SECRET` |
 | An Admin misuses access | Audit log cannot be edited through the application |
 
 ## Retention and deletion
@@ -86,7 +86,7 @@ Periods are recommendations pending [OQ-13](OPEN-QUESTIONS.md#oq-13).
 | Consent record | As law requires | Delete |
 | Audit log | One year | Delete |
 | Backups | 30 days | Expire automatically |
-| Used codes and sessions | Until expiry | Delete automatically |
+| Used links and sessions | Until expiry | Delete automatically |
 
 **Ordinary deletion never destroys history** ([DELETION-POLICY.md](DELETION-POLICY.md)). Permanent erasure is a separate, restricted process that stays unavailable until [OQ-13](OPEN-QUESTIONS.md#oq-13) is approved. This is a real tension: history must be preserved, yet families may have a legal right to erasure.
 

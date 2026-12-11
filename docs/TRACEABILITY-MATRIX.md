@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+> **Historical record.** It traces earlier requests. Trackers, activation codes and authenticator apps have since been removed; [BUSINESS-RULES.md](BUSINESS-RULES.md) is current.
+
 Where each owner requirement is documented and tested. **The third table is current.** The first two record earlier requests; where they disagree with it, it wins.
 
 ## First remediation request
