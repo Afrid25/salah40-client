@@ -1,5 +1,3 @@
-let csrf = null;
-
 export class ApiError extends Error {
   constructor(code, status) {
     super(code);
@@ -8,21 +6,23 @@ export class ApiError extends Error {
   }
 }
 
-async function call(method, path, body) {
-  let res;
+async function send(method, path, body) {
   try {
-    res = await fetch(`/api${path}`, {
+    const res = await fetch(`/api${path}`, {
       method,
       credentials: "same-origin",
-      headers: { ...(body && { "content-type": "application/json" }), ...(csrf && { "x-csrf-token": csrf }) },
+      headers: body && { "content-type": "application/json" },
       body: body && JSON.stringify(body),
     });
+    return { res, json: await res.json().catch(() => null) };
   } catch {
     throw new ApiError("NETWORK", 0);
   }
-  const json = await res.json().catch(() => null);
+}
+
+async function call(method, path, body) {
+  const { res, json } = await send(method, path, body);
   if (!json?.success) throw new ApiError(json?.error?.code ?? "SERVER_ERROR", res.status);
-  if (json.data?.csrf) csrf = json.data.csrf;
   return json;
 }
 
@@ -37,9 +37,30 @@ export const api = {
   page: (path) => call("GET", path),
 };
 
+// --- BetterAuth, whose replies have no envelope
+
+const WRONG_DETAILS = new Set([400, 401, 422]); // one message for all, so it never says which part was wrong
+
+async function auth(path, body = {}) {
+  const { res, json } = await send("POST", `/auth${path}`, body);
+  if (res.ok) return json;
+  const code = json?.code ?? json?.error?.code ?? "SERVER_ERROR";
+  throw new ApiError(WRONG_DETAILS.has(res.status) ? "SIGN_IN_FAILED" : code, res.status);
+}
+
+export const signInWithUsername = (username, password) => auth("/sign-in/username", { username, password });
+
+/** Leaves for Google. Refusals come back to `returnPath` with ?error=. */
+export async function signInWithGoogle(portal, returnPath) {
+  const { url } = await auth("/sign-in/social", {
+    provider: "google", callbackURL: "/", errorCallbackURL: returnPath, disableRedirect: true, additionalData: { portal },
+  });
+  window.location.assign(url);
+}
+
 /** A full reload drops everything held in memory, which matters on shared phones. */
 export async function signOut() {
-  await api.post("/legacy-auth/logout").catch(() => {});
+  await auth("/sign-out").catch(() => {});
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload clears shared-phone memory
   window.location.assign("/");
 }

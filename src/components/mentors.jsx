@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RecoveryDialog } from "@/components/consent";
 import { ConfirmDialog, ErrorNote, Field, Form, Loaded, Modal, Pager, Panel, Select } from "@/components/parts";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
@@ -49,7 +48,6 @@ function HistoryDialog({ mentor, close }) {
 function MentorRow({ mentor, busy, act, show }) {
   const { t } = useText();
   const allowed = mentor.authorization === "AUTHORIZED";
-  const accepted = mentor.invitation === "ACCEPTED";
   const path = `/admin/mentors/${mentor._id}`;
   return (
     <li className="grid gap-3 rounded-xl border p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:items-center md:rounded-none md:border-0 md:px-0">
@@ -58,13 +56,11 @@ function MentorRow({ mentor, busy, act, show }) {
         <p className="text-sm break-words text-muted-foreground">{mentor.email}</p>
         <p className="mt-1 flex flex-wrap gap-2">
           <Badge variant={allowed ? "secondary" : "destructive"}>{t(mentor.authorization)}</Badge>
-          <Badge variant="secondary">{t(mentor.invitation)}</Badge>
+          {!mentor.hasSignedIn && <Badge variant="secondary">{t("notSignedInYet")}</Badge>}
           {!allowed && mentor.children > 0 && <Badge variant="destructive">{t("childrenNeedMentor", { n: mentor.children })}</Badge>}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {allowed && !accepted && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/invite`)}>{t("resend")}</Button>}
-        {allowed && accepted && mentor.totpEnabled && <Button variant="outline" onClick={() => show({ recover: mentor })}>{t("lostPhone")}</Button>}
         {allowed && <Button variant="outline" onClick={() => show({ suspend: mentor })}>{t("suspend")}</Button>}
         {mentor.authorization === "SUSPENDED" && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/suspend`, { suspended: false })}>{t("reinstate")}</Button>}
         {mentor.authorization !== "REVOKED" && <Button variant="destructive" onClick={() => show({ revoke: mentor })}>{t("revoke")}</Button>}
@@ -85,7 +81,6 @@ export function Mentors() {
   const close = () => setDialog(null);
   return (
     <>
-      {dialog?.recover && <RecoveryDialog mentor={dialog.recover} close={close} />}
       {dialog?.history && <HistoryDialog mentor={dialog.history} close={close} />}
       {dialog?.suspend && <ConfirmDialog title={`${t("suspend")}: ${dialog.suspend.name}`} help={t("suspendHelp")} confirmLabel={t("suspend")} close={close}
         work={{ ...change, run: () => act(`/admin/mentors/${dialog.suspend._id}/suspend`, { suspended: true }) }} />}

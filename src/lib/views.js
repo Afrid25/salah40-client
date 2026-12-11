@@ -45,9 +45,7 @@ const subscribe = (fn) => {
 /** The open view is kept after the # so Back and reload work. An unknown one means the first. */
 export function useViews(user) {
   const hash = useSyncExternalStore(subscribe, readHash, () => "");
-  // Someone still setting up or proving two-step sign-in has no screens yet.
-  const isReady = user && user.mfa !== "SETUP" && user.mfa !== "VERIFY";
-  const views = (isReady && VIEWS[user.role]) || NONE;
+  const views = VIEWS[user?.role] ?? NONE;
   const view = views.find((v) => v.id === hash) ?? views[0];
   const id = view?.id;
 

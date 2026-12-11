@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, Form } from "@/components/parts";
 import { api } from "@/lib/api";
@@ -57,32 +56,6 @@ export function ConsentDialog({ person, today, close, done }) {
           <DialogDescription className="leading-relaxed">{t(granted ? "consentGiven" : "consentNeededHelp")}</DialogDescription>
         </DialogHeader>
         {granted ? <ManageForms path={path} person={person} done={done} /> : <GrantForm path={path} today={today} done={done} />}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** An Admin vouching for a mentor who lost their phone and recovery codes. */
-export function RecoveryDialog({ mentor, close }) {
-  const { t } = useText();
-  const action = useAction();
-  async function approve({ code, reason }) {
-    await api.post(`/admin/mentors/${mentor._id}/mfa-recovery`, { code, reason, identityChecked: true });
-    close();
-  }
-  return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="leading-relaxed">{t("approveRecovery")}: {mentor.name}</DialogTitle>
-          <DialogDescription className="leading-relaxed">{t("approveRecoveryHelp")}</DialogDescription>
-        </DialogHeader>
-        <Form action={action} submitLabel={t("sendLink")} onSubmit={approve}>
-          <label className="flex min-h-11 items-center gap-3 leading-relaxed"><input type="checkbox" required className="size-5 shrink-0" />{t("identityChecked")}</label>
-          <Field label={t("reason")} name="reason" minLength={3} required />
-          <Field label={t("yourCode")} name="code" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" required />
-        </Form>
-        <Button variant="ghost" onClick={close}>{t("cancel")}</Button>
       </DialogContent>
     </Dialog>
   );

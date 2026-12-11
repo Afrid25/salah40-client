@@ -18,7 +18,7 @@ export default function Home() {
   const gate = (
     <MeGate me={me}>{(user) => {
       const RoleHome = HOMES[user.role];
-      return <RoleHome user={user} view={view?.id} onReload={me.reload} />;
+      return <RoleHome user={user} view={view?.id} />;
     }}</MeGate>
   );
 

@@ -9,7 +9,6 @@ import { placeKey } from "@/components/prayer-states";
 import { ProfileCard, ProfileLinks, Settings, SignOutButton } from "@/components/profile";
 import { currentCycle, Progress } from "@/components/progress";
 import { Ranking } from "@/components/ranking";
-import { ReplaceAuthenticator } from "@/components/recovery";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -183,23 +182,22 @@ function ReviewQueue() {
   );
 }
 
-function Profile({ user, onReload }) {
+function Profile({ user }) {
   const { t } = useText();
   return (
     <>
       <ProfileCard name={user.name} badge={t("mentor")} />
       <ProfileLinks rows={PROFILE_ROWS} />
-      <ReplaceAuthenticator onDone={onReload} />
       <SignOutButton />
     </>
   );
 }
 
-export function MentorHome({ user, view, onReload }) {
+export function MentorHome({ user, view }) {
   const { t } = useText();
   const cycles = useCycles();
   if (view === "settings") return <Settings user={user} />;
-  if (view === "profile") return <Profile user={user} onReload={onReload} />;
+  if (view === "profile") return <Profile user={user} />;
   if (view === "verify") return <ReviewQueue />;
   return (
     <Loaded from={cycles}>{({ today, cycles: list }) => {

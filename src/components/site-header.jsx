@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /** Remembers the choice on the server too, for people who are signed in. */
 export function chooseLanguage(language, user) {
   setLang(language);
-  if (user) api.patch("/legacy-auth/language", { language }).catch(() => {});
+  if (user) api.patch("/me/language", { language }).catch(() => {});
 }
 
 function LanguageSwitch({ user }) {

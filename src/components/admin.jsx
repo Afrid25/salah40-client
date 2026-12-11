@@ -9,7 +9,6 @@ import { MosqueScene } from "@/components/mosque-scene";
 import { Loaded } from "@/components/parts";
 import { useCycles } from "@/components/participants";
 import { Settings, SignOutButton } from "@/components/profile";
-import { ReplaceAuthenticator } from "@/components/recovery";
 import { api } from "@/lib/api";
 import { cycleDay } from "@/lib/dates";
 import { useLoad, useText } from "@/lib/hooks";
@@ -85,22 +84,21 @@ function Overview({ data: { cycles, series, today } }) {
   );
 }
 
-function AdminSettings({ user, onReload }) {
+function AdminSettings({ user }) {
   return (
     <>
       <Settings user={user} />
-      <ReplaceAuthenticator onDone={onReload} />
       <SignOutButton />
     </>
   );
 }
 
-export function AdminHome({ user, view, onReload }) {
+export function AdminHome({ user, view }) {
   const cycles = useCycles();
   if (view === "mentors") return <Mentors />;
   if (view === "reviews") return <Reviews />;
   if (view === "audit") return <AuditLog />;
-  if (view === "settings") return <AdminSettings user={user} onReload={onReload} />;
+  if (view === "settings") return <AdminSettings user={user} />;
   return (
     <Loaded from={cycles}>{(data) => {
       if (view === "people") return <AdminPeople cycles={data.cycles} today={data.today} />;

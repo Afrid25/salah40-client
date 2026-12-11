@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
-const loadMentors = async () => (await api.get("/admin/mentors?limit=100")).filter((m) => m.authorization === "AUTHORIZED" && m.invitation === "ACCEPTED");
+const loadMentors = async () => (await api.get("/admin/mentors?limit=100")).filter((m) => m.authorization === "AUTHORIZED");
 
 /** The running cycle or, between cycles, the last one anybody took part in. */
 async function findCycleWithPeople(cycles) {
@@ -43,25 +43,13 @@ function DeleteDialog({ enrollment, done, close }) {
   );
 }
 
-function CodeDialog({ result, close }) {
-  const { t } = useText();
-  return (
-    <Modal title={t("activationCode")} help={t("codeOnce")} close={close}>
-      <p className="text-center font-mono text-lg">{result.participantCode}</p>
-      <p className="text-center font-mono text-2xl select-all">{result.code}</p>
-      <Button onClick={close}>{t("close")}</Button>
-    </Modal>
-  );
-}
-
-function PersonActions({ enrollment, canReassign, code, show }) {
+function PersonActions({ enrollment, canReassign, show }) {
   const { t } = useText();
   const person = enrollment.participantId;
   return (
     <>
       <Button variant="outline" onClick={() => show({ consent: person })}>{t("consent")}</Button>
       <Button variant="outline" disabled={!canReassign} onClick={() => show({ reassign: enrollment })}>{t("changeMentor")}</Button>
-      {person.consentStatus === "GRANTED" && <Button variant="outline" disabled={code.busy} onClick={() => code.run(async () => show({ code: await api.post(`/admin/participants/${person._id}/code`) }))}>{t("getCode")}</Button>}
       <Button variant="destructive" onClick={() => show({ remove: enrollment })}>{t("remove")}</Button>
     </>
   );
@@ -72,13 +60,11 @@ function CycleList({ cycles, startId, today, mentors }) {
   const [chosen, setChosen] = useState(startId);
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState(null);
-  const code = useAction();
   const close = () => setDialog(null);
   const refresh = () => { close(); setVersion(version + 1); };
   const open = cycles.find((c) => c.state === "ACTIVE") ?? cycles.find((c) => c.state === "SCHEDULED");
   return (
     <>
-      {dialog?.code && <CodeDialog result={dialog.code} close={close} />}
       {dialog?.consent && <ConsentDialog person={dialog.consent} today={today} close={close} done={refresh} />}
       {dialog?.reassign && <ReassignDialog enrollment={dialog.reassign} mentors={mentors.data} close={close} done={refresh} />}
       {dialog?.remove && <DeleteDialog enrollment={dialog.remove} close={close} done={refresh} />}
@@ -88,9 +74,8 @@ function CycleList({ cycles, startId, today, mentors }) {
             {cycles.map((c) => <option key={c._id} value={c._id}>{t("cycle", { n: c.number })} ({t(c.state)})</option>)}
           </Select>
         )}
-        <ErrorNote error={code.error} />
         <ParticipantList key={`${chosen}|${version}`} cycleId={chosen}
-          actions={(e) => <PersonActions enrollment={e} canReassign={Boolean(mentors.data)} code={code} show={setDialog} />} />
+          actions={(e) => <PersonActions enrollment={e} canReassign={Boolean(mentors.data)} show={setDialog} />} />
       </Panel>
       {open && (
         <Panel title={t("addParticipant")}>

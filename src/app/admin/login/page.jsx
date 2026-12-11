@@ -1,17 +1,22 @@
 "use client";
 
-import { SignIn } from "@/components/auth";
+import { useEffect } from "react";
+import { AdminSignIn, useMe } from "@/components/auth";
+import { Loaded } from "@/components/parts";
 import { Shell } from "@/components/shell";
 
-const ADMIN_ONLY = ["ADMIN"];
-
-/** Deliberately linked from nowhere. The server decides who may enter; this only offers the form. */
+/** Deliberately linked from nowhere. The server decides who may enter; this only offers the button. */
 export default function Page() {
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload loads the new session
-  const enter = () => window.location.assign("/");
+  const me = useMe();
+  const isSignedIn = Boolean(me.data);
+  useEffect(() => {
+    if (isSignedIn) window.location.replace("/");
+  }, [isSignedIn]);
   return (
     <Shell>
-      <div className="mx-auto w-full max-w-md py-4"><SignIn types={ADMIN_ONLY} onDone={enter} /></div>
+      <div className="mx-auto w-full max-w-md py-4">
+        <Loaded from={me}>{(user) => !user && <AdminSignIn />}</Loaded>
+      </div>
     </Shell>
   );
 }

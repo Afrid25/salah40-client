@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import * as OTPAuth from "otpauth";
 
 const PASSWORD = "correct horse battery";
-const secrets = new Map();
-const totp = (secret, timestamp = Date.now()) => new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret) }).generate({ timestamp });
+const USERNAME = "blue.falcon";
+const GOOGLE = "https://accounts.google.com/**";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
 async function person(browser, problems) {
@@ -17,28 +16,39 @@ async function person(browser, problems) {
   return page;
 }
 
-async function linkFor(request, email, page = "accept-invite") {
-  const find = async () => {
-    const mail = await (await request.get("http://127.0.0.1:4101")).json();
-    return mail.findLast((m) => m.to === email && m.text.includes(`/${page}#`))?.text.match(/https?:\/\/\S+?(\/\S+#\S+)/)[1];
-  };
-  await expect.poll(find).toBeTruthy();
-  return find();
+/** Stands in for Google's own page. The test server's fake answers the code exchange that follows. */
+async function beAtGoogle(page, email) {
+  await page.unroute(GOOGLE);
+  await page.route(GOOGLE, (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    const claims = { sub: `google-${email}`, email, email_verified: true, name: "Google Name" };
+    const answer = email ? { code: Buffer.from(JSON.stringify(claims)).toString("base64url") } : { error: "access_denied" };
+    const location = `${asked.get("redirect_uri")}?${new URLSearchParams({ ...answer, state: asked.get("state") })}`;
+    return route.fulfill({ status: 302, headers: { location } });
+  });
 }
 
-async function acceptInvite(page, link) {
-  await page.goto(link);
-  await page.getByLabel(/New password/).fill(PASSWORD);
-  await page.getByRole("button", { name: "Activate account" }).click();
-  await setUpAuthenticator(page);
+const googleButton = (page) => page.getByRole("button", { name: "Sign in with Google" });
+const alert = (page) => page.getByRole("alert").filter({ hasText: /./ });
+
+async function adminSignIn(page, email) {
+  await page.goto("/admin/login");
+  await beAtGoogle(page, email);
+  await googleButton(page).click();
 }
 
-async function setUpAuthenticator(page) {
-  await page.getByRole("button", { name: "Continue" }).click();
-  secrets.set(page, await page.locator("code").innerText());
-  await page.getByLabel("Code").fill(totp(secrets.get(page)));
-  await page.getByRole("button", { name: "Confirm" }).click();
-  await page.getByRole("button", { name: "I've saved them" }).click();
+async function mentorSignIn(page, email) {
+  await page.goto("/");
+  await beAtGoogle(page, email);
+  await page.getByRole("button", { name: /^Mentor/ }).click();
+  await googleButton(page).click();
+}
+
+async function userSignIn(page, username, password) {
+  await page.goto("/");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 async function checkLayout(page, name) {
@@ -65,12 +75,12 @@ async function checkBottomBar(page, labels) {
 
 const row = (page, text) => page.getByRole("listitem").filter({ hasText: text });
 
-test("the whole campaign, from first invitation to a verified prayer", async ({ browser, request }) => {
+test("the whole campaign, from first sign-in to a verified prayer", async ({ browser, request }) => {
   const problems = [];
   const [admin, mentor, child] = [await person(browser, problems), await person(browser, problems), await person(browser, problems)];
 
-  await test.step("Admin signs up, starts a cycle and authorizes a mentor", async () => {
-    await acceptInvite(admin, await linkFor(request, "admin@example.com"));
+  await test.step("Admin signs in, starts a cycle and authorizes a mentor", async () => {
+    await adminSignIn(admin, "admin@example.com");
     await checkBottomBar(admin, ["Overview", "Mentors", "Participants", "Campaign", "More"]);
     await go(admin, "campaign");
     await admin.getByLabel("Start date").fill(today());
@@ -80,14 +90,14 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await admin.getByLabel("Name").fill("Mentor One");
     await admin.getByLabel("Email").fill("mentor@example.com");
     await admin.getByRole("button", { name: "Authorize a mentor" }).click();
-    await expect(row(admin, "Mentor One")).toContainText("Invitation pending");
+    await expect(row(admin, "Mentor One")).toContainText("Hasn't signed in yet");
     await admin.getByRole("button", { name: "More" }).click();
     await admin.getByRole("dialog").getByRole("link", { name: "Audit log" }).click();
     await expect(admin.getByText("MENTOR_AUTHORIZED")).toBeVisible();
   });
 
   await test.step("Mentor joins, adds a child and records Fajr", async () => {
-    await acceptInvite(mentor, await linkFor(request, "mentor@example.com"));
+    await mentorSignIn(mentor, "mentor@example.com");
     await mentor.getByLabel("Name").fill("আব্দুল্লাহ ক্ষিপ্র");
     await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 10}-01-01`);
     await mentor.getByRole("button", { name: "Add participant" }).click();
@@ -100,7 +110,6 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await admin.reload();
     await go(admin, "people");
     await expect(admin.getByText("Consent needed")).toBeVisible();
-    await expect(admin.getByRole("button", { name: "Activation code" })).toBeHidden();
     await admin.getByRole("button", { name: "Consent", exact: true }).click();
     await checkLayout(admin, "consent-en");
     await admin.getByLabel("Date on the form").fill(today());
@@ -123,19 +132,10 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(mentor.getByRole("alert").filter({ hasText: "7–15" })).toBeVisible();
   });
 
-  let lines;
-  await test.step("Admin issues a code; the child activates and keeps their history", async () => {
-    await admin.reload();
-    await go(admin, "people");
-    await admin.getByRole("button", { name: "Activation code" }).click();
-    const codes = admin.getByRole("dialog").locator("p.font-mono");
-    await expect(codes).toHaveCount(2);
-    lines = await codes.allInnerTexts();
-    await child.goto("/activate");
-    await child.getByLabel("Participant code").fill(lines[0]);
-    await child.getByLabel("Activation code").fill(lines[1]);
-    await child.getByLabel(/New password/).fill("my password");
-    await child.getByRole("button", { name: "Activate account" }).click();
+  await test.step("The child gets a login and keeps their history", async () => {
+    const res = await request.post(`http://127.0.0.1:4101/?${new URLSearchParams({ username: USERNAME, password: PASSWORD })}`);
+    expect(res.status(), await res.text()).toBe(200);
+    await userSignIn(child, USERNAME, PASSWORD);
     await expect(row(child, "Fajr")).toContainText("Verified");
     await checkBottomBar(child, ["Home", "Progress", "Ranking", "Profile"]);
     await go(child, "ranking");
@@ -143,7 +143,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(top).toContainText(/P-[A-Z2-9]{5}/);
     await expect(child.getByText("আব্দুল্লাহ ক্ষিপ্র")).toHaveCount(0); // never a real name
 
-    await admin.getByRole("button", { name: "Close", exact: true }).first().click();
+    await admin.reload();
     await admin.getByRole("button", { name: "Consent", exact: true }).click();
     await admin.getByLabel(/Nickname others see/).fill("Falcon");
     await admin.getByRole("button", { name: "Save" }).click();
@@ -185,72 +185,48 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(child.getByTestId("home")).toContainText("1");
   });
 
-  await test.step("A mentor who lost their phone and password recovers both", async () => {
-    await go(admin, "mentors");
-    await admin.getByRole("button", { name: "Lost phone" }).click();
-    await admin.getByLabel(/checked who they are/).check();
-    await admin.getByLabel("Reason").fill("Met in person");
-    await admin.getByLabel("Your own authenticator code").fill(totp(secrets.get(admin), Date.now() + 30_000));
-    await admin.getByRole("button", { name: "Send link" }).click();
-    await expect(admin.getByRole("dialog")).toBeHidden();
-
-    await go(mentor, "profile");
-    await mentor.getByRole("button", { name: "Sign out" }).click();
-    await expect(mentor.locator("#sign-in")).toBeVisible();
-    await checkLayout(mentor, "signin-en");
-    await mentor.getByRole("button", { name: /^Mentor/ }).click();
-    await mentor.getByRole("link", { name: /Forgot your password/ }).click();
-    await mentor.locator('input[name="email"]').fill("mentor@example.com");
-    await mentor.getByRole("button", { name: "Send link" }).click();
-    await expect(mentor.getByText(/emailed a link/)).toBeVisible();
-    await mentor.goto(await linkFor(request, "mentor@example.com", "reset-password"));
-    await mentor.getByLabel(/New password/).fill("another long password");
-    await mentor.getByRole("button", { name: "Save" }).click();
-    await expect(mentor.getByText("Your password has been changed.")).toBeVisible();
-
-    await mentor.goto(await linkFor(request, "mentor@example.com", "recover"));
-    await mentor.getByLabel("Password").fill("another long password");
-    await mentor.getByRole("button", { name: "Continue" }).click();
-    await expect(mentor.getByText("Set up two-step sign-in")).toBeVisible();
-    await setUpAuthenticator(mentor);
-    await expect(mentor.getByRole("link", { name: "Verify" })).toBeVisible();
-  });
-
-  await test.step("The account type chosen at sign-in gives nobody extra access", async () => {
-    const code = lines[0];
-    const signIn = async (page, choice, id, password) => {
-      await page.goto("/");
-      await page.getByRole("button", { name: choice }).click();
-      await page.getByLabel(/^Email/).fill(id);
-      await page.getByLabel("Password", { exact: true }).fill(password);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    };
-    await go(child, "profile");
-    await child.getByRole("button", { name: "Sign out" }).click();
-    await expect(child.locator("#sign-in")).toBeVisible();
-    await signIn(child, /^Mentor/, "nobody@example.com", "my password");
-    await expect(child.getByRole("alert").filter({ hasText: /./ })).toContainText("Couldn't sign you in");
-    await signIn(child, /^User/, "mentor@example.com", "another long password");
-    await expect(child.getByRole("alert").filter({ hasText: /./ })).toContainText("Couldn't sign you in");
-    // Even a tampered request: the server refuses a participant's details on the Mentor choice.
-    const status = await child.evaluate(async (loginId) => (await fetch("/api/legacy-auth/login", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accountType: "MENTOR", loginId, password: "my password" }),
-    })).status, code);
-    expect(status).toBe(401);
-    await signIn(child, /^User/, code, "my password");
+  await test.step("The tab chosen at sign-in gives nobody extra access", async () => {
+    for (const page of [child, mentor]) {
+      await go(page, "profile");
+      await page.getByRole("button", { name: "Sign out" }).click();
+      await expect(page.locator("#sign-in")).toBeVisible();
+    }
+    await mentorSignIn(mentor, "nobody@example.com");
+    await expect(alert(mentor)).toContainText("isn't approved by the Admin");
+    expect(new URL(mentor.url()).search).toBe("");
+    await mentorSignIn(mentor, null);
+    await expect(alert(mentor)).toContainText("cancelled");
+    await mentorSignIn(mentor, "admin@example.com");
+    await expect(alert(mentor)).toContainText("can't sign in from this page");
+    await adminSignIn(mentor, "mentor@example.com");
+    await expect(alert(mentor)).toContainText("can't sign in from this page");
+    await expect(mentor).toHaveURL(/\/admin\/login$/);
+    await userSignIn(child, "mentor@example.com", PASSWORD);
+    await expect(alert(child)).toContainText("Check your username and password");
+    for (let i = 0; i < 5; i += 1) {
+      await userSignIn(child, "someone.else", "wrong password");
+      await expect(alert(child)).toContainText("Check your username and password");
+    }
+    await userSignIn(child, "someone.else", "wrong password"); // locks even though no such account exists
+    await expect(alert(child)).toContainText("15 minutes");
+    await userSignIn(child, USERNAME, PASSWORD);
     await expect(row(child, "Fajr")).toContainText("Verified");
+    await mentorSignIn(mentor, "mentor@example.com");
+    await expect(mentor.getByRole("link", { name: "Verify" })).toBeVisible();
   });
 
   await test.step("Admin reviews a mentor's history, suspends, restores and revokes", async () => {
     const line = row(admin, "Mentor One");
     await admin.reload();
     await go(admin, "mentors");
-    await expect(line).toContainText("Invitation accepted");
+    await expect(line).not.toContainText("Hasn't signed in yet");
     await admin.getByRole("button", { name: "Suspend" }).click();
     await admin.getByRole("dialog").getByRole("button", { name: "Suspend" }).click();
     await expect(line).toContainText("Suspended");
     await mentor.reload();
     await expect(mentor.locator("#sign-in")).toBeVisible();
+    await mentorSignIn(mentor, "mentor@example.com");
+    await expect(alert(mentor)).toContainText("access is turned off");
     await line.getByRole("button", { name: "Reinstate" }).click();
     await line.getByRole("button", { name: "Revoke" }).click();
     await admin.getByLabel("Reason").fill("Browser test");
@@ -259,7 +235,7 @@ test("the whole campaign, from first invitation to a verified prayer", async ({ 
     await expect(line).toContainText("1 need a new mentor");
     await checkLayout(admin, "mentors-en");
     await line.getByRole("button", { name: "History" }).click();
-    for (const text of ["Revoked", "Reinstated", "Suspended", "Verified email", "Authorized"]) await expect(admin.getByRole("dialog").getByText(text, { exact: true })).toBeVisible();
+    for (const text of ["Revoked", "Reinstated", "Suspended", "Authorized"]) await expect(admin.getByRole("dialog").getByText(text, { exact: true }).first()).toBeVisible();
     await checkLayout(admin, "history-en");
     await admin.getByRole("button", { name: "Close", exact: true }).first().click();
     await child.reload();
@@ -335,5 +311,35 @@ test("a visitor sees the hero in both languages, above a working sign-in", async
   await expect(page.getByLabel("পাসওয়ার্ড", { exact: true })).toBeVisible();
   await expect(title).toHaveCount(1);
   await checkLayout(page, "public-bn");
+  expect(problems).toEqual([]);
+});
+
+test("the sign-in pages offer only what each person needs", async ({ browser }) => {
+  const problems = [];
+  const page = await person(browser, problems);
+  await page.goto("/");
+  await expect(page.getByText("Forgot your password? Ask your mentor.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCSS("background-color", "rgb(229, 35, 42)");
+  await checkLayout(page, "signin-user-en");
+  await page.getByRole("button", { name: "বাংলা" }).click();
+  await checkLayout(page, "signin-user-bn");
+  await page.getByRole("button", { name: /^মেন্টর/ }).click();
+  const google = page.getByRole("button", { name: "Google দিয়ে সাইন ইন করুন" });
+  const box = await google.boundingBox();
+  expect(box.height).toBe(48);
+  await expect(google).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.getByText("শুধুমাত্র এডমিন অনুমোদিত জিমেইল দিয়ে প্রবেশ করা যাবে")).toBeVisible();
+  await checkLayout(page, "signin-mentor-bn");
+  await page.getByRole("button", { name: "English" }).click();
+  await checkLayout(page, "signin-mentor-en");
+  expect(await page.locator('a[href*="admin"], a[href*="activate"], a[href*="password"], a[href*="invite"]').count()).toBe(0);
+
+  await page.goto("/admin/login");
+  await expect(page.getByRole("heading", { name: "Admin login" })).toBeVisible();
+  await checkLayout(page, "admin-login-en");
+  await page.getByRole("button", { name: "বাংলা" }).click();
+  await expect(page.getByRole("heading", { name: "এডমিন লগইন" })).toBeVisible();
+  await checkLayout(page, "admin-login-bn");
+  for (const path of ["accept-invite", "activate", "forgot-password", "reset-password", "recover"]) expect((await page.request.get(`/${path}`)).status(), path).toBe(404);
   expect(problems).toEqual([]);
 });
