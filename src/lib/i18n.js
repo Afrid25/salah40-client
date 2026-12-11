@@ -9,8 +9,13 @@ export const STRINGS = {
   featureVerifiedHelp: ["নিজে দেওয়া তথ্য মেন্টর দেখে নিশ্চিত করেন।", "A mentor confirms what participants record."],
   featureStreak: ["৪০ দিনের ধারাবাহিকতা ও র‍্যাংকিং", "40-day streak and ranking"],
   featureStreakHelp: ["টানা কত দিন হলো এবং শীর্ষ তিনে কারা, দেখুন।", "See your run of days and who is in the top three."],
-  followFacebook: ["ফেসবুকে আমাদের অনুসরণ করুন", "Follow us on Facebook"],
-  opensNewTab: ["(নতুন ট্যাবে খুলবে)", "(opens in a new tab)"],
+  facebookPage: ["ফেসবুক পেজ", "Facebook page"],
+  developedBy: ["ডেভেলপ করেছেন", "Developed by"],
+  developerBio: ["ফুল-স্ট্যাক ওয়েব ডেভেলপার হওয়ার পথে · সিএসই শিক্ষার্থী, আইআইইউসি", "Full-Stack Web Developer in Progress · CSE Student at IIUC"],
+  portfolio: ["পোর্টফোলিও", "Portfolio"],
+  gitHub: ["গিটহাব", "GitHub"],
+  linkedIn: ["লিংকডইন", "LinkedIn"],
+  facebook: ["ফেসবুক", "Facebook"],
   otherLanguage: ["English", "বাংলা"],
   loading: ["লোড হচ্ছে…", "Loading…"],
   retry: ["আবার চেষ্টা করুন", "Try again"],
@@ -235,6 +240,7 @@ export const errorText = (lang, code) => pick(ERRORS[code] ?? FALLBACK, lang);
 
 const locale = (lang) => (lang === "bn" ? "bn-BD" : "en-GB");
 export const formatNumber = (lang, n) => new Intl.NumberFormat(locale(lang)).format(n);
+export const currentYear = (lang) => new Intl.NumberFormat(locale(lang), { useGrouping: false }).format(new Date().getFullYear());
 /** `date` is YYYY-MM-DD, so it is read and shown as UTC to keep the day. */
 export const formatDate = (lang, date) =>
   new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "long", weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));

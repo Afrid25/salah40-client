@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
-import { errorText, formatDate, formatNumber, formatTime, translate } from "./i18n";
+import { currentYear, errorText, formatDate, formatNumber, formatTime, translate } from "./i18n";
 
 // --- Language, remembered on this device
 const KEY = "salah40-lang";
@@ -40,6 +40,7 @@ export function useText() {
     t: (key, vars) => translate(lang, key, vars),
     err: (error) => errorText(lang, error?.code),
     num: (n) => formatNumber(lang, n),
+    year: () => currentYear(lang),
     day: (date) => formatDate(lang, date),
     time: (iso) => formatTime(lang, iso),
   };
