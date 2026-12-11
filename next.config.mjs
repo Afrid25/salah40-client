@@ -1,3 +1,5 @@
+import pkg from "./package.json" with { type: "json" };
+
 const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
 // Pages are prerendered, so a per-request nonce is impossible and Next's inline scripts
@@ -16,6 +18,7 @@ const csp = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

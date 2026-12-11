@@ -2,9 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark follows the device; there is no switch. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
-/* Tabs move from the bottom bar to the top on wide screens, but never in the installed app. */
+/* The class is set before first paint by lib/theme-script.js. */
+@custom-variant dark (&:is(.dark, .dark *));
+/* Tabs move from the bottom bar to the top or side on wide screens, but never in the installed app. */
 @custom-variant topnav (@media (width >= 48rem) and (not (display-mode: standalone)));
 
 @theme inline {
@@ -13,8 +13,13 @@
   --font-sans: var(--font-inter), var(--font-bengali), sans-serif;
   --font-mono: ui-monospace, monospace;
   --font-heading: var(--font-inter), var(--font-bengali), sans-serif;
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
+  --color-active: var(--active);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-late: var(--late);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-orange: var(--brand-orange);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -40,55 +45,76 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Gold (--accent) is a fill behind dark text, never text on a light surface: it would be unreadable. */
+/*
+ * Sampled from the logo. Three jobs, three colours:
+ *   red   --primary behind white text, --active as text: main buttons and the open tab only
+ *   blue  --info: progress and links
+ *   gold  --accent, behind dark text only: achievements
+ */
 :root {
-  color-scheme: light dark;
-  --radius: 0.625rem;
-  --background: #f7f9f8;
-  --foreground: #0f1a17;
+  color-scheme: light;
+  --radius: 0.75rem;
+  --brand-blue: #1e88e5;
+  --brand-sky: #29b6f6;
+  --brand-orange: #f26b21;
+  --background: #f4f6fa;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #0f1a17;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #0f1a17;
-  --primary: #0b5d4b;
+  --popover-foreground: #0f172a;
+  --primary: #e5232a;
   --primary-foreground: #ffffff;
-  --brand: #0b5d4b;
-  --brand-foreground: #ffffff;
-  --secondary: #e7efec;
-  --secondary-foreground: #0f1a17;
-  --muted: #eef3f1;
-  --muted-foreground: #51625c;
-  --accent: #c8a24a;
-  --accent-foreground: #0f1a17;
+  --active: #d01b22;
+  --info: #1565c0;
+  --success: #15803d;
+  --late: #9a4a00;
+  --secondary: #e6edf7;
+  --secondary-foreground: #0f172a;
+  --muted: #edf1f7;
+  --muted-foreground: #526079;
+  --accent: #ffb547;
+  --accent-foreground: #2a1a00;
   --destructive: #b42318;
-  --border: #dce5e1;
-  --input: #7d8f88;
-  --ring: #0b5d4b;
+  --border: #dde3ed;
+  --input: #7f8ca3;
+  --ring: #1565c0;
+  --sky-top: #cfe4fb;
+  --sky-bottom: #f7fbff;
+  --scene-far: #a9c9ec;
+  --scene-mosque: #2c5d9e;
+  --scene-trim: #1e4780;
+  --scene-window: #ffd58a;
+  --scene-star: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c1412;
-    --foreground: #e8f0ed;
-    --card: #131f1b;
-    --card-foreground: #e8f0ed;
-    --popover: #131f1b;
-    --popover-foreground: #e8f0ed;
-    --primary: #4db89a;
-    --primary-foreground: #06231b;
-    --brand: #0e4f41;
-    --brand-foreground: #ffffff;
-    --secondary: #1e2e28;
-    --secondary-foreground: #e8f0ed;
-    --muted: #1a2823;
-    --muted-foreground: #9db0a9;
-    --accent: #c8a24a;
-    --accent-foreground: #0f1a17;
-    --destructive: #f97066;
-    --border: #26362f;
-    --input: #61776e;
-    --ring: #4db89a;
-  }
+.dark {
+  color-scheme: dark;
+  --background: #0b1b3a;
+  --foreground: #f1f5fd;
+  --card: #13254a;
+  --card-foreground: #f1f5fd;
+  --popover: #13254a;
+  --popover-foreground: #f1f5fd;
+  --active: #ff8085;
+  --info: #5cc8fa;
+  --success: #4ade80;
+  --late: #ffb547;
+  --secondary: #1f3668;
+  --secondary-foreground: #f1f5fd;
+  --muted: #1a2f5c;
+  --muted-foreground: #adbcd9;
+  --destructive: #ff8a80;
+  --border: #28406f;
+  --input: #6b82b0;
+  --ring: #5cc8fa;
+  --sky-top: #071229;
+  --sky-bottom: #1c427f;
+  --scene-far: #16366b;
+  --scene-mosque: #f3f1ee;
+  --scene-trim: #0b1b3a;
+  --scene-window: #ffb547;
+  --scene-star: #ffffff;
 }
 
 @layer base {
@@ -97,6 +123,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    text-wrap: pretty;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
   html {
     @apply font-sans motion-safe:scroll-smooth;
@@ -107,11 +137,6 @@
 /* Conjuncts and vowel signs need room above and below. */
 html:lang(bn) body {
   line-height: 1.75;
-}
-
-.hero {
-  background: var(--brand);
-  color: var(--brand-foreground);
 }
 
 /* Side padding that also clears a notch. */
