@@ -68,7 +68,7 @@ function Overview({ data: { cycles, series, today } }) {
     <>
       <Banner cycle={cycle} today={today} />
       <Loaded from={figures}>{({ people, mentors, requests, reviews }) => (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatCard href="#people" icon={Users} label={t("participants")} value={num(people)} />
           <StatCard href="#mentors" icon={ShieldCheck} label={t("mentors")} value={num(mentors)} />
           <StatCard href="#people" icon={Clock3} label={t("pendingReviews")} value={num(requests)} />
