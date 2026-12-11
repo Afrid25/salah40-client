@@ -2,6 +2,12 @@
 export const STRINGS = {
   appName: ["সালাহ৪০", "Salah40"],
   tagline: ["রিজাযুল ফজর ক্যাম্পেইন", "Rizazul Fazar Campaign"],
+  heroIntro: ["৪০ দিনের নামাজের ক্যাম্পেইন। প্রতিদিন পাঁচ ওয়াক্ত নামাজের হিসাব রাখুন, জামাতে নামাজের অভ্যাস গড়ুন।", "A 40-day prayer campaign. Record your five daily prayers and build the habit of praying in congregation."],
+  featureCongregation: ["মসজিদে জামাতের হিসাব", "Mosque congregation tracking"],
+  featureVerified: ["মেন্টরের যাচাই করা উপস্থিতি", "Mentor-verified attendance"],
+  featureStreak: ["৪০ দিনের ধারাবাহিকতা ও র‍্যাংকিং", "40-day streak and ranking"],
+  followFacebook: ["ফেসবুকে আমাদের অনুসরণ করুন", "Follow us on Facebook"],
+  opensNewTab: ["(নতুন ট্যাবে খুলবে)", "(opens in a new tab)"],
   otherLanguage: ["English", "বাংলা"],
   loading: ["লোড হচ্ছে…", "Loading…"],
   retry: ["আবার চেষ্টা করুন", "Try again"],

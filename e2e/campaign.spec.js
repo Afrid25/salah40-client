@@ -272,3 +272,28 @@ test("the offline page works, and no personal data is ever cached", async ({ pag
   await page.goto("/");
   await expect(page.getByRole("heading")).toHaveText("ইন্টারনেট নেই");
 });
+
+test("a visitor sees the hero in both languages, above a working sign-in", async ({ browser }) => {
+  const problems = [];
+  const page = await person(browser, problems);
+  await page.goto("/");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("Salah40");
+  await expect(page.getByText("চিৎমরম মুসলিম পাড়া যুবসমাজ")).toBeVisible();
+  await expect(page.getByText("Mentor-verified attendance")).toBeVisible();
+  const facebook = page.getByRole("contentinfo").getByRole("link");
+  await expect(facebook).toHaveText(/Follow us on Facebook/);
+  await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/profile.php?id=61596996368020");
+  await expect(facebook).toHaveAttribute("target", "_blank");
+  await expect(facebook).toHaveAttribute("rel", "noopener noreferrer");
+
+  await page.getByRole("button", { name: "বাংলা" }).click();
+  await expect(title).toHaveText("সালাহ৪০");
+  await expect(page.getByText("মেন্টরের যাচাই করা উপস্থিতি")).toBeVisible();
+  await expect(facebook).toHaveText(/ফেসবুকে আমাদের অনুসরণ করুন/);
+  await page.getByRole("button", { name: /^ব্যবহারকারী/ }).click();
+  await expect(page.getByLabel("পাসওয়ার্ড")).toBeVisible();
+  await expect(title).toHaveCount(1);
+  await checkLayout(page, "public-bn");
+  expect(problems).toEqual([]);
+});
