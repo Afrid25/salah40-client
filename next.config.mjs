@@ -2,6 +2,8 @@ import pkg from "./package.json" with { type: "json" };
 
 const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
+if (process.env.VERCEL && !process.env.API_URL) throw new Error("Set API_URL to the API's address");
+
 // Pages are prerendered, so a per-request nonce is impossible and Next's inline scripts
 // need 'unsafe-inline'. Nothing from another site can load or receive data.
 const csp = [
