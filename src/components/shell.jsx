@@ -1,42 +1,59 @@
 "use client";
 
 import { useEffect } from "react";
-import { AppNav } from "@/components/app-nav";
-import { LanguageSwitch, SiteHeader } from "@/components/site-header";
+import { AdminNav, AppNav } from "@/components/app-nav";
 import { PublicFooter } from "@/components/public-footer";
+import { SiteHeader } from "@/components/site-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { signOut } from "@/lib/api";
 import { useText } from "@/lib/hooks";
+import { useDeviceTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const NO_TABS = [];
+const NO_VIEWS = [];
 
-/** `isPublic` is the visitor's page, which has its own heading, a sign-in form to jump to and a footer. `tabs` are the signed-in person's screens. */
-export function Shell({ user, isPublic = false, tabs = NO_TABS, view, children }) {
+function mainClass({ isPublic, isAdmin, hasViews }) {
+  if (isPublic) return "flex-1";
+  return cn(
+    "edges mx-auto grid w-full min-w-0 flex-1 content-start gap-4 py-4",
+    isAdmin && hasViews ? "max-w-5xl" : "max-w-2xl",
+    hasViews && "pb-[calc(6rem+env(safe-area-inset-bottom))] topnav:py-8",
+  );
+}
+
+/**
+ * `isPublic` is the visitor's page, which has its own heading, a sign-in form to jump to and a
+ * footer. `views` are the signed-in person's screens, of which `view` is open.
+ */
+export function Shell({ user, isPublic = false, views = NO_VIEWS, view, children }) {
   const { t } = useText();
-  const hasTabs = tabs.length > 0;
-  const openTab = tabs.find((tab) => tab.id === view);
+  useDeviceTheme();
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   }, []);
 
+  const hasViews = views.length > 0;
+  const isAdmin = user?.role === "ADMIN";
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader
-        homeHref={hasTabs ? `#${tabs[0].id}` : "/"}
-        nav={hasTabs && <AppNav tabs={tabs} view={view} />}
-        className={isPublic || hasTabs ? "max-w-6xl" : "max-w-2xl"}
+        user={user}
+        homeHref={hasViews ? `#${views[0].id}` : "/"}
+        nav={hasViews && !isAdmin && <AppNav views={views} view={view} />}
+        className={isAdmin ? "max-w-none" : "max-w-6xl"}
       >
-        <LanguageSwitch user={user} />
         {isPublic && <a href="#sign-in" className={buttonVariants()}>{t("signIn")}</a>}
-        {user && <Button variant="ghost" className="px-3" onClick={signOut}>{t("signOut")}</Button>}
+        {user && !hasViews && <Button variant="ghost" className="px-3" onClick={signOut}>{t("signOut")}</Button>}
       </SiteHeader>
-      <main className={cn("edges mx-auto grid w-full flex-1 content-start gap-4 py-4", isPublic ? "max-w-6xl md:py-8" : "max-w-2xl", hasTabs && "pb-[calc(5.5rem+env(safe-area-inset-bottom))] topnav:py-8")}>
-        {!isPublic && <h1 className="sr-only">{t(openTab?.label ?? "appName")}</h1>}
-        {children}
-      </main>
+      <div className="flex flex-1">
+        {hasViews && isAdmin && <AdminNav views={views} view={view} />}
+        <main className={mainClass({ isPublic, isAdmin, hasViews })}>
+          {!isPublic && <h1 className="sr-only">{t(view?.label ?? "appName")}</h1>}
+          {children}
+        </main>
+      </div>
       {isPublic && <PublicFooter />}
     </div>
   );

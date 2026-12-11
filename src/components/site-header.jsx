@@ -1,35 +1,36 @@
 "use client";
 
 import Link from "next/link";
+import { LogoMark, Wordmark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { setLang, useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 /** Remembers the choice on the server too, for people who are signed in. */
-export function LanguageSwitch({ user }) {
+export function chooseLanguage(language, user) {
+  setLang(language);
+  if (user) api.patch("/legacy-auth/language", { language }).catch(() => {});
+}
+
+function LanguageSwitch({ user }) {
   const { lang, t } = useText();
   const other = lang === "bn" ? "en" : "bn";
-  function switchLang() {
-    setLang(other);
-    if (user) api.patch("/legacy-auth/language", { language: other }).catch(() => {});
-  }
-  return <Button variant="ghost" lang={other} className="px-3" onClick={switchLang}>{t("otherLanguage")}</Button>;
+  return <Button variant="ghost" lang={other} className="px-3" onClick={() => chooseLanguage(other, user)}>{t("otherLanguage")}</Button>;
 }
 
 /** The sticky bar on every screen. No blur: that would trap the fixed tab bar inside it. */
-export function SiteHeader({ homeHref = "/", nav, className, children }) {
-  const { t } = useText();
-  // A tab needs a plain link: Next's own does not announce a changed hash.
+export function SiteHeader({ user, homeHref = "/", nav, className, children }) {
+  // A view needs a plain link: Next's own does not announce a changed hash.
   const HomeLink = homeHref.startsWith("#") ? "a" : Link;
   return (
     <header className="sticky top-0 z-40 border-b bg-card pt-[env(safe-area-inset-top)]">
       <div className={cn("edges mx-auto flex min-h-14 w-full items-center justify-between gap-2", className)}>
-        <HomeLink href={homeHref} className="inline-flex min-h-11 items-center rounded-lg text-lg leading-relaxed font-bold text-primary focus-visible:outline-2">
-          {t("appName")}
+        <HomeLink href={homeHref} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg leading-relaxed font-bold focus-visible:outline-2">
+          <LogoMark className="size-8" /><span><Wordmark /></span>
         </HomeLink>
         {nav}
-        <div className="flex items-center gap-1">{children}</div>
+        <div className="flex items-center gap-1"><LanguageSwitch user={user} />{children}</div>
       </div>
     </header>
   );
