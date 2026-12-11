@@ -48,7 +48,11 @@ function ReviewCard({ review, done }) {
   const { t } = useText();
   const action = useAction();
   async function decide({ outcome, reason }) {
-    if (outcome === "WRONG") await api.post(`/admin/records/${review.recordId._id}/correct`, { action: "VOID", reason });
+    if (outcome === "WRONG") {
+      await api.post(`/admin/records/${review.recordId._id}/correct`, { action: "VOID", reason }).catch((error) => {
+        if (error.code !== "NOT_FOUND") throw error; // voided by an earlier try that stopped half-way
+      });
+    }
     await api.post(`/admin/reviews/${review._id}/decide`, { outcome, reason });
     done();
   }

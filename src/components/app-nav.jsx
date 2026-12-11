@@ -65,7 +65,7 @@ function MoreSheet({ views, view }) {
         <Ellipsis aria-hidden="true" className="size-6" />{t("more")}
       </button>
       <Sheet open={isShown} onOpenChange={setShown}>
-        <SheetContent side="bottom" className="rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <SheetHeader>
             <SheetTitle className="leading-relaxed">{t("more")}</SheetTitle>
             <SheetDescription className="sr-only">{t("mainMenu")}</SheetDescription>

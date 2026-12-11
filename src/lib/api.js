@@ -6,17 +6,20 @@ export class ApiError extends Error {
   }
 }
 
-async function send(method, path, body) {
+const TIMEOUT_MS = 25_000; // before the proxy in front of the API gives up, so there is always an answer
+
+async function send(method, path, body, headers) {
   try {
     const res = await fetch(`/api${path}`, {
       method,
       credentials: "same-origin",
-      headers: body && { "content-type": "application/json" },
+      headers: { ...headers, ...(body && { "content-type": "application/json" }) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       body: body && JSON.stringify(body),
     });
     return { res, json: await res.json().catch(() => null) };
-  } catch {
-    throw new ApiError("NETWORK", 0);
+  } catch (error) {
+    throw new ApiError(error.name === "TimeoutError" ? "TIMEOUT" : "NETWORK", 0);
   }
 }
 
@@ -39,16 +42,23 @@ export const api = {
 
 // --- BetterAuth, whose replies have no envelope
 
+const WRONG_SIGN_IN = { "/sign-in/email": "EMAIL_SIGN_IN_FAILED" };
 const WRONG_DETAILS = new Set([400, 401, 422]); // one message for all, so it never says which part was wrong
 
-async function auth(path, body = {}) {
-  const { res, json } = await send("POST", `/auth${path}`, body);
+async function auth(path, body = {}, headers) {
+  const { res, json } = await send("POST", `/auth${path}`, body, headers);
   if (res.ok) return json;
   const code = json?.code ?? json?.error?.code ?? "SERVER_ERROR";
-  throw new ApiError(WRONG_DETAILS.has(res.status) ? "SIGN_IN_FAILED" : code, res.status);
+  const isWrong = path.startsWith("/sign-in/") && WRONG_DETAILS.has(res.status);
+  throw new ApiError(isWrong ? WRONG_SIGN_IN[path] ?? "SIGN_IN_FAILED" : code, res.status);
 }
 
 export const signInWithUsername = (username, password) => auth("/sign-in/username", { username, password });
+
+/** `portal` says which page this is, so each role keeps to its own. */
+export const signInWithEmail = (email, password, portal) => auth("/sign-in/email", { email, password }, { "x-portal": portal });
+export const requestReset = (email) => auth("/request-password-reset", { email });
+export const resetPassword = (token, newPassword) => auth("/reset-password", { token, newPassword });
 
 /** Leaves for Google. Refusals come back to `returnPath` with ?error=. */
 export async function signInWithGoogle(portal, returnPath) {

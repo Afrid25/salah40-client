@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ConsentDialog } from "@/components/consent";
+import { EnrollDialog, EnrollEveryone } from "@/components/enroll";
 import { ReassignDialog } from "@/components/mentors";
 import { ErrorNote, Empty, Field, Form, Loaded, Modal, Panel, Select } from "@/components/parts";
 import { AddParticipant, ParticipantList } from "@/components/participants";
@@ -43,13 +44,15 @@ function DeleteDialog({ enrollment, done, close }) {
   );
 }
 
-function PersonActions({ enrollment, canReassign, show }) {
+function PersonActions({ enrollment, canReassign, next, show }) {
   const { t } = useText();
   const person = enrollment.participantId;
   return (
     <>
       <Button variant="outline" onClick={() => show({ consent: person })}>{t("consent")}</Button>
-      <Button variant="outline" disabled={!canReassign} onClick={() => show({ reassign: enrollment })}>{t("changeMentor")}</Button>
+      {next
+        ? <Button variant="outline" disabled={!canReassign} onClick={() => show({ enroll: enrollment })}>{t("enrollInto", { n: next.number })}</Button>
+        : <Button variant="outline" disabled={!canReassign} onClick={() => show({ reassign: enrollment })}>{t("changeMentor")}</Button>}
       <Button variant="destructive" onClick={() => show({ remove: enrollment })}>{t("remove")}</Button>
     </>
   );
@@ -63,8 +66,11 @@ function CycleList({ cycles, startId, today, mentors }) {
   const close = () => setDialog(null);
   const refresh = () => { close(); setVersion(version + 1); };
   const open = cycles.find((c) => c.state === "ACTIVE") ?? cycles.find((c) => c.state === "SCHEDULED");
+  const next = open && open._id !== chosen ? open : null; // where people from an earlier cycle may go on to
   return (
     <>
+      {dialog?.enroll && <EnrollDialog enrollment={dialog.enroll} cycle={next} mentors={mentors.data} close={close} done={refresh} />}
+      {next && <EnrollEveryone key={version} from={chosen} cycle={next} done={() => { setChosen(next._id); refresh(); }} />}
       {dialog?.consent && <ConsentDialog person={dialog.consent} today={today} close={close} done={refresh} />}
       {dialog?.reassign && <ReassignDialog enrollment={dialog.reassign} mentors={mentors.data} close={close} done={refresh} />}
       {dialog?.remove && <DeleteDialog enrollment={dialog.remove} close={close} done={refresh} />}
@@ -75,7 +81,7 @@ function CycleList({ cycles, startId, today, mentors }) {
           </Select>
         )}
         <ParticipantList key={`${chosen}|${version}`} cycleId={chosen}
-          actions={(e) => <PersonActions enrollment={e} canReassign={Boolean(mentors.data)} show={setDialog} />} />
+          actions={(e) => <PersonActions enrollment={e} canReassign={Boolean(mentors.data)} next={next} show={setDialog} />} />
       </Panel>
       {open && (
         <Panel title={t("addParticipant")}>

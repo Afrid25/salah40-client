@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, ChevronRight, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
+import { CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
 import { Campaign, Results } from "@/components/admin-campaign";
 import { AuditLog, Reviews, SpotCheck } from "@/components/admin-oversight";
 import { AdminPeople } from "@/components/admin-people";
@@ -8,21 +8,21 @@ import { Mentors } from "@/components/mentors";
 import { MosqueScene } from "@/components/mosque-scene";
 import { Loaded } from "@/components/parts";
 import { useCycles } from "@/components/participants";
+import { ChangePassword } from "@/components/password-forms";
 import { Settings, SignOutButton } from "@/components/profile";
 import { api } from "@/lib/api";
 import { cycleDay } from "@/lib/dates";
 import { useLoad, useText } from "@/lib/hooks";
 
-const REVIEW_LIMIT = 100;
 const runningCycle = (cycles) => cycles.find((c) => c.state === "ACTIVE");
 
 async function loadFigures(cycle) {
-  const [people, mentors, reviews] = await Promise.all([
+  const [people, mentors, waiting] = await Promise.all([
     cycle ? api.page(`/enrollments?cycleId=${cycle._id}&limit=1`) : { meta: { total: 0 } },
     api.page("/admin/mentors?limit=1"),
-    api.get(`/admin/reviews?limit=${REVIEW_LIMIT}`),
+    api.get("/admin/waiting"),
   ]);
-  return { people: people.meta.total, mentors: mentors.meta.total, reviews: reviews.length };
+  return { people: people.meta.total, mentors: mentors.meta.total, ...waiting };
 }
 
 function Banner({ cycle, today }) {
@@ -67,11 +67,12 @@ function Overview({ data: { cycles, series, today } }) {
   return (
     <>
       <Banner cycle={cycle} today={today} />
-      <Loaded from={figures}>{({ people, mentors, reviews }) => (
+      <Loaded from={figures}>{({ people, mentors, requests, reviews }) => (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-3">
           <StatCard href="#people" icon={Users} label={t("participants")} value={num(people)} />
           <StatCard href="#mentors" icon={ShieldCheck} label={t("mentors")} value={num(mentors)} />
-          <StatCard href="#reviews" icon={Flag} label={t("flagged")} value={`${num(reviews)}${reviews === REVIEW_LIMIT ? "+" : ""}`} />
+          <StatCard href="#people" icon={Clock3} label={t("pendingReviews")} value={num(requests)} />
+          <StatCard href="#reviews" icon={Flag} label={t("flagged")} value={num(reviews)} />
         </div>
       )}</Loaded>
       <h2 className="text-lg leading-relaxed font-semibold">{t("quickActions")}</h2>
@@ -88,6 +89,7 @@ function AdminSettings({ user }) {
   return (
     <>
       <Settings user={user} />
+      <ChangePassword />
       <SignOutButton />
     </>
   );

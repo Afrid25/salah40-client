@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Check, ChevronRight, Search, Settings as SettingsIcon, X } from "lucide-react";
 import { ChildLogin } from "@/components/child-login";
+import { loadEnrollments } from "@/components/enroll";
 import { Empty, ErrorNote, Field, Form, Loaded, Panel } from "@/components/parts";
 import { AddParticipant, useCycles } from "@/components/participants";
 import { TodayDots } from "@/components/prayer-day";
+import { ChangePassword } from "@/components/password-forms";
 import { placeKey } from "@/components/prayer-states";
 import { ProfileCard, ProfileLinks, Settings, SignOutButton } from "@/components/profile";
 import { currentCycle, Progress } from "@/components/progress";
@@ -17,21 +19,11 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
-const PAGE_SIZE = 100; // the most the server sends at once
 const SHOWN_AT_ONCE = 20; // each card asks for its own day, so they are not all shown together
 const REQUEST_LIMIT = 50;
 const PROFILE_ROWS = [{ href: "#settings", icon: SettingsIcon, label: "settings" }];
 
 const loadRequests = () => api.get(`/requests?limit=${REQUEST_LIMIT}`);
-
-/** Every child of this mentor's, so the search covers all of them. */
-async function loadChildren(cycleId) {
-  const get = (page) => api.page(`/enrollments?cycleId=${cycleId}&limit=${PAGE_SIZE}&page=${page}`);
-  const first = await get(1);
-  const pages = Math.ceil(first.meta.total / PAGE_SIZE);
-  const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => get(i + 2)));
-  return [first, ...rest].flatMap((p) => p.data);
-}
 
 const matches = ({ participantId: p }, query) => `${p.displayName} ${p.code}`.normalize("NFC").toLowerCase().includes(query.normalize("NFC").trim().toLowerCase());
 
@@ -120,7 +112,7 @@ function People({ today, cycle }) {
   const { t } = useText();
   const [open, setOpen] = useState(null);
   const [version, setVersion] = useState(0); // a closed sheet may have changed a child's day or name
-  const children = useLoad(`children|${cycle._id}|${version}`, () => loadChildren(cycle._id));
+  const children = useLoad(`children|${cycle._id}|${version}`, () => loadEnrollments(cycle._id));
   const refresh = () => { setOpen(null); setVersion(version + 1); };
   const lastDay = today < cycle.endDate ? today : cycle.endDate;
   return (
@@ -190,8 +182,9 @@ function Profile({ user }) {
   const { t } = useText();
   return (
     <>
-      <ProfileCard name={user.name} badge={t("mentor")} />
+      <ProfileCard name={user.name} detail={user.email} badge={t("mentor")} />
       <ProfileLinks rows={PROFILE_ROWS} />
+      <ChangePassword />
       <SignOutButton />
     </>
   );

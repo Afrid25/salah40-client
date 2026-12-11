@@ -5,7 +5,7 @@ import { AdminSignIn, useMe } from "@/components/auth";
 import { Loaded } from "@/components/parts";
 import { Shell } from "@/components/shell";
 
-/** Deliberately linked from nowhere. The server decides who may enter; this only offers the button. */
+/** Deliberately linked from nowhere. The server decides who may enter; this only offers the form. */
 export default function Page() {
   const me = useMe();
   const isSignedIn = Boolean(me.data);
@@ -15,7 +15,7 @@ export default function Page() {
   return (
     <Shell>
       <div className="mx-auto w-full max-w-md py-4">
-        <Loaded from={me}>{(user) => !user && <AdminSignIn />}</Loaded>
+        <Loaded from={me}>{(user) => !user && <AdminSignIn onDone={me.reload} />}</Loaded>
       </div>
     </Shell>
   );

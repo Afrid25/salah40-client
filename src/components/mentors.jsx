@@ -61,6 +61,7 @@ function MentorRow({ mentor, busy, act, show }) {
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {allowed && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/${mentor.hasSignedIn ? "password" : "welcome"}`, {}, "emailSent")}>{t(mentor.hasSignedIn ? "sendReset" : "sendWelcome")}</Button>}
         {allowed && <Button variant="outline" onClick={() => show({ suspend: mentor })}>{t("suspend")}</Button>}
         {mentor.authorization === "SUSPENDED" && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/suspend`, { suspended: false })}>{t("reinstate")}</Button>}
         {mentor.authorization !== "REVOKED" && <Button variant="destructive" onClick={() => show({ revoke: mentor })}>{t("revoke")}</Button>}
@@ -77,7 +78,13 @@ export function Mentors() {
   const list = useLoad(`mentors|${page}`, () => api.page(`/admin/mentors?page=${page}`));
   const add = useAction();
   const change = useAction();
-  const act = (path, body) => change.run(async () => { await api.post(path, body); list.reload(); });
+  const [notice, setNotice] = useState(null);
+  const act = (path, body, said = null) => { setNotice(null); return change.run(async () => { await api.post(path, body); setNotice(said); list.reload(); }); };
+  async function authorize(values) {
+    const { emailSent } = await api.post("/admin/mentors", values);
+    setNotice(emailSent ? "emailSent" : "emailNotSent");
+    list.reload();
+  }
   const close = () => setDialog(null);
   return (
     <>
@@ -87,6 +94,7 @@ export function Mentors() {
       {dialog?.revoke && <RevokeDialog mentor={dialog.revoke} close={close} done={() => { close(); list.reload(); }} />}
       <Panel title={t("mentors")}>
         <ErrorNote error={change.error} />
+        {notice && <p role="status" className="rounded-xl bg-secondary p-3 leading-relaxed">{t(notice)}</p>}
         <Loaded from={list}>{({ data, meta }) => (
           <>
             <ul className="grid gap-3 md:gap-0 md:divide-y">{data.map((m) => <MentorRow key={m._id} mentor={m} busy={change.busy} act={act} show={setDialog} />)}</ul>
@@ -96,7 +104,7 @@ export function Mentors() {
       </Panel>
       <Panel title={t("authorizeMentor")}>
         <p className="leading-relaxed text-muted-foreground">{t("authorizeHelp")}</p>
-        <Form action={add} submitLabel={t("authorizeMentor")} onSubmit={async (v) => { await api.post("/admin/mentors", v); list.reload(); }}>
+        <Form action={add} submitLabel={t("authorizeMentor")} onSubmit={authorize}>
           <Field label={t("name")} name="name" required />
           <Field label={t("email")} name="email" type="email" required />
         </Form>

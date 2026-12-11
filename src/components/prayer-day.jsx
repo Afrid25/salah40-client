@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CloudSun, House, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { MosqueIcon } from "@/components/brand-icons";
 import { Badge } from "@/components/ui/badge";
@@ -129,7 +129,14 @@ export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onS
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
   const day = useLoad(`${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
-  const save = (prayer, choice) => api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: crypto.randomUUID() });
+  // Trying again after a lost answer repeats the same key, so the server knows it is the same record.
+  const keys = useRef(new Map());
+  async function save(prayer, choice) {
+    const name = JSON.stringify([date, prayer, choice]);
+    if (!keys.current.has(name)) keys.current.set(name, crypto.randomUUID());
+    await api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: keys.current.get(name) });
+    keys.current.delete(name);
+  }
   return (
     <>
       {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />}

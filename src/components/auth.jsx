@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AtSign, LockKeyhole, UserCheck, UserRound } from "lucide-react";
+import Link from "next/link";
+import { AtSign, LockKeyhole, Mail, UserCheck, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { GoogleIcon } from "@/components/brand-icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorNote, Field, Form, Loaded, PasswordField, Segmented } from "@/components/parts";
-import { api, signInWithGoogle, signInWithUsername } from "@/lib/api";
+import { api, signInWithEmail, signInWithGoogle, signInWithUsername } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
 const TABS = [
@@ -44,7 +45,7 @@ function GoogleButton({ portal, returnPath, returnError, clearReturnError }) {
   );
 }
 
-function SignInCard({ title, children }) {
+export function SignInCard({ title, children }) {
   return (
     <Card className="[--card-spacing:--spacing(6)]">
       <CardContent className="grid gap-5">
@@ -58,7 +59,30 @@ function SignInCard({ title, children }) {
   );
 }
 
-const Note = ({ children }) => <p className="text-center text-sm leading-relaxed text-muted-foreground">{children}</p>;
+export const Note = ({ children }) => <p className="text-center text-sm leading-relaxed text-muted-foreground">{children}</p>;
+
+function Or() {
+  const { t } = useText();
+  return <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{t("or")}</p>;
+}
+
+/** Mentors and the Admin, each on their own page: a password or Google. */
+function StaffSignIn({ portal, returnPath, returnError, clearReturnError, onDone }) {
+  const { t } = useText();
+  const action = useAction();
+  const signIn = async ({ email, password }) => { clearReturnError(); await signInWithEmail(email.trim(), password, portal); onDone(); };
+  return (
+    <>
+      <Form action={action} submitLabel={t("signIn")} onSubmit={signIn}>
+        <Field label={t("email")} icon={Mail} name="email" type="email" autoComplete="username" required />
+        <PasswordField label={t("password")} icon={LockKeyhole} name="password" autoComplete="current-password" required />
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center justify-self-end rounded-lg text-sm font-medium text-info hover:underline focus-visible:outline-2">{t("forgotPassword")}</Link>
+      </Form>
+      <Or />
+      <GoogleButton portal={portal} returnPath={returnPath} returnError={returnError} clearReturnError={clearReturnError} />
+    </>
+  );
+}
 
 /** Children use the username and password their mentor gave them. */
 function UserSignIn({ onDone }) {
@@ -87,7 +111,7 @@ function SignIn({ onDone }) {
       <Segmented label={t("accountType")} value={tab} onChange={choose} options={TABS.map((o) => ({ ...o, label: t(o.label) }))} />
       {tab === "USER" ? <UserSignIn onDone={onDone} /> : (
         <>
-          <GoogleButton portal="mentor" returnPath="/" returnError={returnError} clearReturnError={clearReturnError} />
+          <StaffSignIn portal="mentor" returnPath="/" returnError={returnError} clearReturnError={clearReturnError} onDone={onDone} />
           <Note>{t("mentorGoogleNote")}</Note>
         </>
       )}
@@ -95,12 +119,12 @@ function SignIn({ onDone }) {
   );
 }
 
-export function AdminSignIn() {
+export function AdminSignIn({ onDone }) {
   const { t } = useText();
   const [returnError, clearReturnError] = useReturnError();
   return (
     <SignInCard title={t("adminLogin")}>
-      <GoogleButton portal="admin" returnPath="/admin/login" returnError={returnError} clearReturnError={clearReturnError} />
+      <StaffSignIn portal="admin" returnPath="/admin/login" returnError={returnError} clearReturnError={clearReturnError} onDone={onDone} />
     </SignInCard>
   );
 }

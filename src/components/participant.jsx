@@ -18,16 +18,15 @@ const PROFILE_ROWS = [
   { href: "#settings", icon: SettingsIcon, label: "settings" },
 ];
 
-/** Their campaigns, newest first, and which to show. The real name in the answer is left unread. */
+/** Their campaigns, newest first, and which to show. */
 async function loadHome() {
   const [{ today, cycles }, enrollments] = await Promise.all([api.get("/cycles"), api.get("/enrollments?limit=100")]);
   const mine = cycles
     .map((cycle) => ({ cycle, enrollment: enrollments.find((e) => e.cycleId === cycle._id) }))
     .filter(({ enrollment }) => enrollment);
   const cycle = currentCycle(mine.map((m) => m.cycle));
-  const { publicName, publicCode, code } = enrollments[0]?.participantId ?? {};
   return {
-    today, cycle, publicName, publicCode, code,
+    today, cycle,
     enrollment: mine.find((m) => m.cycle === cycle)?.enrollment,
     past: mine.filter((m) => m.cycle !== cycle && m.cycle.state !== "SCHEDULED"),
     finished: mine.map((m) => m.cycle).filter((c) => c.state === "FINALIZED" && c.awards?.length > 0),
@@ -73,19 +72,19 @@ function Greeting({ name }) {
       <MosqueScene variant="card" className="-z-10" />
       <div className="w-1/2">
         <p className="text-lg leading-relaxed font-bold">{t("greeting")}</p>
-        {name && <p className="leading-relaxed font-semibold break-words">{name}</p>}
+        <p className="leading-relaxed font-semibold break-words">{name}</p>
         <p className="text-sm leading-relaxed">{t("motto")}</p>
       </div>
     </section>
   );
 }
 
-function Today({ home: { today, cycle, enrollment, publicName } }) {
+function Today({ user, home: { today, cycle, enrollment } }) {
   const { t } = useText();
   return (
     <>
       <MilestonePopup enrollmentId={enrollment._id} />
-      <Greeting name={publicName} />
+      <Greeting name={user.name} />
       <CampaignDay enrollmentId={enrollment._id} today={today} cycle={cycle} isSummary />
       <a href="#progress" className={buttonVariants()}>{t("fullRecord")}</a>
     </>
@@ -135,12 +134,13 @@ function MyAwards({ awards }) {
   );
 }
 
-function Profile({ home: { publicName, publicCode, code, finished } }) {
+/** Their own screen, so their own name. Nicknames and codes are for showing them to others. */
+function Profile({ user, home: { finished } }) {
   const { t } = useText();
   const awards = useLoad("awards", () => loadAwards(finished));
   return (
     <>
-      <ProfileCard name={publicName ?? publicCode ?? t("userAccount")} detail={code} badge={t("eligibility")} />
+      <ProfileCard name={user.name} detail={user.username && `@${user.username}`} badge={t("eligibility")} />
       {awards.data?.length > 0 && <MyAwards awards={awards.data} />}
       <ProfileLinks rows={PROFILE_ROWS} />
       <SignOutButton />
@@ -154,11 +154,11 @@ export function ParticipantHome({ user, view }) {
   if (view === "settings") return <Settings user={user} />;
   return (
     <Loaded from={home}>{(data) => {
-      if (view === "profile") return <Profile home={data} />;
+      if (view === "profile") return <Profile user={user} home={data} />;
       if (!data.enrollment || data.cycle.state === "SCHEDULED") return <Empty>{t("noCycle")}</Empty>;
       if (view === "progress") return <MyProgress home={data} />;
       if (view === "ranking") return <><Ranking cycle={data.cycle} /><MyScore enrollmentId={data.enrollment._id} /></>;
-      return <Today home={data} />;
+      return <Today user={user} home={data} />;
     }}</Loaded>
   );
 }
