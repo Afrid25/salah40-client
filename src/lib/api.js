@@ -70,8 +70,7 @@ export async function signInWithGoogle(portal, returnPath) {
 }
 
 /** A full reload drops everything held in memory, which matters on shared phones. */
-export async function signOut() {
+export async function signOut(returnTo = "/") {
   await auth("/sign-out").catch(() => {});
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload clears shared-phone memory
-  window.location.assign("/");
+  window.location.assign(typeof returnTo === "string" ? returnTo : "/"); // as an onClick handler it gets the event
 }

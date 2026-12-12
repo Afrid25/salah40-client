@@ -35,6 +35,10 @@ function useGuard(me) {
 
 const withBadge = (waiting) => MENTOR_TABS.map((tab) => (tab.id === "verify" ? { ...tab, badge: waiting.data ?? 0 } : tab));
 
+/**
+ * Always renders the page below it, so Next can prerender and check every segment for instant
+ * navigation. Who may see a page is decided inside it, by MentorOnly.
+ */
 export function MentorShell({ children }) {
   const me = useMe();
   const path = usePathname();
@@ -43,15 +47,20 @@ export function MentorShell({ children }) {
   const cycles = useMentorLoad("cycles", isMentor, () => api.get("/cycles"));
   const cycleId = cycles.data && currentCycle(cycles.data.cycles)?._id;
   const waiting = useMentorLoad(`waiting|${path}|${cycleId}`, isMentor, () => loadWaiting(cycleId)); // fresh on every page
-  if (!isMentor) {
-    return <Shell>{isElsewhere ? <Loading /> : <Loaded from={me}>{() => <Loading />}</Loaded>}</Shell>;
-  }
-  const context = { user: me.data, cycles, waiting };
+  const context = { me, isMentor, isElsewhere, user: isMentor ? me.data : null, cycles, waiting };
+  const shell = isMentor ? { user: me.data, views: withBadge(waiting), view: tabFor(path), hasOwnHeading: true } : {};
   return (
-    <Shell user={me.data} views={withBadge(waiting)} view={tabFor(path)} hasOwnHeading>
+    <Shell {...shell}>
       <MentorContext value={context}>{children}</MentorContext>
     </Shell>
   );
+}
+
+/** A mentor page's content, once the visitor is known to be a mentor. Anyone else waits for the redirect. */
+export function MentorOnly({ children }) {
+  const { me, isMentor, isElsewhere } = useMentor();
+  if (isMentor) return children;
+  return isElsewhere ? <Loading /> : <Loaded from={me}>{() => <Loading />}</Loaded>;
 }
 
 /** The cycle a mentor works in now: the one running, else the last, else the next. */

@@ -1,5 +1,6 @@
+import { MentorOnly } from "@/components/mentor/mentor-shell";
 import { AddParticipantPage } from "@/components/mentor/add-participant";
 
 export default function Page() {
-  return <AddParticipantPage />;
+  return <MentorOnly><AddParticipantPage /></MentorOnly>;
 }

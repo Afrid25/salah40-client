@@ -6,15 +6,24 @@ A sidebar on a computer, with its own scrolling; on a phone a bottom bar, whose 
 |---|---|---|
 | Overview | The cycle and its day, participants, mentors, submissions waiting, flagged records | Shortcuts |
 | Mentors | Name, email, state, whether they have signed in | Authorize, send the welcome or a reset link, suspend, restore, revoke, history |
-| Participants | Everyone in a cycle. Between cycles, those of the last one | Add, record or withdraw consent, set a nickname, **add everyone to the new cycle**, delete |
+| Participants | Everyone in a cycle, with who added them. Between cycles, those of the last one. Deleted children stay listed, marked Deleted | Add, record or withdraw consent, set a nickname, **add everyone to the new cycle**, delete, restore a deleted child |
 | Campaign | Cycles and dates | Start, pause or resume, set awards |
 | Reviews | Records that were flagged | Decide: correct, unclear, or wrong (which voids the record) |
 | Spot checks | Ten random records | Flag, with a reason |
 | Results and awards | The ranking, live or final | Finalize, download with or without names |
-| Audit log | Everything that was done | |
+| Audit log | Everything that was done, newest first | Filter by action, by who acted (Admin, mentor, participant, system) and by outcome |
 | Settings | | Language, theme, password, sign out |
 
-Available in the API but without a screen: restoring a deleted child, and changing a record other than by voiding it.
+Available in the API but without a screen: changing a record other than by voiding it (AMEND).
+
+## Signing in
+
+The Admin signs in at `/admin/login`, which is linked from nowhere, with email and password or with Google. Both land on the Overview at `/`.
+
+- Someone already signed in as a mentor or a participant on that browser sees the form replaced by "আপনি মেন্টর হিসেবে সাইন ইন আছেন — সাইন আউট করে এডমিন হিসেবে প্রবেশ করুন" and a sign-out button, which brings them back to the form. The page no longer sends them to their own home.
+- Any other `/admin/...` path goes to `/`, which shows each person their own home: the Admin the Overview, a mentor `/mentor`.
+- The Admin opening a `/mentor/...` page is sent to `/`.
+- The server decides who is the Admin: role ADMIN **and** an address in `ADMIN_EMAILS`, checked on every request. Setting role ADMIN by hand in the database gives nothing.
 
 ## Ranking
 

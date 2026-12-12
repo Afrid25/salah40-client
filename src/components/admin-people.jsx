@@ -43,9 +43,26 @@ function DeleteDialog({ enrollment, done, close }) {
   );
 }
 
+/** Undoes a deletion: the child is back on every list, and may sign in again if consent stands. */
+function RestoreDialog({ enrollment, done, close }) {
+  const { t } = useText();
+  const person = enrollment.participantId;
+  const action = useAction();
+  const restore = async (values) => { await api.post(`/admin/participants/${person._id}/restore`, values); done(); };
+  return (
+    <Modal title={t("restoreTitle", { name: person.displayName })} help={t("restoreHelp")} close={close}>
+      <Form action={action} submitLabel={t("restore")} onSubmit={restore}>
+        <Field label={t("reason")} name="reason" minLength={3} required />
+      </Form>
+      <Button variant="ghost" onClick={close}>{t("cancel")}</Button>
+    </Modal>
+  );
+}
+
 function PersonActions({ enrollment, canEnroll, next, show }) {
   const { t } = useText();
   const person = enrollment.participantId;
+  if (person.archivedAt) return <Button variant="outline" onClick={() => show({ restore: enrollment })}>{t("restore")}</Button>;
   return (
     <>
       <Button variant="outline" onClick={() => show({ consent: person })}>{t("consent")}</Button>
@@ -70,6 +87,7 @@ function CycleList({ cycles, startId, today, mentors }) {
       {next && <EnrollEveryone key={version} from={chosen} cycle={next} done={() => { setChosen(next._id); refresh(); }} />}
       {dialog?.consent && <ConsentDialog person={dialog.consent} today={today} close={close} done={refresh} />}
       {dialog?.remove && <DeleteDialog enrollment={dialog.remove} close={close} done={refresh} />}
+      {dialog?.restore && <RestoreDialog enrollment={dialog.restore} close={close} done={refresh} />}
       <Panel title={t("participants")}>
         {cycles.length > 1 && (
           <Select label={t("campaign")} value={chosen} onChange={(e) => setChosen(e.target.value)}>

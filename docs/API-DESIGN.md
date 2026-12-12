@@ -63,7 +63,7 @@ P = participant, M = mentor, A = Admin.
 | GET `/cycles` | P M A | Cycles. Also does whatever time has made due |
 | GET `/cycles/:id/top` | P M A | `{ rank, label, mine }` for the top three. Never a real name |
 | POST `/participants` | M A | Add a child and enroll them |
-| GET `/enrollments` | P M A | Those in scope: own for a participant, everyone for a mentor or the Admin |
+| GET `/enrollments` | P M A | Those in scope: own for a participant, everyone for a mentor or the Admin. For mentors and the Admin, `addedBy` gives the name of who added the child; `mentorId` stays an id |
 | PATCH `/enrollments/:id/participant` | M A | Correct a name |
 | GET, POST `/enrollments/:id/login` · POST `/enrollments/:id/login/password` | M | A child's login |
 | GET `/enrollments/:id/progress`, `/attendance`, `/qaza` | P M A | Progress and records. For mentors and the Admin: `addedBy`, and the names of who recorded and verified each record |
@@ -88,7 +88,7 @@ P = participant, M = mentor, A = Admin.
 | GET `/waiting` | How many submissions and flags are open |
 | POST `/records/:id/flag`, `/records/:id/correct` · GET `/reviews` · POST `/reviews/:id/decide` | Investigate and correct |
 | POST `/participants/:id/deletion`, `/deletions/:id/acknowledge`, `/deletions/:id/execute`, `/participants/:id/restore` | Two-step deletion |
-| GET `/audit` | Audit log |
+| GET `/audit` | Audit log, newest first. Optional filters `action` (A–Z and _), `actorRole` (ADMIN, MENTOR, PARTICIPANT, SYSTEM), `outcome` (OK, REFUSED); anything else `400` |
 
 ### The server itself
 

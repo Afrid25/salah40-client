@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Empty, Field, Form, Loaded, Pager, Panel } from "@/components/parts";
+import { Empty, Field, Form, Loaded, Pager, Panel, Select } from "@/components/parts";
 import { placeKey } from "@/components/prayer-states";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -83,14 +83,56 @@ export function Reviews() {
   );
 }
 
+const AUDIT_ROLES = ["ADMIN", "MENTOR", "PARTICIPANT", "SYSTEM"];
+const AUDIT_OUTCOMES = ["OK", "REFUSED"];
+const ACTION_PATTERN = /^[A-Z_]{1,60}$/;
+
+/** The query for one page of the log: only the filters that are set, and only well-formed ones. */
+function auditQuery(page, { action, actorRole, outcome }) {
+  const query = new URLSearchParams({ page: String(page) });
+  const typed = action.trim().toUpperCase();
+  if (ACTION_PATTERN.test(typed)) query.set("action", typed);
+  if (actorRole) query.set("actorRole", actorRole);
+  if (outcome) query.set("outcome", outcome);
+  return query.toString();
+}
+
+/** The action is applied on Enter or on leaving the box, so typing does not fetch on every key. */
+function AuditFilters({ filters, change }) {
+  const { t } = useText();
+  const [typed, setTyped] = useState(filters.action);
+  const set = (key) => (e) => change({ ...filters, [key]: e.target.value });
+  const apply = () => typed !== filters.action && change({ ...filters, action: typed });
+  const onKeyDown = (e) => { if (e.key === "Enter") apply(); };
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Field label={t("auditAction")} name="action" value={typed} onChange={(e) => setTyped(e.target.value)} onBlur={apply} onKeyDown={onKeyDown}
+        placeholder="MENTOR_AUTHORIZED" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+      <Select label={t("auditActor")} value={filters.actorRole} onChange={set("actorRole")}>
+        <option value="">{t("filterAll")}</option>
+        {AUDIT_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+      </Select>
+      <Select label={t("auditOutcome")} value={filters.outcome} onChange={set("outcome")}>
+        <option value="">{t("filterAll")}</option>
+        {AUDIT_OUTCOMES.map((o) => <option key={o} value={o}>{o}</option>)}
+      </Select>
+    </div>
+  );
+}
+
 export function AuditLog() {
   const { t, time } = useText();
   const [page, setPage] = useState(1);
-  const log = useLoad(`audit|${page}`, () => api.page(`/admin/audit?page=${page}`));
+  const [filters, setFilters] = useState({ action: "", actorRole: "", outcome: "" });
+  const query = auditQuery(page, filters);
+  const log = useLoad(`audit|${query}`, () => api.page(`/admin/audit?${query}`));
+  const change = (next) => { setFilters(next); setPage(1); };
   return (
     <Panel title={t("auditLog")}>
+      <AuditFilters filters={filters} change={change} />
       <Loaded from={log}>{({ data, meta }) => (
         <>
+          {data.length === 0 && <Empty>{t("auditNothing")}</Empty>}
           <ul className="divide-y text-sm">
             {data.map((a) => (
               <li key={a._id} className="py-2 leading-relaxed md:flex md:justify-between md:gap-4">
