@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConsentDialog } from "@/components/consent";
 import { EnrollDialog, EnrollEveryone } from "@/components/enroll";
 import { ErrorNote, Empty, Field, Form, Loaded, Modal, Panel, Select } from "@/components/parts";
+import { NoCampaignYet } from "@/components/no-campaign";
 import { AddParticipant, ParticipantList } from "@/components/participants";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -110,6 +111,6 @@ export function AdminPeople({ cycles, today }) {
   const { t } = useText();
   const mentors = useLoad("active-mentors", loadMentors);
   const start = useLoad("people-cycle", () => findCycleWithPeople(cycles));
-  if (cycles.length === 0) return <Empty>{t("noCampaign")}</Empty>;
+  if (cycles.length === 0) return <NoCampaignYet />;
   return <Loaded from={start}>{(id) => <CycleList cycles={cycles} startId={id} today={today} mentors={mentors} />}</Loaded>;
 }

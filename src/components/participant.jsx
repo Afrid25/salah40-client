@@ -149,13 +149,14 @@ function Profile({ user, home: { finished } }) {
 }
 
 export function ParticipantHome({ user, view }) {
-  const { t } = useText();
+  const { t, day } = useText();
   const home = useLoad("participant", loadHome);
   if (view === "settings") return <Settings user={user} />;
   return (
     <Loaded from={home}>{(data) => {
       if (view === "profile") return <Profile user={user} home={data} />;
-      if (!data.enrollment || data.cycle.state === "SCHEDULED") return <Empty>{t("noCycle")}</Empty>;
+      if (!data.enrollment) return <Empty>{t("childWaiting")}</Empty>;
+      if (data.cycle.state === "SCHEDULED") return <Empty>{t("childWaitingFrom", { date: day(data.cycle.startDate) })}</Empty>;
       if (view === "progress") return <MyProgress home={data} />;
       if (view === "ranking") return <><Ranking cycle={data.cycle} /><MyScore enrollmentId={data.enrollment._id} /></>;
       return <Today user={user} home={data} />;

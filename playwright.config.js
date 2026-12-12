@@ -8,6 +8,12 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: { baseURL: "http://localhost:3100", channel: "chrome", timezoneId: "Asia/Dhaka", actionTimeout: 10_000, trace: "off" },
+  // The fresh-database check needs the empty database the API starts with, and empties it again
+  // afterwards; the other files then share what they make, in name order.
+  projects: [
+    { name: "fresh", testMatch: /fresh-database\.spec\.js/ },
+    { name: "campaign", testIgnore: /fresh-database\.spec\.js/, dependencies: ["fresh"] },
+  ],
   webServer: [
     { command: "node scripts/e2e-server.js", cwd: "../salah40-server", url: "http://127.0.0.1:4100/api/health", timeout: 60_000, env: { PROXY_SECRET } },
     {

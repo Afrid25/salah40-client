@@ -108,11 +108,13 @@ export function Segmented({ label, options, value, onChange }) {
 
 // --- States
 
-export function Empty({ children }) {
+export function Empty({ title, children, action }) {
   return (
     <div className="grid justify-items-center gap-3 py-4 text-center">
       <div className="relative h-24 w-40 overflow-hidden rounded-xl"><MosqueScene variant="compact" /></div>
+      {title && <p className="max-w-sm leading-relaxed font-semibold">{title}</p>}
       <p className="max-w-xs leading-relaxed text-muted-foreground">{children}</p>
+      {action}
     </div>
   );
 }

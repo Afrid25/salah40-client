@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
+import { CalendarPlus, CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
 import { Campaign, Results } from "@/components/admin-campaign";
 import { AuditLog, Reviews, SpotCheck } from "@/components/admin-oversight";
 import { AdminPeople } from "@/components/admin-people";
@@ -8,11 +8,13 @@ import { Mentors } from "@/components/mentors";
 import { MosqueScene } from "@/components/mosque-scene";
 import { Loaded } from "@/components/parts";
 import { useCycles } from "@/components/participants";
+import { buttonVariants } from "@/components/ui/button";
 import { ChangePassword } from "@/components/password-forms";
 import { Settings, SignOutButton } from "@/components/profile";
 import { api } from "@/lib/api";
 import { cycleDay } from "@/lib/dates";
 import { useLoad, useText } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 const runningCycle = (cycles) => cycles.find((c) => c.state === "ACTIVE");
 
@@ -25,7 +27,7 @@ async function loadFigures(cycle) {
   return { people: people.meta.total, mentors: mentors.meta.total, ...waiting };
 }
 
-function Banner({ cycle, today }) {
+function Banner({ cycle, today, hasSeries }) {
   const { t } = useText();
   const progress = cycle && cycleDay(cycle, today);
   return (
@@ -35,6 +37,9 @@ function Banner({ cycle, today }) {
         <h2 className="text-sm leading-relaxed">{t("activeCycle")}</h2>
         <p className="text-lg font-bold">{cycle ? t("cycle", { n: cycle.number }) : t("noCampaign")}</p>
         {progress && <p className="text-sm font-medium">{t("campaignDay", { n: progress.day, total: progress.total })}</p>}
+        {!hasSeries && (
+          <a href="#campaign" className={cn(buttonVariants(), "mt-2 min-h-11")}><CalendarPlus aria-hidden="true" />{t("createFirstCampaign")}</a>
+        )}
       </div>
     </section>
   );
@@ -66,7 +71,7 @@ function Overview({ data: { cycles, series, today } }) {
   const figures = useLoad("figures", () => loadFigures(cycle));
   return (
     <>
-      <Banner cycle={cycle} today={today} />
+      <Banner cycle={cycle} today={today} hasSeries={Boolean(series)} />
       <Loaded from={figures}>{({ people, mentors, requests, reviews }) => (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatCard href="#people" icon={Users} label={t("participants")} value={num(people)} />

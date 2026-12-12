@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Empty, Field, Form, Loaded, Pager, Panel, Select } from "@/components/parts";
+import { NoCampaignYet } from "@/components/no-campaign";
 import { placeKey } from "@/components/prayer-states";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
+import { withLinks } from "@/lib/links";
 
 const OUTCOMES = ["UPHELD", "UNCLEAR", "WRONG"];
 
@@ -35,7 +37,7 @@ function SpotCheckItem({ record }) {
 
 export function SpotCheck({ cycle }) {
   const { t } = useText();
-  if (!cycle) return <Empty>{t("noCampaign")}</Empty>;
+  if (!cycle) return <NoCampaignYet />;
   return <Panel title={t("spotCheck")}><SpotCheckList cycleId={cycle._id} /></Panel>;
 }
 
@@ -78,7 +80,7 @@ export function Reviews() {
   return (
     <Panel title={t("openReviews")}>
       <p className="text-sm leading-relaxed text-muted-foreground">{t("correctionsHelp")}</p>
-      <Loaded from={open} empty={t("noReviews")}>{(list) => <ul className="divide-y">{list.map((r) => <ReviewCard key={r._id} review={r} done={open.reload} />)}</ul>}</Loaded>
+      <Loaded from={open} empty={t("noReviews")}>{(list) => <ul className="divide-y">{withLinks(list, "recordId").map((r) => <ReviewCard key={r._id} review={r} done={open.reload} />)}</ul>}</Loaded>
     </Panel>
   );
 }

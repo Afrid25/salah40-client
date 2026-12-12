@@ -5,6 +5,7 @@ import { ErrorNote, Form, Loaded, Modal, Panel, Select } from "@/components/part
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
+import { withLinks } from "@/lib/links";
 
 const PAGE_SIZE = 100; // the most the server sends at once
 
@@ -14,7 +15,7 @@ async function loadEnrollments(cycleId) {
   const first = await get(1);
   const pages = Math.ceil(first.meta.total / PAGE_SIZE);
   const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => get(i + 2)));
-  return [first, ...rest].flatMap((p) => p.data);
+  return withLinks([first, ...rest].flatMap((p) => p.data), "participantId");
 }
 
 /** Those in `from` who are not yet in `to`. */

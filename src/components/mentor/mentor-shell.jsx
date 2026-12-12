@@ -70,7 +70,7 @@ export function WithCycle({ children }) {
   return (
     <Loaded from={cycles}>{({ today, cycles: list }) => {
       const cycle = currentCycle(list);
-      return cycle ? children({ today, cycle }) : <Empty>{t("noCampaign")}</Empty>;
+      return cycle ? children({ today, cycle }) : <Empty title={t("noCampaignMentor")}>{t("noCampaignMentorHelp")}</Empty>;
     }}</Loaded>
   );
 }

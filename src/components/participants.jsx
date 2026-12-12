@@ -5,6 +5,7 @@ import { Field, Form, Loaded, Pager, Select } from "@/components/parts";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
+import { withLinks } from "@/lib/links";
 
 export const useCycles = () => useLoad("cycles", () => api.get("/cycles"));
 
@@ -59,7 +60,7 @@ export function ParticipantList({ cycleId, actions }) {
     <Loaded from={list} empty={t("noParticipants")}>{({ data, meta }) => (
       <>
         <ul className="grid gap-3 md:gap-0 md:divide-y">
-          {data.map((e) => <Row key={e._id} enrollment={e}>{actions(e)}</Row>)}
+          {withLinks(data, "participantId").map((e) => <Row key={e._id} enrollment={e}>{actions(e)}</Row>)}
         </ul>
         <Pager meta={meta} page={page} setPage={setPage} />
       </>

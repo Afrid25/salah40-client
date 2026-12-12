@@ -12,6 +12,7 @@ import { currentCycle } from "@/components/progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLoad, useText } from "@/lib/hooks";
+import { withLinks } from "@/lib/links";
 import { MENTOR_HOME } from "@/lib/mentor-routes";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ export async function loadRoster(cycleId) {
   const first = await get(1);
   const pages = Math.ceil(first.meta.total / PAGE_SIZE);
   const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => get(i + 2)));
-  return { list: [first, ...rest].flatMap((p) => p.data), date: first.meta.date };
+  return { list: withLinks([first, ...rest].flatMap((p) => p.data), "participant"), date: first.meta.date };
 }
 
 const hasWaiting = ({ day }) => PRAYERS.some((p) => AWAITING.has(readPrayer(p, day).state));
@@ -37,7 +38,7 @@ const FILTERS = {
 const FILTER_LABELS = { all: "filterAll", noLogin: "filterNoLogin", toReview: "filterToReview" };
 
 const simple = (text) => text.normalize("NFC").trim().toLowerCase();
-const matches = ({ participant, username }, query) => simple(`${participant.displayName} ${username ?? ""}`).includes(simple(query));
+const matches = ({ participant, username }, query) => simple(`${participant?.displayName ?? ""} ${username ?? ""}`).includes(simple(query));
 
 /** The roster of the cycle a mentor works in now. Shared by the list and the Verify page. */
 export function useRoster() {

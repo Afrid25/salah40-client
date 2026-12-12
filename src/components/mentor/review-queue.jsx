@@ -28,7 +28,7 @@ const simple = (text) => text.normalize("NFC").trim().toLowerCase();
 /** Everyone the Verify page can show: not deleted, filtered, searched and sorted. */
 function pick(list, filter, query) {
   return list
-    .filter((e) => !e.participant.archived && FILTERS[filter](e) && simple(e.participant.displayName).includes(simple(query)))
+    .filter((e) => e.participant && !e.participant.archived && FILTERS[filter](e) && simple(e.participant.displayName ?? "").includes(simple(query)))
     .toSorted(byOldest);
 }
 

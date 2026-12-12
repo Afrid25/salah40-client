@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ConfirmDialog, Empty, ErrorNote, Field, Form, Loaded, Panel } from "@/components/parts";
+import { NoCampaignYet } from "@/components/no-campaign";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -177,6 +178,6 @@ function CycleResults({ cycle, reload }) {
 export function Results({ cycles }) {
   const { t } = useText();
   const list = cycles.data.cycles;
-  if (list.length === 0) return <Empty>{t("noCampaign")}</Empty>;
+  if (list.length === 0) return <NoCampaignYet />;
   return list.map((c) => <CycleResults key={c._id} cycle={c} reload={cycles.reload} />);
 }
