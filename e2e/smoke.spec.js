@@ -93,14 +93,11 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await expect(pause).toBeVisible();
   });
 
-  await test.step("Admin: adds a child and moves them to another mentor", async () => {
+  await test.step("Admin: adds a child for one mentor; every other mentor serves them too", async () => {
     await go(admin, "people");
     await addChild(admin, "Karim Uddin", "Mentor Three");
-    const line = row(admin, "Karim Uddin");
-    await line.getByRole("button", { name: "Change mentor" }).click();
-    await dialog(admin).getByLabel("Mentor").selectOption({ label: "Mentor Two" });
-    await dialog(admin).getByRole("button", { name: "Save" }).click();
-    await expect(dialog(admin)).toBeHidden();
+    await expect(row(admin, "Karim Uddin")).toBeVisible();
+    await expect(row(admin, "Karim Uddin").getByRole("button", { name: "Change mentor" })).toHaveCount(0);
   });
 
   await test.step("Mentor: corrects a name, makes a login and records all five prayers", async () => {
@@ -156,11 +153,12 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await mentor.getByRole("button", { name: "Accept" }).click();
     await expect(mentor.getByRole("button", { name: "Accept" })).toHaveCount(0);
     await goTo(mentor, "/mentor/verify");
-    const request = row(mentor, "Karim Ahmed");
-    await request.getByRole("button", { name: "Reject" }).click();
+    await mentor.getByRole("link", { name: /Karim Ahmed/ }).click();
+    const request = mentor.getByRole("listitem").filter({ hasText: "Isha" });
+    await request.getByRole("button", { name: "Reject", exact: true }).click();
     await request.getByLabel("Reason").fill("Was not there");
-    await request.getByRole("button", { name: "Reject" }).click();
-    await expect(mentor.getByText("Nothing here yet")).toBeVisible();
+    await request.getByRole("button", { name: "Reject", exact: true }).click();
+    await expect(mentor.getByText("Nothing to review.").filter({ visible: true })).toBeVisible();
     await child.reload();
     await go(child, "home");
     await expect(row(child, "Isha")).toContainText("Not reported");

@@ -1,0 +1,12 @@
+import { Suspense } from "react";
+import { ParticipantReview } from "@/components/mentor/review-participant";
+import { Loading } from "@/components/parts";
+
+/** The id is only known per request, so it is read inside Suspense. The server checks it is enrolled. */
+export default function Page({ params }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      {params.then(({ id }) => <ParticipantReview key={id} enrollmentId={id} />)}
+    </Suspense>
+  );
+}

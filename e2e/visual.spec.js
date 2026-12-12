@@ -8,18 +8,21 @@ const MIN_TARGET = 44;
 const SHOTS = process.env.SHOTS; // a folder, when pictures are wanted
 const VIEWS = {
   child: ["home", "progress", "ranking", "profile", "settings"],
-  // A mentor's pages are routes. DETAIL stands for the first of their participants.
-  mentor: ["/mentor", "/mentor/participants", "DETAIL", "DETAIL#attendance", "DETAIL#qaza", "DETAIL#login", "DETAIL#profile", "/mentor/verify", "/mentor/ranking", "/mentor/profile"],
+  // A mentor's pages are routes. DETAIL stands for the first participant listed, REVIEW for their review.
+  mentor: ["/mentor", "/mentor/participants", "DETAIL", "DETAIL#attendance", "DETAIL#qaza", "DETAIL#login", "DETAIL#profile", "/mentor/verify", "REVIEW", "/mentor/ranking", "/mentor/profile"],
   admin: ["overview", "mentors", "people", "campaign", "reviews", "spot", "results", "audit", "settings"],
 };
 const GOOGLE = "https://accounts.google.com/**";
 const DETAIL = "DETAIL";
+const REVIEW = "REVIEW";
 
 /** The address of a view: a route as it is, a view after #, or a participant's page. */
 async function addressOf(page, view) {
-  if (!view.startsWith(DETAIL)) return view.startsWith("/") ? view : `/#${view}`;
+  const isPerson = view.startsWith(DETAIL) || view === REVIEW;
+  if (!isPerson) return view.startsWith("/") ? view : `/#${view}`;
   await page.goto("/mentor/participants");
   const href = await page.locator("main a[href^=\"/mentor/participants/\"]").first().getAttribute("href");
+  if (view === REVIEW) return href.replace("/participants/", "/verify/");
   return href + view.slice(DETAIL.length);
 }
 

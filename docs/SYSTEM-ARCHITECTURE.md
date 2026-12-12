@@ -43,7 +43,7 @@ flowchart LR
   Q -- "mentor accepts" --> R
   R --> K["Streak, milestones, ranking"]
   K -- "progress, top three" --> P
-  K -- "assigned progress" --> M
+  K -- "every participant's progress" --> M
   K -- "full ranking" --> A["Admin"]
   A -- "corrections, audited" --> R
   K -- "finalize" --> S[("Saved results")]

@@ -57,7 +57,7 @@
 | EC-29 | Participant and mentor submit the same slot | Second refused; the mentor reviews the first |
 | EC-30 | Same request reviewed twice at once | First wins, second gets `409` |
 | EC-31 | Someone reviews their own submission | Always refused |
-| EC-32 | Participant reassigned | Old mentor loses access at once; their accepted entries remain |
+| EC-32 | Two mentors review the same item | The first counts; the second gets `409` with the first one's name, and nothing is saved twice ([BR-58](BUSINESS-RULES.md#br-58)) |
 | EC-33 | Participant requests another's history | `404` |
 | EC-34 | Only one Admin exists, and a correction is needed | OQ-19 |
 
@@ -87,7 +87,7 @@
 | EC-49 | Attendance saved while results are being finalized | Either counted or refused, never lost |
 | EC-50 | Admin pauses during a cycle | It continues; only the next one is held back |
 | EC-51 | One person in two cycles | One profile, separate attendance and rank |
-| EC-52 | Mentor serves in two cycles | Sees only the participants assigned in each |
+| EC-52 | Mentor serves in two cycles | Sees everyone enrolled in each ([BR-58](BUSINESS-RULES.md#br-58)) |
 | EC-53 | Correction requested after finalization | Refused (OQ-28) |
 
 ## Deletion

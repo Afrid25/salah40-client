@@ -7,12 +7,12 @@ Qaza is in [QAZA-AND-STREAK.md](QAZA-AND-STREAK.md), accounts in [ACCOUNT-ACTIVA
 ```mermaid
 flowchart TD
   A["Choose a day and prayer"] --> B["Choose: mosque in congregation, mosque alone, home, or Qaza"]
-  B --> C{"Allowed date, cycle open, slot free, own or assigned?"}
+  B --> C{"Allowed date, cycle open, slot free, own or any active mentor?"}
   C -- No --> X["Refused with the reason"]
   C -- Yes --> D{"Who submitted?"}
   D -- "Mentor" --> E["Verified at once: official"]
   D -- "Participant" --> F["Pending"]
-  F --> G{"Their mentor checks"}
+  F --> G{"Any active mentor checks"}
   G -- "Accepts" --> E
   G -- "Rejects, with a reason" --> H["Not counted; may be submitted again"]
   E --> I["Counts in dashboards, and in ranking if mosque congregation"]
@@ -21,14 +21,18 @@ flowchart TD
 | | Submission | Review |
 |---|---|---|
 | Trigger | A prayer is performed | A participant submits |
-| Actor | Participant or mentor | The assigned mentor |
+| Actor | Participant or mentor | Any active mentor ([BR-58](BUSINESS-RULES.md#br-58)) |
 | Preconditions | Date within the cycle, not in the future or before joining | Still pending, cycle not final |
 | Success | `ACCEPTED` from a mentor, `PENDING` from a participant | Record verified, or rejected with a reason |
-| Failure | Slot taken, date refused, cycle closed | Already reviewed |
-| Authorization | Own or assigned; the server decides how it is treated | Assigned, and never their own |
+| Failure | Slot taken, date refused, cycle closed | Already reviewed: `409` naming who did |
+| Authorization | Own, or any active mentor; the server decides how it is treated | Any active mentor, never their own |
 | Database changes | `attendancerequests`, `prayerrecords` | Same |
 | Audit | `ATTENDANCE_SUBMITTED`, `ATTENDANCE_RECORDED` | `ATTENDANCE_ACCEPTED`, `ATTENDANCE_REJECTED` |
 | Edge cases | EC-22 to EC-33 | EC-30, EC-31 |
+
+### Reviewing one participant at a time
+
+`/mentor/verify` lists one card per participant with anything waiting, oldest first. Opening one (`/mentor/verify/[id]`) shows their waiting items by prayer day, oldest day first, Fajr to Isha within a day. Each item can be approved, or rejected with a reason. **Approve all for this day** first lists exactly what it will approve; there is no button for every day at once. The server (`POST /enrollments/:id/requests/approve-day`) checks every item belongs to that participant and that day, is still pending and is not the mentor's own; it saves them in one transaction, audits each as `ATTENDANCE_ACCEPTED` (with `bulk: true`), and skips and reports any another mentor decided first, so repeating it changes nothing. Qaza completions waiting are in their own section.
 
 A mentor's entry states that they personally checked the child was in that congregation at the proper time ([BR-05](BUSINESS-RULES.md#br-05)). Sending the same request again never saves it twice.
 

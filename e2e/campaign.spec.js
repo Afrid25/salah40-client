@@ -277,8 +277,9 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await mentor.reload();
     await checkBottomBar(mentor, ["Add", "Participants", /^1Verify/, "Ranking", "Profile"]); // one waiting
     await goTo(mentor, "/mentor/verify");
-    await mentor.getByRole("button", { name: "Accept" }).click();
-    await expect(mentor.getByText("Nothing here yet")).toBeVisible();
+    await mentor.getByRole("link", { name: /আব্দুল্লাহ ক্ষিপ্র/ }).click();
+    await mentor.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(mentor.getByText("Nothing to review.").filter({ visible: true })).toBeVisible();
     await expect(mentor.getByRole("link", { name: "Verify", exact: true })).toBeVisible(); // the count is gone
     await child.reload();
     await expect(child.getByTestId("total")).toContainText("2");
@@ -376,7 +377,6 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await admin.getByLabel("Reason").fill("Browser test");
     await admin.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
     await expect(line).toContainText("Revoked");
-    await expect(line).toContainText("2 need a new mentor");
     await checkLayout(admin, "mentors-en");
     await line.getByRole("button", { name: "History" }).click();
     for (const text of ["Revoked", "Reinstated", "Suspended", "Authorized"]) await expect(admin.getByRole("dialog").getByText(text, { exact: true }).first()).toBeVisible();

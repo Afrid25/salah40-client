@@ -103,7 +103,7 @@ New tests:
 2. **Unauthorized Google:** unknown, unverified and suspended emails refused, with **no** user or session saved
 3. **Revoked mentor:** next request 401 on every Mentor route; revoke during sign-in; re-authorize needs a fresh sign-in, old cookie dead, history intact
 4. **Role manipulation:** role sent in sign-in, sign-up, update-user and child creation; child and Mentor refused on Admin routes
-5. **Child login:** refused without the consent tick; the tick is stored and audited; password reset kills old password and sessions; other Mentors, a reassigned Mentor and children refused; never in a response or the audit log; consent withdrawal blocks sign-in
+5. **Child login:** refused without the consent tick; the tick is stored and audited; password reset kills old password and sessions; the Admin and children are refused; since 2026-12-12 any active Mentor may act ([BR-58](BUSINESS-RULES.md#br-58))d; never in a response or the audit log; consent withdrawal blocks sign-in
 6. **Safety:** wrong `Origin` refused; lockout after 5 tries; `set-admin` refuses a Mentor's email
 
 ## 8. Implementation order (server and client both run after each)

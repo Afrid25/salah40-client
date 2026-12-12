@@ -1,4 +1,5 @@
 // The mentor's three levels: add a participant, find them in the list, and work on their page.
+// Every active mentor sees everyone enrolled, so counts are read first and checked as they grow.
 import { expect, test } from "@playwright/test";
 
 const PASSWORD = "correct horse battery";
@@ -33,6 +34,9 @@ const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click
 const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
 const title = (page) => page.getByRole("heading", { level: 1 });
 const next = (page) => page.getByRole("button", { name: "Next", exact: true }).click();
+const bangla = (n) => new Intl.NumberFormat("bn-BD").format(n);
+/** The number on the Add page's "All participants (N)" link. */
+const listed = async (page) => Number((await page.getByRole("link", { name: /^All participants \(\d+\)$/ }).textContent()).match(/\((\d+)\)/)[1]);
 
 async function details(page, name, age) {
   await page.getByLabel("Full name").fill(name);
@@ -48,11 +52,12 @@ async function noOverflow(page, name) {
   await page.setViewportSize({ width: 375, height: 800 });
 }
 
-test("a mentor adds, finds and opens their participants", async ({ browser }) => {
+test("a mentor adds, finds and opens participants", async ({ browser }) => {
   test.setTimeout(180_000);
   const problems = [];
   const [admin, mentor, other] = [await person(browser, problems), await person(browser, problems), await person(browser, problems)];
   let otherChild;
+  let before; // everyone in the cycle when this mentor arrives
 
   await test.step("The Admin makes sure a cycle runs and authorizes two mentors", async () => {
     await googleSignIn(admin, "/admin/login", "admin@example.com");
@@ -72,7 +77,7 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     }
   });
 
-  await test.step("Another mentor adds a child of their own", async () => {
+  await test.step("Another mentor adds a child", async () => {
     await googleSignIn(other, "/", "other.mentor@example.com");
     await details(other, "Other Child", 12);
     await next(other);
@@ -85,7 +90,8 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await googleSignIn(mentor, "/", "flow.mentor@example.com");
     await expect(mentor).toHaveURL(/\/mentor$/);
     await expect(title(mentor)).toHaveText("Add participant");
-    await expect(mentor.getByRole("link", { name: "My participants (0)" })).toBeVisible();
+    before = await listed(mentor);
+    expect(before).toBeGreaterThanOrEqual(1); // the other mentor's child counts too
     await expect(mentor.locator('nav a[aria-current="page"]:visible')).toHaveText("Add");
   });
 
@@ -117,7 +123,7 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await expect(mentor.getByRole("heading", { name: "Added" })).toBeVisible();
     await expect(mentor.getByRole("main")).toContainText("nadia.flow");
     await expect(mentor.getByRole("main")).not.toContainText(PASSWORD);
-    await expect(mentor.getByRole("link", { name: "My participants (1)" })).toBeVisible();
+    await expect(mentor.getByRole("link", { name: `All participants (${before + 1})` })).toBeVisible();
     await noOverflow(mentor, "add-success");
   });
 
@@ -146,7 +152,7 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
   await test.step("The list finds them, and opens them again", async () => {
     await mentor.getByRole("link", { name: "Back to the list" }).click();
     await expect(mentor).toHaveURL(/\/mentor\/participants$/);
-    await expect(title(mentor)).toHaveText("My participants (1)");
+    await expect(title(mentor)).toHaveText(`All participants (${before + 1})`);
     const search = mentor.getByLabel("Search by name or username");
     await search.fill("zzz");
     await expect(mentor.getByText("Nobody found.")).toBeVisible();
@@ -158,7 +164,7 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await mentor.keyboard.press("Enter");
     await expect(mentor).toHaveURL(new RegExp(`${nadia}$`));
     await mentor.goBack();
-    await expect(title(mentor)).toHaveText("My participants (1)");
+    await expect(title(mentor)).toHaveText(`All participants (${before + 1})`);
   });
 
   await test.step("Added without a login, then given one from their page", async () => {
@@ -172,7 +178,7 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await goTo(mentor, "/mentor/participants");
     await expect(mentor.getByLabel("Search by name or username")).toHaveValue("NADIA.F"); // kept while away
     await mentor.getByLabel("Search by name or username").fill("");
-    await mentor.getByRole("button", { name: "No login (1)" }).click();
+    await mentor.getByRole("button", { name: /^No login/ }).click();
     await expect(mentor.getByRole("link", { name: /Rafi Islam/ })).toBeVisible();
     await expect(mentor.getByRole("link", { name: /Nadia Rahman/ })).toHaveCount(0);
     await mentor.getByRole("link", { name: /Rafi Islam/ }).click();
@@ -188,11 +194,13 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await expect(mentor.getByRole("main")).toContainText("@rafi.flow");
   });
 
-  await test.step("Someone else's participant, or nonsense, is simply not found", async () => {
-    for (const path of [otherChild, "/mentor/participants/0123456789abcdef01234567", "/mentor/participants/nonsense"]) {
+  await test.step("Another mentor's child opens too; only a missing id is not found", async () => {
+    await mentor.goto(otherChild);
+    await expect(title(mentor)).toHaveText("Other Child");
+    await expect(mentor.getByRole("main")).toContainText("Added by: Other Mentor");
+    for (const path of ["/mentor/participants/0123456789abcdef01234567", "/mentor/participants/nonsense"]) {
       await mentor.goto(path);
       await expect(title(mentor)).toHaveText("Not found");
-      await expect(mentor.getByText("Other Child")).toHaveCount(0);
     }
   });
 
@@ -211,10 +219,10 @@ test("a mentor adds, finds and opens their participants", async ({ browser }) =>
     await goTo(mentor, "/mentor");
     await mentor.getByRole("button", { name: "বাংলা" }).click();
     await expect(title(mentor)).toHaveText("অংশগ্রহণকারী যোগ করুন");
-    await expect(mentor.getByRole("link", { name: "আমার অংশগ্রহণকারী (২)" })).toBeVisible();
+    await expect(mentor.getByRole("link", { name: `সকল অংশগ্রহণকারী (${bangla(before + 2)})` })).toBeVisible();
     await noOverflow(mentor, "add-bn");
     await goTo(mentor, "/mentor/participants");
-    await expect(title(mentor)).toHaveText("আমার অংশগ্রহণকারী (২)");
+    await expect(title(mentor)).toHaveText(`সকল অংশগ্রহণকারী (${bangla(before + 2)})`);
     await noOverflow(mentor, "list-bn");
   });
 

@@ -1,5 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Empty } from "@/components/parts";
+import { buttonVariants } from "@/components/ui/button";
+import { useText } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 const BACK_LINK = "inline-flex min-h-11 items-center gap-2 self-start rounded-lg pr-2 text-sm font-medium text-info hover:underline focus-visible:outline-2";
 
@@ -15,5 +21,17 @@ export function PageHeader({ title, help, back, action, children }) {
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </header>
+  );
+}
+
+/** For an id that does not exist or is not enrolled. Any active mentor sees every enrolled child. */
+export function NotFoundPage({ href, label }) {
+  const { t } = useText();
+  return (
+    <>
+      <PageHeader title={t("notFoundTitle")} back={{ href, label }} />
+      <Empty>{t("notFoundHelp")}</Empty>
+      <Link href={href} className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-self-center")}>{label}</Link>
+    </>
   );
 }

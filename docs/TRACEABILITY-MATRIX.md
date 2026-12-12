@@ -8,7 +8,7 @@ Where each owner requirement is documented and tested. **The third table is curr
 
 | § | Requirement | Documents | Rules | Tests | Status |
 |---|---|---|---|---|---|
-| 2 | Mentor sees assigned participants only, per event | ROLE-PERMISSIONS, DATABASE-DESIGN | BR-20, BR-28 | TC-47, TC-68 | Documented |
+| 2 | Every active mentor sees every enrolled participant (owner decision 2026-12-12, BR-58) | ROLE-PERMISSIONS, DATABASE-DESIGN | BR-20, BR-28 | TC-47, TC-68 | Documented |
 | 2 | Mentor cannot delete or change history, settings, ranks, awards | ROLE-PERMISSIONS, API-DESIGN | BR-30 | TC-45, TC-46, TC-63 | Documented |
 | 2 | No password control or impersonation | ACCOUNT-ACTIVATION | BR-32 | TC-70 | Documented |
 | 2 | No self-approval | ROLE-PERMISSIONS, WORKFLOWS | BR-31 | TC-48 | Documented |
@@ -63,7 +63,7 @@ Where each owner requirement is documented and tested. **The third table is curr
 |---|---|---|---|---|
 | 2 | Age and account rules | BR-46, BR-47 | TC-20, TC-92 | Built, tested; registration switched off (OQ-07, OQ-45) |
 | 3 | Mentor authorization by email | BR-48 | TC-69 | Built, tested |
-| 3 | Mentor creates, submits, reviews; assigned only | BR-30, BR-31 | TC-47, TC-48, TC-75 to TC-77 | Built, tested |
+| 3 | Mentor creates, submits, reviews; any enrolled participant | BR-30, BR-31 | TC-47, TC-48, TC-75 to TC-77 | Built, tested |
 | 3 | Activation keeps history; no guardian role | BR-17, BR-18, BR-32, BR-36 | TC-36 to TC-38, TC-70 | Built, tested |
 | 4 | Mosque or home; three counts; late entries | BR-05, BR-06, BR-49 | TC-93, TC-94 | Built, tested |
 | 5 | Ranking priority and dense ranking | BR-08, BR-09, BR-33 | TC-01 to TC-11, TC-53, TC-74 | Built, tested; confirmed |

@@ -19,8 +19,8 @@ const PAGE_SIZE = 100; // the most the server sends at once
 const SHOWN_AT_ONCE = 20;
 const AWAITING = new Set(["waiting", "qazaWaiting"]);
 
-/** Every participant of this mentor in the cycle, however many pages that takes, and the day shown. */
-async function loadRoster(cycleId) {
+/** Everyone in the cycle, however many pages that takes, and the day shown. */
+export async function loadRoster(cycleId) {
   const get = (page) => api.page(`/roster?cycleId=${cycleId}&limit=${PAGE_SIZE}&page=${page}`);
   const first = await get(1);
   const pages = Math.ceil(first.meta.total / PAGE_SIZE);
@@ -39,7 +39,8 @@ const FILTER_LABELS = { all: "filterAll", noLogin: "filterNoLogin", toReview: "f
 const simple = (text) => text.normalize("NFC").trim().toLowerCase();
 const matches = ({ participant, username }, query) => simple(`${participant.displayName} ${username ?? ""}`).includes(simple(query));
 
-function useRoster() {
+/** The roster of the cycle a mentor works in now. Shared by the list and the Verify page. */
+export function useRoster() {
   const { cycles } = useMentor();
   const cycleId = cycles.data && currentCycle(cycles.data.cycles)?._id;
   return useLoad(`roster|${cycleId}`, () => (cycleId ? loadRoster(cycleId) : Promise.resolve(null)));
@@ -101,7 +102,7 @@ export function ParticipantListPage() {
   const { t } = useText();
   const roster = useRoster();
   const total = roster.data?.list.length;
-  const title = total === undefined ? t("myParticipants") : t("myParticipantsCount", { n: total });
+  const title = total === undefined ? t("allParticipants") : t("allParticipantsCount", { n: total });
   return (
     <>
       <PageHeader title={title} action={<AddLink label={t("addNew")} className="w-full sm:w-auto" />} />

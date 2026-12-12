@@ -83,7 +83,7 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 **Confirmed.** A participant can never access another participant's private attendance history.
 
 ### BR-20
-**Confirmed.** A mentor can access only assigned participants unless explicitly authorized otherwise.
+**Superseded 2026-12-12 by [BR-58](#br-58).** ~~A mentor can access only assigned participants unless explicitly authorized otherwise.~~
 
 ### BR-21
 **Confirmed 2026-12-11.** Awards follow automatically from the final ranking and the awards the Admin set beforehand. The Admin exports results but never chooses winners. *Supersedes Admin award approval.*
@@ -119,7 +119,7 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ## Mentor limits
 
 ### BR-30
-**Confirmed 2026-12-11.** Mentors create participants, submit attendance, and accept or reject what their participants submit, for assigned participants only. They create a child's login and reset its password. They cannot delete, read a password, correct verified records, or change settings, ranking or awards. *Supersedes "view and submit only".*
+**Confirmed 2026-12-11, widened 2026-12-12 ([BR-58](#br-58)).** Mentors create participants, submit attendance, and accept or reject what participants submit, for **every participant enrolled**. They create a child's login and reset its password. They cannot delete, read a password, correct verified records, or change settings, ranking or awards. *Supersedes "view and submit only".*
 
 ### BR-31
 **Confirmed 2026-12-11.** Nobody reviews their own submission. A mentor's own entry is official from the start, so it is never in a review queue.
@@ -227,3 +227,14 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 
 ### BR-57
 **Confirmed 2026-12-11.** Suspending or revoking a mentor ends access at once and deletes no attendance, verification or audit history. A suspended mentor can be restored; a revoked one must be authorized again.
+
+## Shared roster
+
+### BR-58
+**Owner decision, 2026-12-12.** The campaign runs at one mosque, and whichever mentor is on duty takes attendance for every child, like a teacher with a class register. So every **active, authorized** mentor can see and act on **every participant enrolled** in the campaign: add participants, record attendance and late entries, accept or reject submissions, review Qaza, create a child's login, reset its password and correct a name. Assignment no longer limits access. *Supersedes [BR-20](#br-20) and "Mentors must not access unassigned participants".*
+
+- The enrollment's mentor is kept as **information only**: who added the child ("Added by"). Nothing is deleted.
+- Every record and review keeps who did it (`submittedBy`, `verifiedBy`, `reviewedBy`), and every action is audited as before.
+- Only one review counts. When two mentors decide the same item, the second gets `409 ALREADY_REVIEWED` with the first one's name, and nothing is saved twice. One record per participant, date and prayer stays enforced.
+- Unchanged: suspended or revoked mentors lose access on their next request ([BR-57](#br-57)); nobody reviews their own submission ([BR-31](#br-31)); children see only their own data; mentors never see birth dates; Admin-only actions stay Admin-only.
+- The Admin no longer needs to move children after revoking a mentor, so "change mentor" is gone.

@@ -10,14 +10,13 @@ import { api } from "@/lib/api";
 import { useLoad, useText } from "@/lib/hooks";
 import { MENTOR_TABS, tabFor } from "@/lib/mentor-routes";
 
-export const REQUEST_LIMIT = 50; // the queue shows this many at once; more reads as "50+"
-
 const MentorContext = createContext(null);
 
-/** The signed-in mentor, the campaign's cycles and their review queue's size, shared by every page. */
+/** The signed-in mentor and the campaign's cycles, shared by every page. */
 export const useMentor = () => use(MentorContext);
 
-export const loadRequests = () => api.get(`/requests?limit=${REQUEST_LIMIT}`);
+/** How many participants have anything waiting for review in a cycle: the Verify tab's number. */
+const loadWaiting = async (cycleId) => (cycleId ? (await api.page(`/roster?cycleId=${cycleId}&limit=1`)).meta.waiting : 0);
 
 /** Loads only for a mentor, so nobody else's visit asks the server for what it would refuse. */
 function useMentorLoad(name, isMentor, load) {
@@ -34,10 +33,7 @@ function useGuard(me) {
   return isElsewhere;
 }
 
-function withBadge(pending) {
-  const count = pending.data?.length ?? 0;
-  return MENTOR_TABS.map((tab) => (tab.id === "verify" ? { ...tab, badge: count, isBadgeCapped: count >= REQUEST_LIMIT } : tab));
-}
+const withBadge = (waiting) => MENTOR_TABS.map((tab) => (tab.id === "verify" ? { ...tab, badge: waiting.data ?? 0 } : tab));
 
 export function MentorShell({ children }) {
   const me = useMe();
@@ -45,13 +41,14 @@ export function MentorShell({ children }) {
   const isElsewhere = useGuard(me);
   const isMentor = me.data?.role === "MENTOR";
   const cycles = useMentorLoad("cycles", isMentor, () => api.get("/cycles"));
-  const pending = useMentorLoad(`pending|${path}`, isMentor, loadRequests); // fresh on every page
+  const cycleId = cycles.data && currentCycle(cycles.data.cycles)?._id;
+  const waiting = useMentorLoad(`waiting|${path}|${cycleId}`, isMentor, () => loadWaiting(cycleId)); // fresh on every page
   if (!isMentor) {
     return <Shell>{isElsewhere ? <Loading /> : <Loaded from={me}>{() => <Loading />}</Loaded>}</Shell>;
   }
-  const context = { user: me.data, cycles, pending };
+  const context = { user: me.data, cycles, waiting };
   return (
-    <Shell user={me.data} views={withBadge(pending)} view={tabFor(path)} hasOwnHeading>
+    <Shell user={me.data} views={withBadge(waiting)} view={tabFor(path)} hasOwnHeading>
       <MentorContext value={context}>{children}</MentorContext>
     </Shell>
   );

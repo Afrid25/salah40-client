@@ -20,19 +20,19 @@ A child takes part only once consent is recorded: by their mentor's tick when cr
 
 ## Visibility
 
-| Data | Participant | Assigned mentor | Others in the cycle | Admin | Public |
+| Data | Participant | Any active mentor ([BR-58](BUSINESS-RULES.md#br-58)) | Others in the cycle | Admin | Public |
 |---|---|---|---|---|---|
 | Prayer history | Own | Yes | No | Yes, audited | Never |
 | Real name, username | Own | Yes | Never | Yes | Never |
 | Neutral code or approved nickname | Own | Not shown | Top three only | Yes | Never |
 | Birth date | Never shown again after entry | Never | Never | Never | Never |
 | Consent status | No | Status only | No | Yes | Never |
-| Figures and full ranking | Own figures | Own participants' figures | No | Yes | Never |
+| Figures and full ranking | Own figures | Each participant's figures | No | Yes | Never |
 
 | Where | What it shows |
 |---|---|
 | Top three | Rank, plus a neutral code or nickname. Withdrawn and archived children disappear at once; others' ranks do not move |
-| Mentor dashboard | Assigned children only: name, code, attendance, whether consent is missing |
+| Mentor dashboard | Everyone enrolled: name, code, who added them, attendance, what waits for review, whether consent is missing. Never a birth date |
 | Shareable results file | Rank, code or nickname, award |
 | Private results file | Real names, codes and totals. Admin only, logged; **never post it** |
 | Pages without signing in | The welcome page, sign-in and password forms only. Search engines are told not to list the site |

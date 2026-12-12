@@ -1,18 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { ChildLogin } from "@/components/child-login";
 import { ProfileSection } from "@/components/mentor/detail-profile";
 import { Overview } from "@/components/mentor/detail-overview";
 import { WithCycle } from "@/components/mentor/mentor-shell";
-import { PageHeader } from "@/components/mentor/page-header";
-import { Empty, Loaded, Panel } from "@/components/parts";
+import { NotFoundPage, PageHeader } from "@/components/mentor/page-header";
+import { StatusAvatar } from "@/components/mentor/review-status";
+import { Loaded, Panel } from "@/components/parts";
 import { CampaignDay } from "@/components/prayer-day";
 import { loadProgress } from "@/components/progress";
 import { QazaList } from "@/components/qaza";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLoad, useText } from "@/lib/hooks";
 import { PARTICIPANTS } from "@/lib/mentor-routes";
@@ -35,10 +34,10 @@ function useProgress(enrollmentId) {
   return { ...progress, data: progress.data ?? seen, loading: progress.loading && !seen };
 }
 
-/** Their username for the header, only for the mentor they have now. Anyone else sees none. */
-function useUsername(enrollmentId) {
-  const path = `/enrollments/${enrollmentId}/login`;
-  return useLoad(`header|${path}`, () => api.get(path).catch(() => ({ username: undefined })));
+/** Their roster line: username, who added them and where they stand with review. */
+function useEntry(enrollmentId) {
+  const path = `/roster?enrollmentId=${enrollmentId}`;
+  return useLoad(`entry|${path}`, async () => (await api.get(path))[0] ?? null);
 }
 
 function SectionTabs({ open }) {
@@ -70,26 +69,22 @@ function Section({ open, id, progress, today, saved, version }) {
   return <Overview enrollmentId={id} progress={progress.data} today={today} version={version} />;
 }
 
-function Subtitle({ person, username }) {
+function Subtitle({ person, entry }) {
   const { t } = useText();
+  const username = entry?.username;
   return (
-    <p className="flex flex-wrap items-center gap-2 text-sm leading-relaxed text-muted-foreground">
-      {username && <span className="font-mono break-all">@{username}</span>}
-      {username === null && <Badge variant="outline" className="border-late text-late">{t("filterNoLogin")}</Badge>}
-      <span>{person.code}</span>
-      <Badge variant="secondary">{t("eligibility")}</Badge>
-    </p>
-  );
-}
-
-function NotFound() {
-  const { t } = useText();
-  return (
-    <>
-      <PageHeader title={t("notFoundTitle")} back={{ href: PARTICIPANTS, label: t("backToList") }} />
-      <Empty>{t("notFoundHelp")}</Empty>
-      <Link href={PARTICIPANTS} className={cn(buttonVariants({ variant: "outline" }), "justify-self-center")}>{t("backToList")}</Link>
-    </>
+    <div className="flex items-center gap-3">
+      <StatusAvatar name={person.displayName} review={entry?.review} size="lg" />
+      <div className="grid min-w-0 gap-1 text-sm leading-relaxed text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-2">
+          {username && <span className="font-mono break-all">@{username}</span>}
+          {entry && username === null && <Badge variant="outline" className="border-late text-late">{t("filterNoLogin")}</Badge>}
+          <span>{person.code}</span>
+          <Badge variant="secondary">{t("eligibility")}</Badge>
+        </p>
+        {entry?.addedBy && <p>{t("addedBy", { name: entry.addedBy })}</p>}
+      </div>
+    </div>
   );
 }
 
@@ -99,15 +94,15 @@ export function ParticipantDetail({ enrollmentId }) {
   const hash = useHash();
   const open = SECTIONS.some((s) => s.id === hash) ? hash : SECTIONS[0].id;
   const progress = useProgress(enrollmentId);
-  const login = useUsername(enrollmentId);
+  const entry = useEntry(enrollmentId);
   const [version, setVersion] = useState(0);
-  const saved = () => { setVersion((v) => v + 1); progress.reload(); login.reload(); };
-  if (progress.error?.code === "NOT_FOUND") return <NotFound />;
+  const saved = () => { setVersion((v) => v + 1); progress.reload(); entry.reload(); };
+  if (progress.error?.code === "NOT_FOUND") return <NotFoundPage href={PARTICIPANTS} label={t("backToList")} />;
   const person = progress.data?.person;
   return (
     <>
       <PageHeader title={person?.displayName ?? t("participants")} back={{ href: PARTICIPANTS, label: t("backToList") }}>
-        {person && <Subtitle person={person} username={login.data?.username} />}
+        {person && <Subtitle person={person} entry={entry.data} />}
       </PageHeader>
       <Loaded from={progress}>{() => (
         <>

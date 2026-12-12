@@ -40,9 +40,15 @@ Real addresses, so Back, reload and links work, also in the installed app. Signi
 | Route | Shows |
 |---|---|
 | `/mentor` | Add a participant in two steps: name and date of birth, with a preview of campaign age (7–15 on the cycle's first day; the server decides), then an optional login with the guardian's consent. If only the login fails, the participant is kept and the page says so. The username is shown once; the password never again |
-| `/mentor/participants` | Their participants in the cycle: search by name or username, filters (all, no login, waiting for review today), today's five marks. Cards on a phone, a table on wide screens |
-| `/mentor/participants/[id]` | One participant in sections kept after the #: overview (day, today, streak, next milestone, mosque and home), attendance, Qaza, login, profile (name only; the birth date is fixed). Anyone not theirs is "Not found" |
-| `/mentor/verify`, `/mentor/ranking`, `/mentor/profile` | The review queue, the top three, and their profile with settings and password |
+| `/mentor/participants` | **All participants** in the cycle, whoever added them ("Added by"): search by name or username, filters (all, no login, waiting for review today), today's five marks. Cards on a phone, a table on wide screens |
+| `/mentor/participants/[id]` | One participant in sections kept after the #: overview (day, today, streak, next milestone, mosque and home), attendance, Qaza, login, profile (name only; the birth date is fixed). Only an id that does not exist or is not enrolled is "Not found" |
+| `/mentor/verify` | One card per participant with anything waiting, oldest first: avatar with badge, name, username, count, oldest date, chips for late entries and Qaza. Search by name; filters "To review" (default) and "All reviewed" |
+| `/mentor/verify/[id]` | That participant's waiting items by prayer day, oldest first; each approved or rejected with a reason; "Approve all for this day" after a list of exactly what; Qaza completions apart. Decisions show at once and are undone if refused; a 409 says who reviewed first |
+| `/mentor/ranking`, `/mentor/profile` | The top three, and their profile with settings and password |
+
+**Review status badge** on the avatar's corner, in the Verify list, the participants list and both participant headers: gold (`--accent`, not red) with the number waiting, Qaza completions included; green with a tick when nothing waits and something is verified; none when nothing was sent. Each has a spoken label ("3 to review", "All reviewed"). The Verify tab's number counts **people** with anything waiting, not items.
+
+The review view has its own route under Verify, not a section of the participant's page: the Verify tab stays lit, Back returns to the queue, and the page has one job.
 
 - A child sees their **own** name and username on their own screens. Others see only a nickname or neutral code.
 - Recording a prayer takes one choice: mosque in congregation, mosque alone, home or elsewhere, or Qaza.

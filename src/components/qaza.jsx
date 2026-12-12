@@ -2,6 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { ErrorNote, Loaded } from "@/components/parts";
+import { Recorders } from "@/components/prayer-day";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -19,6 +20,7 @@ function QazaItem({ qaza: q, role, busy, today, send }) {
       <div className="leading-relaxed">
         <p className="flex items-center gap-2 font-medium"><RotateCcw aria-hidden="true" className="size-4 shrink-0 text-late" />{t(q.prayer)} · {day(q.originalDate)}</p>
         {q.status === "DUE" && <p className="text-sm text-muted-foreground">{t("qazaBy", { date: day(addDays(q.originalDate, QAZA_GRACE_DAYS)) })}</p>}
+        {q.status !== "DUE" && <Recorders submittedBy={q.submittedBy} verifiedBy={q.verifiedBy} />}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{t(q.status)}</Badge>

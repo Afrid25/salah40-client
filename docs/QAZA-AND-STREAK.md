@@ -35,10 +35,10 @@ flowchart TD
 |---|---|
 | Trigger | A prayer is reported as Qaza |
 | Actors | Participant, mentor |
-| Preconditions | Assigned, cycle open, date within the cycle |
+| Preconditions | Enrolled, cycle open, date within the cycle |
 | Success | Qaza recorded; day preserved or broken by the rule above |
 | Failure | Completion date before the prayer or in the future; Qaza not due; own completion reviewed |
-| Authorization | Participant own; mentor assigned; nobody confirms their own |
+| Authorization | Participant own; any active mentor ([BR-58](BUSINESS-RULES.md#br-58)); nobody confirms their own |
 | Database changes | `attendancerequests`, `prayerrecords`, `qazarecords` |
 | Audit | `ATTENDANCE_*`, `QAZA_COMPLETION_SUBMITTED`, `QAZA_COMPLETION_ACCEPTED`, `QAZA_COMPLETION_REJECTED` |
 | Edge cases | EC-10 to EC-21, EC-69 to EC-75 |

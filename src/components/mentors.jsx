@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog, ErrorNote, Field, Form, Loaded, Modal, Pager, Panel, Select } from "@/components/parts";
+import { ConfirmDialog, ErrorNote, Field, Form, Loaded, Modal, Pager, Panel } from "@/components/parts";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
@@ -12,7 +12,6 @@ function RevokeDialog({ mentor, close, done }) {
   const action = useAction();
   return (
     <Modal title={`${t("revoke")}: ${mentor.name}`} help={t("revokeHelp")} close={close}>
-      {mentor.children > 0 && <p className="leading-relaxed font-medium">{t("childrenNeedMentor", { n: mentor.children })}</p>}
       <Form action={action} submitLabel={t("revoke")} onSubmit={async (v) => { await api.post(`/admin/mentors/${mentor._id}/revoke`, v); done(); }}>
         <Field label={t("reason")} name="reason" minLength={3} required />
       </Form>
@@ -57,7 +56,6 @@ function MentorRow({ mentor, busy, act, show }) {
         <p className="mt-1 flex flex-wrap gap-2">
           <Badge variant={allowed ? "secondary" : "destructive"}>{t(mentor.authorization)}</Badge>
           {!mentor.hasSignedIn && <Badge variant="secondary">{t("notSignedInYet")}</Badge>}
-          {!allowed && mentor.children > 0 && <Badge variant="destructive">{t("childrenNeedMentor", { n: mentor.children })}</Badge>}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -113,18 +111,3 @@ export function Mentors() {
   );
 }
 
-/** Moves a child to another mentor, for instance after the first one was revoked. */
-export function ReassignDialog({ enrollment, mentors, close, done }) {
-  const { t } = useText();
-  const action = useAction();
-  const others = mentors.filter((m) => m._id !== enrollment.mentorId);
-  return (
-    <Modal title={enrollment.participantId.displayName} help={t("changeMentorHelp")} close={close}>
-      {others.length === 0 ? <p>{t("none")}</p> : (
-        <Form action={action} submitLabel={t("save")} onSubmit={async (v) => { await api.patch(`/admin/enrollments/${enrollment._id}/mentor`, v); done(); }}>
-          <Select label={t("mentor")} name="mentorId" required>{others.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}</Select>
-        </Form>
-      )}
-    </Modal>
-  );
-}

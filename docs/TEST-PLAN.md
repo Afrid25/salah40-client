@@ -66,7 +66,7 @@ All test data is invented. Real participant data is never used.
 |---|---|---|---|---|
 | TC-28 | Normal | Every endpoint with every role and scope | Matches matrix | |
 | TC-29 | Exception | Participant or mentor out of scope | `404` | EC-33 |
-| TC-30 | Exception | View or submit after reassignment or cover ends | Refused | EC-32, EC-83 |
+| TC-30 | Exception | Two mentors review the same item | One wins; the other gets `409` with the winner's name | EC-32 |
 | TC-31 | Exception | Anyone reviews an entry they submitted | Refused | EC-31, EC-34 |
 | TC-32 | Exception | Client sends `status`, `rank`, `verifiedBy` | Refused | |
 
@@ -100,8 +100,8 @@ The 20 scenarios from the remediation request, in the same order.
 |---|---|---|---|---|
 | TC-45 | 1 | Mentor tries to delete attendance, in the app and by API | No control; `403`; audited; record unchanged | |
 | TC-46 | 2 | Mentor tries to delete a participant | Same | |
-| TC-47 | 3 | Mentor opens an unassigned participant, including one from another event | `404` | EC-52 |
-| TC-48 | 4 | Mentor reviews own or unassigned entries | `403` or `404` | EC-31 |
+| TC-47 | 3 | Mentor opens a participant another mentor added; and an id that is not enrolled | Allowed; `404` | EC-52 |
+| TC-48 | 4 | Mentor reviews their own entry; a suspended mentor reviews anything | `403`; `401` | EC-31 |
 | TC-49 | 5 | Admin skips a step, reverses steps, mistypes, lets it expire, repeats it | Archived only after both confirmations, once | EC-54 to EC-56, EC-59 |
 | TC-50 | 6 | Deletion succeeds, is refused, and fails | Each audited with Admin, time, reason, resource, result | EC-58 |
 | TC-51 | 7 | Admin changes awards after a cycle starts | Refused | EC-45, EC-48 |
@@ -142,8 +142,8 @@ The 17 scenarios from the second remediation, in the same order.
 
 | ID | # | Test | Expected | Edge |
 |---|---|---|---|---|
-| TC-75 | 1 | Mentor submits for an assigned participant | Verified at once, mentor recorded |  |
-| TC-76 | 2 | Mentor creates a profile | Allowed, and assigned to that mentor |  |
+| TC-75 | 1 | Mentor submits for any enrolled participant | Verified at once, mentor recorded |  |
+| TC-76 | 2 | Mentor creates a profile | Allowed; shown as added by that mentor |  |
 | TC-77 | 3 | Mentor reviews own submission | `403` | EC-31 |
 | TC-78 | 4 | Mentor requests a correction | `403` | EC-78 |
 | TC-79 | 5 | Mentor submits; no Admin acts | Counts in ranking; no Admin task created | |
@@ -201,7 +201,7 @@ The owner's eleven required tests, in order, then two more.
 | TC-116 | 9 | Role changed in the request | Refused or ignored | |
 | TC-117 | 10 | Mentor APIs after revocation | All refused | EC-93 |
 | TC-118 | 11 | History after revocation | Identical | |
-| TC-120 | | Add a revoked Mentor again; move their children | Verified again; children reassigned | EC-94, EC-95 |
+| TC-120 | | Add a revoked Mentor again | Verified again; their children were served by others meanwhile | EC-94, EC-95 |
 
 ## Automated today
 

@@ -1,8 +1,9 @@
 export class ApiError extends Error {
-  constructor(code, status) {
+  constructor(code, status, details = null) {
     super(code);
     this.code = code;
     this.status = status;
+    this.details = details; // e.g. who reviewed something first
   }
 }
 
@@ -25,7 +26,7 @@ async function send(method, path, body, headers) {
 
 async function call(method, path, body) {
   const { res, json } = await send(method, path, body);
-  if (!json?.success) throw new ApiError(json?.error?.code ?? "SERVER_ERROR", res.status);
+  if (!json?.success) throw new ApiError(json?.error?.code ?? "SERVER_ERROR", res.status, json?.error?.details);
   return json;
 }
 

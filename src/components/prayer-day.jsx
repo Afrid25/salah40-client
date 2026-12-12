@@ -10,7 +10,7 @@ import { placeKey, PRAYERS, readPrayer, StateMark, STATES } from "@/components/p
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
-const PRAYER_ICONS = { FAJR: Sunrise, DHUHR: Sun, ASR: CloudSun, MAGHRIB: Sunset, ISHA: Moon };
+export const PRAYER_ICONS = { FAJR: Sunrise, DHUHR: Sun, ASR: CloudSun, MAGHRIB: Sunset, ISHA: Moon };
 const CHOICES = {
   mosqueJamaat: { kind: "ON_TIME", location: "MOSQUE", congregation: true },
   mosqueAlone: { kind: "ON_TIME", location: "MOSQUE", congregation: false },
@@ -50,6 +50,17 @@ function Place({ known }) {
   );
 }
 
+/** Who recorded and who verified a prayer. Names come only to mentors and the Admin. */
+export function Recorders({ submittedBy, verifiedBy }) {
+  const { t } = useText();
+  const isSame = submittedBy?._id && submittedBy._id === verifiedBy?._id;
+  const lines = isSame
+    ? [t("recordedBy", { name: submittedBy.name })]
+    : [submittedBy?.name && t("recordedBy", { name: submittedBy.name }), verifiedBy?.name && t("verifiedBy", { name: verifiedBy.name })].filter(Boolean);
+  if (lines.length === 0) return null;
+  return <p className="text-sm leading-relaxed text-muted-foreground">{lines.join(" · ")}</p>;
+}
+
 function PrayerCard({ prayer, day, onPick, busy }) {
   const { t } = useText();
   const [open, setOpen] = useState(false);
@@ -66,6 +77,7 @@ function PrayerCard({ prayer, day, onPick, busy }) {
             {known?.late && <Badge variant="outline">{t("late")}</Badge>}
             <span className={known && STATES[state].color}>{t(STATES[state].label)}</span>
           </div>
+          {known && <Recorders submittedBy={known.submittedBy} verifiedBy={known.verifiedBy} />}
         </div>
         {!known && <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t("record")}</Button>}
         <StateMark state={state} />

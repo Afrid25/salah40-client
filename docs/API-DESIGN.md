@@ -63,15 +63,16 @@ P = participant, M = mentor, A = Admin.
 | GET `/cycles` | P M A | Cycles. Also does whatever time has made due |
 | GET `/cycles/:id/top` | P M A | `{ rank, label, mine }` for the top three. Never a real name |
 | POST `/participants` | M A | Add a child and enroll them |
-| GET `/enrollments` | P M A | Those in scope |
+| GET `/enrollments` | P M A | Those in scope: own for a participant, everyone for a mentor or the Admin |
 | PATCH `/enrollments/:id/participant` | M A | Correct a name |
 | GET, POST `/enrollments/:id/login` · POST `/enrollments/:id/login/password` | M | A child's login |
-| GET `/enrollments/:id/progress`, `/attendance`, `/qaza` | P M A | Progress and records |
+| GET `/enrollments/:id/progress`, `/attendance`, `/qaza` | P M A | Progress and records. For mentors and the Admin: `addedBy`, and the names of who recorded and verified each record |
 | POST `/enrollments/:id/attendance` | P M | Submit a prayer |
 | POST `/enrollments/:id/qaza/:qazaId/complete` | P M | Qaza completed |
 | POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject it |
-| GET `/requests` · POST `/requests/:id/review` | M | Review submissions |
-| GET `/roster?cycleId=` | M | Read only. Their own participants in a cycle, paged: name, code, consent, deleted or not, campaign age, username (null with no login, left out after the child moves to another mentor), and one day's records, waiting submissions and Qaza. `meta.date` is that day: today, or the last day once the cycle ends. Never a password or birth date |
+| GET `/requests[?enrollmentId=]` · POST `/requests/:id/review` | M | Everything waiting, or one participant's, oldest day first, with who sent it and when. A second review gets `409 ALREADY_REVIEWED` with `details: { status, by }` |
+| POST `/enrollments/:id/requests/approve-day` | M | `{ date, requestIds }` (1–20): accepts one participant's one day in one transaction, each audited. Mixed dates `422 MIXED_DATES`; another participant's `404`; own `403`. Returns `{ approved, skipped: [{ id, status, by }] }`; repeating it changes nothing |
+| GET `/roster?cycleId=` or `?enrollmentId=` | M | Read only. Everyone enrolled in a cycle (or one participant), for any active mentor, paged: name, code, consent, deleted or not, `addedBy`, campaign age, username (null with no login), one day's records, waiting submissions and Qaza, and `review: { pendingCount, pendingQazaCount, oldestPendingDate, hasLate, hasQaza, allVerified }` over the whole cycle. `meta.date` is the day shown: today, or the last day once the cycle ends. `meta.waiting` counts participants with anything waiting, for the Verify tab. Never a password or birth date |
 | GET `/enrollments/:id/milestones` · POST `/enrollments/:id/milestones/seen` | P | Popups |
 
 ### Admin: `/api/admin`
@@ -82,7 +83,7 @@ P = participant, M = mentor, A = Admin.
 | POST `/series`, `/series/pause`, `/series/resume` | Campaign |
 | PUT `/cycles/:id/awards` | Awards, before the cycle starts |
 | GET `/cycles/:id/ranking`, `/results.csv`, `/spot-check` · POST `/cycles/:id/finalize` | Results. Real names only with `?names=true` |
-| POST `/enrollments` · PATCH `/enrollments/:id/mentor` | Enroll in another cycle; change mentor |
+| POST `/enrollments` | Enroll in another cycle. (Changing a child's mentor was removed on 2026-12-12: every mentor serves every child, [BR-58](BUSINESS-RULES.md#br-58)) |
 | GET, POST `/participants/:id/consent` · PUT `/participants/:id/public-name` | Consent; nickname |
 | GET `/waiting` | How many submissions and flags are open |
 | POST `/records/:id/flag`, `/records/:id/correct` · GET `/reviews` · POST `/reviews/:id/decide` | Investigate and correct |

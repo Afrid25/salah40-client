@@ -112,13 +112,13 @@ function AddWizard({ cycle, today, onAdded }) {
   );
 }
 
-/** "My participants (N)", counted in the cycle the mentor works in. */
+/** "All participants (N)", counted in the cycle the mentor works in. */
 function ListButton({ version }) {
   const { t } = useText();
   const { cycles } = useMentor();
   const cycleId = cycles.data && currentCycle(cycles.data.cycles)?._id;
   const count = useLoad(`count|${cycleId}|${version}`, () => (cycleId ? countOf(cycleId) : Promise.resolve(null)));
-  const label = count.data == null ? t("myParticipants") : t("myParticipantsCount", { n: count.data });
+  const label = count.data == null ? t("allParticipants") : t("allParticipantsCount", { n: count.data });
   return <Link href={PARTICIPANTS} className={cn(buttonVariants(), "min-h-12 w-full text-base sm:w-auto")}><Users aria-hidden="true" />{label}</Link>;
 }
 

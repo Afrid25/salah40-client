@@ -10,8 +10,8 @@
 | FR-04 | Registration can be switched off; no child takes part without recorded consent | BR-23, BR-52 |
 | FR-05 | A mentor creates a login for an existing profile, and resets its password | BR-17, BR-18 |
 | FR-06 | A participant submits attendance per prayer and sees request status | BR-03, BR-19 |
-| FR-07 | A mentor submits attendance for assigned participants | BR-16, BR-20 |
-| FR-08 | Mentor entries are official at once; mentors review their participants' own entries; the Admin spot checks and flags | BR-04, BR-30, BR-42 |
+| FR-07 | A mentor submits attendance for any enrolled participant (BR-58) | BR-16, BR-20 |
+| FR-08 | Mentor entries are official at once; mentors review participants' own entries, one participant at a time; the Admin spot checks and flags | BR-04, BR-30, BR-42 |
 | FR-09 | Corrections are started by the Admin and approved through an audited process | BR-22 |
 | FR-10 | Qaza is declared, completed and shown separately from on-time prayer | BR-11 to BR-15 |
 | FR-11 | A participant sees their own streak, attendance and progress | BR-12, BR-13 |
