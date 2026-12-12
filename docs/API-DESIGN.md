@@ -71,6 +71,7 @@ P = participant, M = mentor, A = Admin.
 | POST `/enrollments/:id/qaza/:qazaId/complete` | P M | Qaza completed |
 | POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject it |
 | GET `/requests` · POST `/requests/:id/review` | M | Review submissions |
+| GET `/roster?cycleId=` | M | Read only. Their own participants in a cycle, paged: name, code, consent, deleted or not, campaign age, username (null with no login, left out after the child moves to another mentor), and one day's records, waiting submissions and Qaza. `meta.date` is that day: today, or the last day once the cycle ends. Never a password or birth date |
 | GET `/enrollments/:id/milestones` · POST `/enrollments/:id/milestones/seen` | P | Popups |
 
 ### Admin: `/api/admin`

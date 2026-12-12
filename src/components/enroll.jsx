@@ -9,7 +9,7 @@ import { useAction, useLoad, useText } from "@/lib/hooks";
 const PAGE_SIZE = 100; // the most the server sends at once
 
 /** Everyone in a cycle, however many pages that takes. */
-export async function loadEnrollments(cycleId) {
+async function loadEnrollments(cycleId) {
   const get = (page) => api.page(`/enrollments?cycleId=${cycleId}&limit=${PAGE_SIZE}&page=${page}`);
   const first = await get(1);
   const pages = Math.ceil(first.meta.total / PAGE_SIZE);

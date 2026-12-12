@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Ellipsis } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useText } from "@/lib/hooks";
@@ -14,13 +15,23 @@ const tabClass = (open) => cn(
   open ? "text-active" : "text-muted-foreground hover:text-foreground",
 );
 
-function TabLink({ tab: { id, icon: Icon, label }, open }) {
-  const { t } = useText();
+/** A route opens with Next's link; a view after # needs a plain one, which announces the change. */
+function TabLink({ tab: { id, href, icon: Icon, label, badge, isBadgeCapped }, open }) {
+  const { t, num } = useText();
+  const Anchor = href ? Link : "a";
   return (
-    <a href={`#${id}`} aria-current={open ? "page" : undefined} className={tabClass(open)}>
-      <Icon aria-hidden="true" className="size-6 shrink-0 topnav:size-4" strokeWidth={open ? 2.4 : 2} />
+    <Anchor href={href ?? `#${id}`} aria-current={open ? "page" : undefined} className={tabClass(open)}>
+      <span className="relative">
+        <Icon aria-hidden="true" className="size-6 shrink-0 topnav:size-4" strokeWidth={open ? 2.4 : 2} />
+        {badge > 0 && (
+          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-5 font-semibold text-primary-foreground topnav:-top-2 topnav:left-2.5">
+            {num(badge)}{isBadgeCapped && "+"}
+          </span>
+        )}
+      </span>
       <span className="max-w-full truncate">{t(label)}</span>
-    </a>
+      {badge > 0 && <span className="sr-only">, {t("toReviewCount", { n: badge })}</span>}
+    </Anchor>
   );
 }
 

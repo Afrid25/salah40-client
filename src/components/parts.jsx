@@ -15,16 +15,20 @@ import { cn } from "@/lib/utils";
 
 // --- Forms
 
-export function Field({ label, icon: Icon, className, children, ...props }) {
+/** `hint` explains the field; `error` replaces it with what is wrong, which is announced. */
+export function Field({ label, icon: Icon, hint, error, className, children, ...props }) {
   const id = useId();
+  const note = error ?? hint;
+  const noteId = note ? `${id}-note` : props["aria-describedby"];
   return (
     <div className="grid gap-2">
       <Label htmlFor={id} className="leading-relaxed">{label}</Label>
       <div className="relative">
         {Icon && <Icon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />}
-        <Input id={id} className={cn(Icon && "pl-11", className)} {...props} />
+        <Input id={id} className={cn(Icon && "pl-11", className)} {...props} aria-describedby={noteId} aria-invalid={error ? true : undefined} />
         {children}
       </div>
+      {note && <p id={noteId} role={error ? "alert" : undefined} className={cn("text-sm leading-relaxed", error ? "text-destructive" : "text-muted-foreground")}>{note}</p>}
     </div>
   );
 }
@@ -113,7 +117,7 @@ export function Empty({ children }) {
   );
 }
 
-function Loading() {
+export function Loading() {
   const { t } = useText();
   return (
     <div role="status" className="grid gap-3">

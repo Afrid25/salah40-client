@@ -4,22 +4,22 @@ import { useState } from "react";
 import { Flame, House } from "lucide-react";
 import { MosqueIcon } from "@/components/brand-icons";
 import { CampaignDay } from "@/components/prayer-day";
-import { Field, Form, Loaded, Panel, ProgressRing } from "@/components/parts";
+import { Loaded, Panel, ProgressRing } from "@/components/parts";
 import { QazaList } from "@/components/qaza";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { cycleDay } from "@/lib/dates";
-import { useAction, useLoad, useText } from "@/lib/hooks";
+import { useLoad, useText } from "@/lib/hooks";
 
 // From the confirmed rules: five mosque prayers a day, this many days running.
-const MILESTONE_DAYS = 7;
+export const MILESTONE_DAYS = 7;
 
 export const loadProgress = (enrollmentId) => api.get(`/enrollments/${enrollmentId}/progress`);
 
 /** Which cycle to show: the one running, else the last to end, else the next. */
 export const currentCycle = (cycles) => cycles.find((c) => c.state === "ACTIVE") ?? cycles.find((c) => c.state === "ENDED") ?? cycles[0];
 
-function CampaignRing({ cycle, today }) {
+export function CampaignRing({ cycle, today }) {
   const { t, num, day: showDay } = useText();
   const { day, total } = cycleDay(cycle, today);
   return (
@@ -39,7 +39,7 @@ function CampaignRing({ cycle, today }) {
   );
 }
 
-function StreakCard({ streak }) {
+export function StreakCard({ streak }) {
   const { t } = useText();
   return (
     <Card>
@@ -81,20 +81,7 @@ export function CountsTable({ counts }) {
   );
 }
 
-function Rename({ enrollmentId, name, reload }) {
-  const { t } = useText();
-  const action = useAction();
-  return (
-    <details>
-      <summary className="min-h-11 cursor-pointer content-center">{t("correctName")}</summary>
-      <Form action={action} submitLabel={t("save")} onSubmit={async (v) => { await api.patch(`/enrollments/${enrollmentId}/participant`, v); reload(); }}>
-        <Field label={t("name")} name="displayName" defaultValue={name} maxLength={100} required />
-      </Form>
-    </details>
-  );
-}
-
-/** Everything about one person's campaign, for themselves or their mentor. */
+/** Everything about a participant's own campaign. Their mentor sees it in sections instead. */
 export function Progress({ enrollmentId, today, role }) {
   const { t } = useText();
   const [version, setVersion] = useState(0);
@@ -105,11 +92,10 @@ export function Progress({ enrollmentId, today, role }) {
   const data = progress.data ?? seen;
   if (!data) return <Loaded from={progress}>{() => null}</Loaded>;
 
-  const { cycle, streak, counts, person } = data;
+  const { cycle, streak, counts } = data;
   const saved = () => { setVersion(version + 1); progress.reload(); };
   return (
     <div className="grid gap-4">
-      {role === "MENTOR" && <Rename key={person.displayName} enrollmentId={enrollmentId} name={person.displayName} reload={progress.reload} />}
       <CampaignRing cycle={cycle} today={today} />
       <StreakCard streak={streak} />
       <Panel title={t("mosqueVsHome")}><CountsTable counts={counts} /></Panel>

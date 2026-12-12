@@ -1,0 +1,121 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ChildLogin } from "@/components/child-login";
+import { ProfileSection } from "@/components/mentor/detail-profile";
+import { Overview } from "@/components/mentor/detail-overview";
+import { WithCycle } from "@/components/mentor/mentor-shell";
+import { PageHeader } from "@/components/mentor/page-header";
+import { Empty, Loaded, Panel } from "@/components/parts";
+import { CampaignDay } from "@/components/prayer-day";
+import { loadProgress } from "@/components/progress";
+import { QazaList } from "@/components/qaza";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api";
+import { useLoad, useText } from "@/lib/hooks";
+import { PARTICIPANTS } from "@/lib/mentor-routes";
+import { useHash } from "@/lib/views";
+import { cn } from "@/lib/utils";
+
+const SECTIONS = [
+  { id: "overview", label: "secOverview" },
+  { id: "attendance", label: "secAttendance" },
+  { id: "qaza", label: "qazaTitle" },
+  { id: "login", label: "childLogin" },
+  { id: "profile", label: "tabProfile" },
+];
+
+/** Progress, keeping the last answer on screen while a fresh one loads, so nothing jumps. */
+function useProgress(enrollmentId) {
+  const progress = useLoad(`detail|${enrollmentId}`, () => loadProgress(enrollmentId));
+  const [seen, setSeen] = useState(null);
+  if (progress.data && progress.data !== seen) setSeen(progress.data);
+  return { ...progress, data: progress.data ?? seen, loading: progress.loading && !seen };
+}
+
+/** Their username for the header, only for the mentor they have now. Anyone else sees none. */
+function useUsername(enrollmentId) {
+  const path = `/enrollments/${enrollmentId}/login`;
+  return useLoad(`header|${path}`, () => api.get(path).catch(() => ({ username: undefined })));
+}
+
+function SectionTabs({ open }) {
+  const { t } = useText();
+  return (
+    <nav aria-label={t("sections")}>
+      <ul className="flex flex-wrap gap-2">
+        {SECTIONS.map(({ id, label }) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={id === open ? "page" : undefined}
+              className={cn("inline-flex min-h-11 items-center rounded-full border px-4 text-sm leading-relaxed font-medium focus-visible:outline-2",
+                id === open ? "border-active bg-active text-primary-foreground" : "bg-card text-muted-foreground hover:border-info hover:text-foreground")}>
+              {t(label)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Section({ open, id, progress, today, saved, version }) {
+  const { t } = useText();
+  const { cycle, person } = progress.data;
+  if (open === "attendance") return <Panel title={t("dayRecord")}><CampaignDay enrollmentId={id} today={today} cycle={cycle} onSaved={saved} /></Panel>;
+  if (open === "qaza") return <Panel title={t("qazaTitle")}><QazaList key={version} enrollmentId={id} today={today} role="MENTOR" onSaved={saved} /></Panel>;
+  if (open === "login") return <ChildLogin enrollmentId={id} onChange={saved} />;
+  if (open === "profile") return <ProfileSection enrollmentId={id} person={person} onSaved={saved} />;
+  return <Overview enrollmentId={id} progress={progress.data} today={today} version={version} />;
+}
+
+function Subtitle({ person, username }) {
+  const { t } = useText();
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm leading-relaxed text-muted-foreground">
+      {username && <span className="font-mono break-all">@{username}</span>}
+      {username === null && <Badge variant="outline" className="border-late text-late">{t("filterNoLogin")}</Badge>}
+      <span>{person.code}</span>
+      <Badge variant="secondary">{t("eligibility")}</Badge>
+    </p>
+  );
+}
+
+function NotFound() {
+  const { t } = useText();
+  return (
+    <>
+      <PageHeader title={t("notFoundTitle")} back={{ href: PARTICIPANTS, label: t("backToList") }} />
+      <Empty>{t("notFoundHelp")}</Empty>
+      <Link href={PARTICIPANTS} className={cn(buttonVariants({ variant: "outline" }), "justify-self-center")}>{t("backToList")}</Link>
+    </>
+  );
+}
+
+/** One participant, in sections kept after the # so Back and reload return to the same one. */
+export function ParticipantDetail({ enrollmentId }) {
+  const { t } = useText();
+  const hash = useHash();
+  const open = SECTIONS.some((s) => s.id === hash) ? hash : SECTIONS[0].id;
+  const progress = useProgress(enrollmentId);
+  const login = useUsername(enrollmentId);
+  const [version, setVersion] = useState(0);
+  const saved = () => { setVersion((v) => v + 1); progress.reload(); login.reload(); };
+  if (progress.error?.code === "NOT_FOUND") return <NotFound />;
+  const person = progress.data?.person;
+  return (
+    <>
+      <PageHeader title={person?.displayName ?? t("participants")} back={{ href: PARTICIPANTS, label: t("backToList") }}>
+        {person && <Subtitle person={person} username={login.data?.username} />}
+      </PageHeader>
+      <Loaded from={progress}>{() => (
+        <>
+          <SectionTabs open={open} />
+          <WithCycle>{({ today }) => <Section open={open} id={enrollmentId} progress={progress} today={today} saved={saved} version={version} />}</WithCycle>
+        </>
+      )}</Loaded>
+    </>
+  );
+}
+

@@ -28,10 +28,21 @@ The mosque is drawn in code (`mosque-scene.jsx`), so it has no picture to load. 
 |---|---|
 | Visitor | Welcome and sign in. Also `/admin/login`, `/forgot-password`, `/reset-password` |
 | Child | Home (greeting, today's prayers) · Progress (day, streak, mosque and home, Qaza, any past campaign) · Ranking · Profile |
-| Mentor | Home (children, searchable, with today's five marks) · Verify · Ranking · Profile |
+| Mentor | Routes of their own (below) · Add · Participants · Verify (with a count) · Ranking · Profile (with settings) |
 | Admin | See [ADMIN-DASHBOARD.md](ADMIN-DASHBOARD.md) |
 
 A bottom bar on phones; a sidebar on computers. Settings holds language, theme and version.
+
+### Mentor routes
+
+Real addresses, so Back, reload and links work, also in the installed app. Signing in lands on `/mentor`; anyone else opening these goes to their own home, and the server checks every call. Old links such as `/#verify` lead to the new page.
+
+| Route | Shows |
+|---|---|
+| `/mentor` | Add a participant in two steps: name and date of birth, with a preview of campaign age (7–15 on the cycle's first day; the server decides), then an optional login with the guardian's consent. If only the login fails, the participant is kept and the page says so. The username is shown once; the password never again |
+| `/mentor/participants` | Their participants in the cycle: search by name or username, filters (all, no login, waiting for review today), today's five marks. Cards on a phone, a table on wide screens |
+| `/mentor/participants/[id]` | One participant in sections kept after the #: overview (day, today, streak, next milestone, mosque and home), attendance, Qaza, login, profile (name only; the birth date is fixed). Anyone not theirs is "Not found" |
+| `/mentor/verify`, `/mentor/ranking`, `/mentor/profile` | The review queue, the top three, and their profile with settings and password |
 
 - A child sees their **own** name and username on their own screens. Others see only a nickname or neutral code.
 - Recording a prayer takes one choice: mosque in congregation, mosque alone, home or elsewhere, or Qaza.

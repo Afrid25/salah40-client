@@ -16,7 +16,7 @@ const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor };
 const LANGUAGES = [{ value: "bn", label: "বাংলা" }, { value: "en", label: "English" }];
 
 /** Whole letters, so a Bangla vowel sign is never cut from its consonant. */
-function initials(name) {
+export function initials(name) {
   const letters = new Intl.Segmenter("bn", { granularity: "grapheme" });
   const words = name.split(/[\s-]+/).filter(Boolean).slice(0, 2);
   return words.map((word) => [...letters.segment(word)][0].segment).join("").toUpperCase();

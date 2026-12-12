@@ -23,9 +23,10 @@ function mainClass({ isPublic, isAdmin, hasViews }) {
 
 /**
  * `isPublic` is the visitor's page, which has its own heading, a sign-in form to jump to and a
- * footer. `views` are the signed-in person's screens, of which `view` is open.
+ * footer. `views` are the signed-in person's screens, of which `view` is open. A view with an
+ * `href` is a route of its own; `hasOwnHeading` says the page shows its own h1.
  */
-export function Shell({ user, isPublic = false, views = NO_VIEWS, view, children }) {
+export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHeading = false, children }) {
   const { t } = useText();
   useDeviceTheme();
   useEffect(() => {
@@ -40,7 +41,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, children
     <div className="flex min-h-dvh flex-col">
       <SiteHeader
         user={user}
-        homeHref={hasViews ? `#${views[0].id}` : "/"}
+        homeHref={hasViews ? views[0].href ?? `#${views[0].id}` : "/"}
         nav={hasViews && !isAdmin && <AppNav views={views} view={view} />}
         className={isAdmin ? "max-w-none" : "max-w-6xl"}
       >
@@ -50,7 +51,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, children
       <div className="flex flex-1">
         {hasViews && isAdmin && <AdminNav views={views} view={view} />}
         <main className={mainClass({ isPublic, isAdmin, hasViews })}>
-          {!isPublic && <h1 className="sr-only">{t(view?.label ?? "appName")}</h1>}
+          {!isPublic && !hasOwnHeading && <h1 className="sr-only">{t(view?.label ?? "appName")}</h1>}
           {children}
         </main>
       </div>

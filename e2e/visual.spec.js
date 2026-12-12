@@ -8,10 +8,20 @@ const MIN_TARGET = 44;
 const SHOTS = process.env.SHOTS; // a folder, when pictures are wanted
 const VIEWS = {
   child: ["home", "progress", "ranking", "profile", "settings"],
-  mentor: ["home", "verify", "ranking", "profile", "settings"],
+  // A mentor's pages are routes. DETAIL stands for the first of their participants.
+  mentor: ["/mentor", "/mentor/participants", "DETAIL", "DETAIL#attendance", "DETAIL#qaza", "DETAIL#login", "DETAIL#profile", "/mentor/verify", "/mentor/ranking", "/mentor/profile"],
   admin: ["overview", "mentors", "people", "campaign", "reviews", "spot", "results", "audit", "settings"],
 };
 const GOOGLE = "https://accounts.google.com/**";
+const DETAIL = "DETAIL";
+
+/** The address of a view: a route as it is, a view after #, or a participant's page. */
+async function addressOf(page, view) {
+  if (!view.startsWith(DETAIL)) return view.startsWith("/") ? view : `/#${view}`;
+  await page.goto("/mentor/participants");
+  const href = await page.locator("main a[href^=\"/mentor/participants/\"]").first().getAttribute("href");
+  return href + view.slice(DETAIL.length);
+}
 
 async function signIn(page, who) {
   await page.goto(who === "admin" ? "/admin/login" : "/");
@@ -66,7 +76,7 @@ async function checkEverywhere(page, name, open, problems) {
 
 for (const who of ["visitor", ...Object.keys(VIEWS)]) {
   test(`every screen: ${who}`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(480_000); // the mentor has ten pages to check
     const problems = [];
     page.on("pageerror", (e) => problems.push(String(e)));
     page.on("console", (m) => m.type() === "error" && !/status of 4\d\d/.test(m.text()) && problems.push(m.text()));
@@ -78,7 +88,8 @@ for (const who of ["visitor", ...Object.keys(VIEWS)]) {
     } else {
       await signIn(page, who);
       for (const view of VIEWS[who]) {
-        await checkEverywhere(page, `${who}-${view}`, async () => { await page.goto("/offline.html"); await page.goto(`/#${view}`); await expect(page.locator("main h1")).toBeAttached(); await page.waitForTimeout(250); }, problems);
+        const address = await addressOf(page, view);
+        await checkEverywhere(page, `${who}-${view.replace(/\W+/g, "-")}`, async () => { await page.goto("/offline.html"); await page.goto(address); await expect(page.locator("main h1")).toBeAttached(); await page.waitForTimeout(250); }, problems);
       }
     }
     expect([...new Set(problems)]).toEqual([]);

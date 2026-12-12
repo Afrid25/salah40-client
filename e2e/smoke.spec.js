@@ -31,6 +31,15 @@ async function googleSignIn(page, path, email) {
 }
 
 const go = (page, view) => page.locator(`nav a[href="#${view}"]:visible`).click();
+const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click();
+const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
+
+/** A mentor opens a child from their list. */
+async function openChild(page, name) {
+  await goTo(page, "/mentor/participants");
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+}
 const row = (page, text) => page.getByRole("listitem").filter({ hasText: text });
 const dialog = (page) => page.getByRole("dialog");
 
@@ -96,23 +105,27 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
 
   await test.step("Mentor: corrects a name, makes a login and records all five prayers", async () => {
     await googleSignIn(mentor, "/", "mentor.two@example.com");
-    await mentor.getByRole("button", { name: "Karim Uddin" }).click();
-    const sheet = dialog(mentor).first();
-    await sheet.getByText("Correct the name").click();
-    await sheet.getByLabel("Name").fill("Karim Ahmed");
-    await sheet.getByRole("button", { name: "Save" }).click();
-    await sheet.getByRole("button", { name: "Create a login" }).click();
+    await openChild(mentor, "Karim Uddin");
+    await section(mentor, "Profile");
+    await mentor.getByRole("textbox", { name: "Name", exact: true }).fill("Karim Ahmed"); // pages visited before stay, hidden
+    await mentor.getByRole("button", { name: "Save" }).click();
+    await expect(mentor.getByRole("heading", { level: 1 })).toHaveText("Karim Ahmed");
+    await section(mentor, "Login");
+    await mentor.getByRole("button", { name: "Create a login" }).click();
     const form = mentor.getByRole("dialog", { name: "Create a login" });
     await form.getByLabel("Username").fill("green.heron");
     await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await form.getByRole("checkbox").check();
     await form.getByRole("button", { name: "Confirm" }).click();
     await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
+    await section(mentor, "Attendance");
     for (const [prayer, choice] of [["Fajr", "Mosque, in congregation"], ["Dhuhr", "Mosque, not in congregation"], ["Asr", "Home or elsewhere"], ["Maghrib", "Qaza"]]) {
-      await row(sheet, prayer).first().getByRole("button", { name: "Record" }).click();
-      await sheet.getByRole("button", { name: choice, exact: true }).click();
-      await expect(row(sheet, prayer).first()).toContainText(choice === "Qaza" ? "Qaza due" : "Verified");
+      await row(mentor, prayer).first().getByRole("button", { name: "Record" }).click();
+      await mentor.getByRole("button", { name: choice, exact: true }).click();
+      await expect(row(mentor, prayer).first()).toContainText(choice === "Qaza" ? "Qaza due" : "Verified");
     }
+    await section(mentor, "Overview");
+    await expect(mentor.getByRole("main")).toContainText(/Day \d+ of \d+/);
   });
 
   await test.step("Child: completes a Qaza and submits a prayer", async () => {
@@ -137,13 +150,12 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
   });
 
   await test.step("Mentor: accepts the Qaza and rejects the prayer", async () => {
-    await mentor.reload();
-    await mentor.getByRole("button", { name: "Karim Ahmed" }).click();
-    const sheet = dialog(mentor).first();
-    await sheet.getByRole("button", { name: "Accept" }).click();
-    await expect(sheet.getByRole("button", { name: "Accept" })).toHaveCount(0);
-    await sheet.getByRole("button", { name: "Close" }).first().click();
-    await go(mentor, "verify");
+    await mentor.reload(); // a reload keeps the participant and the section
+    await expect(mentor.getByRole("heading", { level: 1 })).toHaveText("Karim Ahmed");
+    await section(mentor, "Qaza prayers");
+    await mentor.getByRole("button", { name: "Accept" }).click();
+    await expect(mentor.getByRole("button", { name: "Accept" })).toHaveCount(0);
+    await goTo(mentor, "/mentor/verify");
     const request = row(mentor, "Karim Ahmed");
     await request.getByRole("button", { name: "Reject" }).click();
     await request.getByLabel("Reason").fill("Was not there");
@@ -213,14 +225,15 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await child.getByRole("button", { name: "Past campaigns" }).click();
     await expect(child.getByTestId("mosque")).toContainText("2");
     await mentor.reload();
-    await go(mentor, "home");
-    await expect(mentor.getByRole("button", { name: "Karim Ahmed" })).toBeVisible();
+    await goTo(mentor, "/mentor/participants");
+    await expect(mentor.getByRole("link", { name: /Karim Ahmed/ })).toBeVisible();
   });
 
   await test.step("Mentor: a late entry", async () => {
     // A cycle that began today has no earlier day, so the late mark itself is covered by the server's tests.
-    await mentor.getByRole("button", { name: "Karim Ahmed" }).click();
-    await expect(dialog(mentor).getByLabel("Date")).toHaveAttribute("max", today());
+    await mentor.getByRole("link", { name: /Karim Ahmed/ }).click();
+    await section(mentor, "Attendance");
+    await expect(mentor.getByLabel("Date")).toHaveAttribute("max", today());
   });
 
   expect(problems).toEqual([]);

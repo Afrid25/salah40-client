@@ -30,7 +30,8 @@ async function beAtGoogle(page, email) {
 }
 
 const googleButton = (page) => page.getByRole("button", { name: "Sign in with Google" });
-const alert = (page) => page.getByRole("alert").filter({ hasText: /./ });
+// Next announces each route change in an alert of its own, which is not ours.
+const alert = (page) => page.getByRole("alert").filter({ hasText: /./ }).and(page.locator(":not(#__next-route-announcer__)"));
 
 async function adminSignIn(page, email) {
   await page.goto("/admin/login");
@@ -80,6 +81,16 @@ async function checkLayout(page, name) {
 
 /** Opens one of a signed-in person's screens. Only one of the Admin's two menus is ever visible. */
 const go = (page, view) => page.locator(`nav a[href="#${view}"]:visible`).click();
+/** A mentor's pages are routes of their own. */
+const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click();
+const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
+
+/** Adds a child through the two steps, without a login. */
+async function addWithoutLogin(page, name, age) {
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - age}-01-01`);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+}
 
 async function checkBottomBar(page, labels) {
   await page.setViewportSize({ width: 375, height: 800 });
@@ -128,7 +139,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await emailSignIn(mentor, "mentor@example.com", "wrong password");
     await expect(alert(mentor)).toContainText("Check your email and password");
     await emailSignIn(mentor, "mentor@example.com", PASSWORD);
-    await go(mentor, "profile");
+    await goTo(mentor, "/mentor/profile");
     await expect(mentor.getByText("mentor@example.com")).toBeVisible();
     await mentor.getByLabel("Current password").fill("wrong password");
     await mentor.getByLabel("New password").fill(NEW_PASSWORD);
@@ -161,11 +172,12 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
   await test.step("Mentor joins, adds a child and records Fajr", async () => {
     await mentorSignIn(mentor, "mentor@example.com");
-    await mentor.getByLabel("Name").fill("আব্দুল্লাহ ক্ষিপ্র");
-    await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 10}-01-01`);
-    await mentor.getByRole("button", { name: "Add participant" }).click();
-    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
-    await row(mentor.getByRole("dialog"), "Fajr").getByRole("button", { name: "Record" }).click();
+    await expect(mentor).toHaveURL(/\/mentor$/);
+    await addWithoutLogin(mentor, "আব্দুল্লাহ ক্ষিপ্র", 10);
+    await mentor.getByRole("button", { name: "I'll make the login later" }).click();
+    await mentor.getByRole("link", { name: "See details" }).click();
+    await section(mentor, "Attendance");
+    await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
     await expect(mentor.getByRole("alert").filter({ hasText: "consent" })).toBeVisible();
 
@@ -178,9 +190,9 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await expect(admin.getByRole("button", { name: "Record consent" })).toHaveCount(0);
     await admin.getByRole("button", { name: "Close", exact: true }).click();
 
-    const sheet = mentor.getByRole("dialog", { name: "আব্দুল্লাহ ক্ষিপ্র" });
     const form = mentor.getByRole("dialog", { name: "Create a login" });
-    await sheet.getByRole("button", { name: "Create a login" }).click();
+    await section(mentor, "Login");
+    await mentor.getByRole("button", { name: "Create a login" }).click();
     await form.getByLabel("Username").fill(USERNAME);
     await form.getByLabel("Password", { exact: true }).fill("short12");
     await form.getByRole("button", { name: "Confirm" }).click();
@@ -204,17 +216,20 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     expect(await mentor.evaluate(() => navigator.clipboard.readText())).toBe(USERNAME);
     await checkLayout(mentor, "login-created-en");
     await made.getByRole("button", { name: "Close", exact: true }).first().click();
-    await expect(sheet).toContainText(`Username: ${USERNAME}`);
+    await expect(mentor.getByRole("main")).toContainText(`Username: ${USERNAME}`);
+    await expect(mentor.getByRole("main").getByText(`@${USERNAME}`)).toBeVisible(); // the header knows too
+    await section(mentor, "Attendance");
+    await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    await expect(row(mentor.getByRole("dialog"), "Fajr")).toContainText("Verified");
+    await expect(row(mentor, "Fajr")).toContainText("Verified");
   });
 
   await test.step("A child who is too old is refused", async () => {
-    await mentor.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-    await mentor.getByLabel("Name").fill("Older");
-    await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 17}-01-01`);
-    await mentor.getByRole("button", { name: "Add participant" }).click();
+    await goTo(mentor, "/mentor");
+    await addWithoutLogin(mentor, "Older", 17);
+    await expect(mentor.getByText("Not eligible for the campaign")).toBeVisible();
     await expect(mentor.getByRole("alert").filter({ hasText: "7–15" })).toBeVisible();
+    await expect(mentor.getByLabel("Username", { exact: true })).toHaveCount(0); // still on the first step
   });
 
   await test.step("The child signs in and finds their history", async () => {
@@ -260,10 +275,11 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("1");
     await mentor.reload();
-    await checkBottomBar(mentor, ["Home", "Verify", "Ranking", "Profile"]);
-    await go(mentor, "verify");
+    await checkBottomBar(mentor, ["Add", "Participants", /^1Verify/, "Ranking", "Profile"]); // one waiting
+    await goTo(mentor, "/mentor/verify");
     await mentor.getByRole("button", { name: "Accept" }).click();
     await expect(mentor.getByText("Nothing here yet")).toBeVisible();
+    await expect(mentor.getByRole("link", { name: "Verify", exact: true })).toBeVisible(); // the count is gone
     await child.reload();
     await expect(child.getByTestId("total")).toContainText("2");
     await expect(child.getByTestId("mosque")).toContainText("1");
@@ -271,8 +287,9 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
   });
 
   await test.step("The mentor resets the child's password, which signs the child out", async () => {
-    await go(mentor, "home");
-    await mentor.getByRole("button", { name: "আব্দুল্লাহ ক্ষিপ্র" }).click();
+    await goTo(mentor, "/mentor/participants");
+    await mentor.getByRole("link", { name: /আব্দুল্লাহ ক্ষিপ্র/ }).click();
+    await section(mentor, "Login");
     await mentor.getByRole("button", { name: "Reset password" }).click();
     const form = mentor.getByRole("dialog", { name: "Reset password" });
     await expect(form).toContainText("signed out everywhere");
@@ -282,23 +299,27 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await mentor.getByRole("dialog", { name: "Password changed" }).getByRole("button", { name: "Close", exact: true }).first().click();
 
     // A second child cannot have the same username
-    const sheet = mentor.getByRole("dialog", { name: "আব্দুল্লাহ ক্ষিপ্র" });
-    await sheet.getByRole("button", { name: "Close" }).click();
-    await mentor.getByLabel("Name").fill("Second Child");
-    await mentor.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 9}-01-01`);
-    await mentor.getByRole("button", { name: "Add participant" }).click();
-    await mentor.getByRole("button", { name: "Second Child" }).click();
-    await mentor.getByRole("button", { name: "Create a login" }).click();
-    const create = mentor.getByRole("dialog", { name: "Create a login" });
-    await create.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await create.getByRole("checkbox").check();
-    for (const [username, message] of [["second.child", "can't be their full name"], [USERNAME, "username is taken"]]) {
-      await create.getByLabel("Username").fill(username);
-      await create.getByRole("button", { name: "Confirm" }).click();
-      await expect(create.getByRole("alert")).toContainText(message);
-    }
-    await create.getByRole("button", { name: "Close" }).click();
-    await mentor.getByRole("dialog", { name: "Second Child" }).getByRole("button", { name: "Close" }).click();
+    // A second child cannot have the same username. The child is kept when only the login fails.
+    await goTo(mentor, "/mentor");
+    await addWithoutLogin(mentor, "Second Child", 9);
+    await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByRole("alert").filter({ hasText: "guardian" })).toBeVisible(); // consent not ticked
+    await mentor.getByRole("checkbox").check();
+    await mentor.getByLabel("Username", { exact: true }).fill("second.child");
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByRole("alert").filter({ hasText: "can't be their full name" })).toBeVisible();
+    await mentor.getByLabel("Username", { exact: true }).fill(USERNAME);
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByRole("alert").filter({ hasText: "username is taken" })).toBeVisible();
+    await expect(mentor.getByText("Second Child was added, but the login wasn't made")).toBeVisible();
+    await expect(mentor.getByRole("button", { name: "Back" })).toHaveCount(0); // nothing to edit now it is saved
+    await mentor.getByLabel("Username", { exact: true }).fill("second.heron");
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByRole("heading", { name: "Added" })).toBeVisible();
+    await expect(mentor.getByText("second.heron")).toBeVisible();
+    await goTo(mentor, "/mentor/participants");
+    await expect(mentor.getByRole("link", { name: /Second Child/ })).toHaveCount(1); // saved once, not twice
 
     await child.reload();
     await expect(child.locator("#sign-in")).toBeVisible();
@@ -310,7 +331,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
   await test.step("The tab chosen at sign-in gives nobody extra access", async () => {
     for (const page of [child, mentor]) {
-      await go(page, "profile");
+      await (page === mentor ? goTo(page, "/mentor/profile") : go(page, "profile"));
       await page.getByRole("button", { name: "Sign out" }).click();
       await expect(page.locator("#sign-in")).toBeVisible();
     }
@@ -335,7 +356,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await userSignIn(child, USERNAME, NEW_PASSWORD);
     await expect(row(child, "Fajr")).toContainText("Verified");
     await mentorSignIn(mentor, "mentor@example.com");
-    await expect(mentor.getByRole("link", { name: "Verify" })).toBeVisible();
+    await expect(mentor.getByRole("link", { name: /^Verify/ })).toBeVisible();
   });
 
   await test.step("Admin reviews a mentor's history, suspends, restores and revokes", async () => {

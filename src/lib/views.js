@@ -1,23 +1,16 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { ChartLine, ClipboardCheck, Flag, House, LayoutDashboard, ScrollText, SearchCheck, Settings, ShieldCheck, Trophy, UserRound, Users, CalendarRange } from "lucide-react";
+import { ChartLine, Flag, House, LayoutDashboard, ScrollText, SearchCheck, Settings, ShieldCheck, Trophy, UserRound, Users, CalendarRange } from "lucide-react";
 
 const PROFILE = { id: "profile", icon: UserRound, label: "tabProfile" };
 const SETTINGS = { id: "settings", icon: Settings, label: "settings" };
 
-// `parent`: reached from inside that tab. `isMore`: in the Admin's "More" sheet on a phone.
+// Mentors have routes of their own: see mentor-routes.js. `parent`: reached from inside that tab. `isMore`: in the Admin's "More" sheet on a phone.
 const VIEWS = {
   PARTICIPANT: [
     { id: "home", icon: House, label: "tabHome" },
     { id: "progress", icon: ChartLine, label: "tabProgress" },
-    { id: "ranking", icon: Trophy, label: "ranking" },
-    PROFILE,
-    { ...SETTINGS, parent: "profile" },
-  ],
-  MENTOR: [
-    { id: "home", icon: House, label: "tabHome" },
-    { id: "verify", icon: ClipboardCheck, label: "tabVerify" },
     { id: "ranking", icon: Trophy, label: "ranking" },
     PROFILE,
     { ...SETTINGS, parent: "profile" },
@@ -42,9 +35,12 @@ const subscribe = (fn) => {
   return () => window.removeEventListener("hashchange", fn);
 };
 
-/** The open view is kept after the # so Back and reload work. An unknown one means the first. */
+/** What follows the #, kept there so Back and reload work. */
+export const useHash = () => useSyncExternalStore(subscribe, readHash, () => "");
+
+/** The open view, from the #. An unknown one means the first. */
 export function useViews(user) {
-  const hash = useSyncExternalStore(subscribe, readHash, () => "");
+  const hash = useHash();
   const views = VIEWS[user?.role] ?? NONE;
   const view = views.find((v) => v.id === hash) ?? views[0];
   const id = view?.id;

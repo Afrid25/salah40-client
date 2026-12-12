@@ -6,7 +6,7 @@ import { MosqueIcon } from "@/components/brand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Field, Loaded, ProgressRing } from "@/components/parts";
-import { DayDots, placeKey, PRAYERS, readPrayer, StateMark, STATES } from "@/components/prayer-states";
+import { placeKey, PRAYERS, readPrayer, StateMark, STATES } from "@/components/prayer-states";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
@@ -19,7 +19,7 @@ const CHOICES = {
 };
 
 /** Verified records, submissions still waiting, and any Qaza for one day. */
-async function loadDay(enrollmentId, date) {
+export async function loadDay(enrollmentId, date) {
   const [day, qazas] = await Promise.all([
     api.get(`/enrollments/${enrollmentId}/attendance?from=${date}&to=${date}`),
     api.get(`/enrollments/${enrollmentId}/qaza`),
@@ -93,12 +93,14 @@ function DayList({ day, save, reload }) {
   );
 }
 
-function DatePicker({ date, setDate, min, max }) {
+/** The server marks anything for an earlier day as late, so it says so before saving. */
+function DatePicker({ date, setDate, min, max, today }) {
   const { t, day } = useText();
   return (
     <div className="grid gap-1">
       <Field label={t("date")} type="date" value={date} min={min} max={max} onChange={(e) => e.target.value && setDate(e.target.value)} />
       <p className="text-sm text-muted-foreground">{day(date)}</p>
+      {date < today && <p className="text-sm leading-relaxed text-late">{t("lateNote")}</p>}
     </div>
   );
 }
@@ -137,7 +139,7 @@ export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onS
   }
   return (
     <>
-      {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} />}
+      {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} today={today} />}
       <Loaded from={day}>{(d) => (
         <>
           {isSummary && <DaySummary date={date} isToday={date === today} day={d} />}
@@ -148,8 +150,3 @@ export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onS
   );
 }
 
-/** One day's marks for a child in a mentor's list. Room is kept, so the list does not jump. */
-export function TodayDots({ enrollmentId, date }) {
-  const day = useLoad(`dots|${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
-  return <span className="block h-5">{day.data && <DayDots day={day.data} />}</span>;
-}

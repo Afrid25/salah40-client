@@ -1,0 +1,222 @@
+// The mentor's three levels: add a participant, find them in the list, and work on their page.
+import { expect, test } from "@playwright/test";
+
+const PASSWORD = "correct horse battery";
+const GOOGLE = "https://accounts.google.com/**";
+const WIDTHS = [320, 375, 768, 1280];
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+const bornAged = (years) => `${Number(today().slice(0, 4)) - years}-01-01`;
+
+async function person(browser, problems) {
+  const context = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  await context.addInitScript(() => localStorage.getItem("salah40-lang") ?? localStorage.setItem("salah40-lang", "en"));
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && !/status of 4\d\d/.test(m.text()) && problems.push(m.text()));
+  return page;
+}
+
+async function googleSignIn(page, path, email) {
+  await page.goto(path);
+  await page.unroute(GOOGLE);
+  await page.route(GOOGLE, (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    const code = Buffer.from(JSON.stringify({ sub: `google-${email}`, email, email_verified: true, name: "G" })).toString("base64url");
+    return route.fulfill({ status: 302, headers: { location: `${asked.get("redirect_uri")}?${new URLSearchParams({ code, state: asked.get("state") })}` } });
+  });
+  if (path === "/") await page.getByRole("button", { name: /^Mentor/ }).click();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await expect(page.getByRole("navigation", { name: "Menu" }).first()).toBeAttached();
+}
+
+const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click();
+const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
+const title = (page) => page.getByRole("heading", { level: 1 });
+const next = (page) => page.getByRole("button", { name: "Next", exact: true }).click();
+
+async function details(page, name, age) {
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Date of birth").fill(bornAged(age));
+}
+
+async function noOverflow(page, name) {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${name} overflows at ${width}px`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+}
+
+test("a mentor adds, finds and opens their participants", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const problems = [];
+  const [admin, mentor, other] = [await person(browser, problems), await person(browser, problems), await person(browser, problems)];
+  let otherChild;
+
+  await test.step("The Admin makes sure a cycle runs and authorizes two mentors", async () => {
+    await googleSignIn(admin, "/admin/login", "admin@example.com");
+    await admin.locator('nav a[href="#campaign"]:visible').click();
+    const start = admin.getByRole("button", { name: "Start the campaign" });
+    await expect(start.or(admin.getByRole("button", { name: "Pause before next cycle" }))).toBeVisible();
+    if (await start.isVisible()) {
+      await admin.getByLabel("Start date").fill(today());
+      await start.click();
+    }
+    await admin.locator('nav a[href="#mentors"]:visible').click();
+    for (const [name, email] of [["Flow Mentor", "flow.mentor@example.com"], ["Other Mentor", "other.mentor@example.com"]]) {
+      await admin.getByLabel("Name").fill(name);
+      await admin.getByLabel("Email").fill(email);
+      await admin.getByRole("button", { name: "Authorize a mentor" }).click();
+      await expect(admin.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+    }
+  });
+
+  await test.step("Another mentor adds a child of their own", async () => {
+    await googleSignIn(other, "/", "other.mentor@example.com");
+    await details(other, "Other Child", 12);
+    await next(other);
+    await other.getByRole("button", { name: "I'll make the login later" }).click();
+    otherChild = await other.getByRole("link", { name: "See details" }).getAttribute("href");
+    expect(otherChild).toMatch(/^\/mentor\/participants\/[0-9a-f]{24}$/);
+  });
+
+  await test.step("Signing in lands on Add participant", async () => {
+    await googleSignIn(mentor, "/", "flow.mentor@example.com");
+    await expect(mentor).toHaveURL(/\/mentor$/);
+    await expect(title(mentor)).toHaveText("Add participant");
+    await expect(mentor.getByRole("link", { name: "My participants (0)" })).toBeVisible();
+    await expect(mentor.locator('nav a[aria-current="page"]:visible')).toHaveText("Add");
+  });
+
+  await test.step("Step 1 says what is missing, and previews eligibility", async () => {
+    await next(mentor);
+    await expect(mentor.getByText("Enter their name.")).toBeVisible();
+    await expect(mentor.getByText("Enter a valid date of birth.")).toBeVisible();
+    await details(mentor, "Nadia Rahman", 5);
+    await expect(mentor.getByText("Not eligible for the campaign")).toBeVisible();
+    await mentor.getByLabel("Date of birth").fill(bornAged(11));
+    await expect(mentor.getByText("Campaign participant (ages 7–15)")).toBeVisible();
+    await noOverflow(mentor, "add-step-1");
+    await next(mentor);
+  });
+
+  await test.step("Step 2 makes the login, and the username is shown once", async () => {
+    await expect(mentor.getByText("Don't use their full name.")).toBeVisible();
+    await mentor.getByLabel("Username", { exact: true }).fill("nadia.flow");
+    await mentor.getByLabel("Password", { exact: true }).fill("short");
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByText("The password needs at least 8 characters.")).toBeVisible();
+    await expect(mentor.getByText("Confirm the guardian's consent.")).toBeVisible();
+    await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await mentor.getByRole("button", { name: "Show password" }).click();
+    await expect(mentor.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+    await mentor.getByLabel("The guardian has given consent").check();
+    await noOverflow(mentor, "add-step-2");
+    await mentor.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(mentor.getByRole("heading", { name: "Added" })).toBeVisible();
+    await expect(mentor.getByRole("main")).toContainText("nadia.flow");
+    await expect(mentor.getByRole("main")).not.toContainText(PASSWORD);
+    await expect(mentor.getByRole("link", { name: "My participants (1)" })).toBeVisible();
+    await noOverflow(mentor, "add-success");
+  });
+
+  let nadia;
+  await test.step("Their page shows the right person, and attendance can be recorded", async () => {
+    await mentor.getByRole("link", { name: "See details" }).click();
+    await expect(mentor).toHaveURL(/\/mentor\/participants\/[0-9a-f]{24}$/);
+    nadia = new URL(mentor.url()).pathname;
+    await expect(title(mentor)).toHaveText("Nadia Rahman");
+    await expect(mentor.getByRole("main")).toContainText("@nadia.flow");
+    await expect(mentor.getByRole("main")).toContainText(/Day \d+ of \d+/);
+    await expect(mentor.getByRole("heading", { name: "Next milestone" })).toBeVisible();
+    await expect(mentor.locator('nav[aria-label="Menu"] a[aria-current="page"]')).toContainText("Participants");
+    await section(mentor, "Attendance");
+    await expect(mentor).toHaveURL(/#attendance$/);
+    const asr = mentor.getByRole("listitem").filter({ hasText: "Asr" });
+    await asr.getByRole("button", { name: "Record" }).click();
+    await mentor.getByRole("button", { name: "Home or elsewhere" }).click();
+    await expect(asr).toContainText("Verified");
+    await noOverflow(mentor, "detail-attendance");
+    await mentor.reload();
+    await expect(title(mentor)).toHaveText("Nadia Rahman");
+    await expect(mentor.getByLabel("Date")).toBeVisible(); // the same section after a reload
+  });
+
+  await test.step("The list finds them, and opens them again", async () => {
+    await mentor.getByRole("link", { name: "Back to the list" }).click();
+    await expect(mentor).toHaveURL(/\/mentor\/participants$/);
+    await expect(title(mentor)).toHaveText("My participants (1)");
+    const search = mentor.getByLabel("Search by name or username");
+    await search.fill("zzz");
+    await expect(mentor.getByText("Nobody found.")).toBeVisible();
+    await search.fill("NADIA.F");
+    const card = mentor.getByRole("link", { name: /Nadia Rahman/ });
+    await expect(card).toContainText("@nadia.flow");
+    await noOverflow(mentor, "list");
+    await card.focus();
+    await mentor.keyboard.press("Enter");
+    await expect(mentor).toHaveURL(new RegExp(`${nadia}$`));
+    await mentor.goBack();
+    await expect(title(mentor)).toHaveText("My participants (1)");
+  });
+
+  await test.step("Added without a login, then given one from their page", async () => {
+    await mentor.getByRole("link", { name: "Add new" }).click();
+    await details(mentor, "Rafi Islam", 9);
+    await next(mentor);
+    await mentor.getByRole("button", { name: "I'll make the login later" }).click();
+    await expect(mentor.getByText("You can make their login later")).toBeVisible();
+    await mentor.getByRole("button", { name: "Add another" }).click();
+    await expect(mentor.getByLabel("Full name")).toHaveValue("");
+    await goTo(mentor, "/mentor/participants");
+    await expect(mentor.getByLabel("Search by name or username")).toHaveValue("NADIA.F"); // kept while away
+    await mentor.getByLabel("Search by name or username").fill("");
+    await mentor.getByRole("button", { name: "No login (1)" }).click();
+    await expect(mentor.getByRole("link", { name: /Rafi Islam/ })).toBeVisible();
+    await expect(mentor.getByRole("link", { name: /Nadia Rahman/ })).toHaveCount(0);
+    await mentor.getByRole("link", { name: /Rafi Islam/ }).click();
+    await section(mentor, "Login");
+    await expect(mentor.getByText("No login yet.")).toBeVisible();
+    await mentor.getByRole("button", { name: "Create a login" }).click();
+    const form = mentor.getByRole("dialog", { name: "Create a login" });
+    await form.getByLabel("Username").fill("rafi.flow");
+    await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await form.getByRole("checkbox").check();
+    await form.getByRole("button", { name: "Confirm" }).click();
+    await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect(mentor.getByRole("main")).toContainText("@rafi.flow");
+  });
+
+  await test.step("Someone else's participant, or nonsense, is simply not found", async () => {
+    for (const path of [otherChild, "/mentor/participants/0123456789abcdef01234567", "/mentor/participants/nonsense"]) {
+      await mentor.goto(path);
+      await expect(title(mentor)).toHaveText("Not found");
+      await expect(mentor.getByText("Other Child")).toHaveCount(0);
+    }
+  });
+
+  await test.step("Old links still work, and other people are sent to their own home", async () => {
+    await mentor.goto("/#verify");
+    await expect(mentor).toHaveURL(/\/mentor\/verify$/);
+    await expect(title(mentor)).toHaveText("To review");
+    await admin.goto("/mentor/participants");
+    await expect(admin).toHaveURL(/\/$/);
+    const visitor = await person(browser, problems);
+    await visitor.goto(nadia);
+    await expect(visitor.locator("#sign-in")).toBeVisible();
+  });
+
+  await test.step("Bangla, with Bangla digits", async () => {
+    await goTo(mentor, "/mentor");
+    await mentor.getByRole("button", { name: "বাংলা" }).click();
+    await expect(title(mentor)).toHaveText("অংশগ্রহণকারী যোগ করুন");
+    await expect(mentor.getByRole("link", { name: "আমার অংশগ্রহণকারী (২)" })).toBeVisible();
+    await noOverflow(mentor, "add-bn");
+    await goTo(mentor, "/mentor/participants");
+    await expect(title(mentor)).toHaveText("আমার অংশগ্রহণকারী (২)");
+    await noOverflow(mentor, "list-bn");
+  });
+
+  expect(problems).toEqual([]);
+});

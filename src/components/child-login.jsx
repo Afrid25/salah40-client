@@ -8,9 +8,9 @@ import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 
 // The server's own limits, so most mistakes are caught before sending.
-const USERNAME_PATTERN = "[a-zA-Z0-9_.]{3,30}";
-const MIN_PASSWORD = 8;
-const MAX_PASSWORD = 128;
+export const USERNAME_PATTERN = "[a-zA-Z0-9_.]{3,30}";
+export const MIN_PASSWORD = 8;
+export const MAX_PASSWORD = 128;
 
 async function copyText(text) {
   try {
@@ -44,7 +44,8 @@ function CreateForm({ path, onCreated }) {
   );
 }
 
-function Created({ username, close }) {
+/** The new username, large enough to read out, with a button to copy it. Never the password. */
+export function UsernameCopy({ username }) {
   const { t } = useText();
   const [isCopied, setCopied] = useState(false);
   const action = useAction();
@@ -55,6 +56,15 @@ function Created({ username, close }) {
       <p className="rounded-xl bg-muted p-4 text-center font-mono text-xl break-all select-all">{username}</p>
       <ErrorNote error={action.error} />
       <Button variant="outline" onClick={copy}><Icon aria-hidden="true" /><span aria-live="polite">{t(isCopied ? "copied" : "copyUsername")}</span></Button>
+    </>
+  );
+}
+
+function Created({ username, close }) {
+  const { t } = useText();
+  return (
+    <>
+      <UsernameCopy username={username} />
       <Button onClick={close}>{t("close")}</Button>
     </>
   );
@@ -100,14 +110,14 @@ function LoginState({ path, username, reload }) {
 }
 
 /** For the mentor the child has now. Anyone else gets NOT_FOUND, such as a mentor from an earlier cycle, and sees nothing. */
-export function ChildLogin({ enrollmentId }) {
+export function ChildLogin({ enrollmentId, onChange }) {
   const { t } = useText();
   const path = `/enrollments/${enrollmentId}/login`;
   const login = useLoad(path, () => api.get(path));
   if (login.error?.code === "NOT_FOUND") return null;
   return (
     <Panel title={t("childLogin")}>
-      <Loaded from={login}>{({ username }) => <LoginState path={path} username={username} reload={login.reload} />}</Loaded>
+      <Loaded from={login}>{({ username }) => <LoginState path={path} username={username} reload={() => { login.reload(); onChange?.(); }} />}</Loaded>
     </Panel>
   );
 }
