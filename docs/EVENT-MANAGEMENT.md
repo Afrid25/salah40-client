@@ -39,14 +39,14 @@ flowchart TD
 
 - **An active cycle cannot be paused.** Pausing holds back only the next one.
 - Each cycle keeps its own awards. The Qaza deadline is a fixed rule, not a setting.
-- Awards can be set only before a cycle starts, so a change can never favor someone. A new cycle copies the previous one's awards.
+- Awards can change until the cycle's results are final, then they are locked; every change is audited ([BR-60](BUSINESS-RULES.md#br-60)). A new cycle copies the previous one's awards.
+- Each cycle keeps the ranking rules version in force when it started ([BR-59](BUSINESS-RULES.md#br-59)).
 - Participants must be enrolled in each new cycle; assignments belong to one cycle. Participants → **Add everyone** does it at once, each with the mentor they had.
 - Ended cycles and their results stay available. Entries remain possible until results are final: from day 42, by themselves, once nothing waits for review.
 - Dates use Bangladesh time.
 
 ## Known gaps
 
-- Because the next cycle starts as soon as one ends, its awards cannot be edited unless the next cycle is paused and resumed with a later date. Likewise, a campaign that starts today has no chance to set awards. **Choose a start date at least one day ahead.**
 - Only one series can exist.
 
 ## Project Owner

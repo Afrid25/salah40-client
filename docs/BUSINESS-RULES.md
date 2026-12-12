@@ -238,3 +238,11 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 - Only one review counts. When two mentors decide the same item, the second gets `409 ALREADY_REVIEWED` with the first one's name, and nothing is saved twice. One record per participant, date and prayer stays enforced.
 - Unchanged: suspended or revoked mentors lose access on their next request ([BR-57](#br-57)); nobody reviews their own submission ([BR-31](#br-31)); children see only their own data; mentors never see birth dates; Admin-only actions stay Admin-only.
 - The Admin no longer needs to move children after revoking a mentor, so "change mentor" is gone.
+
+## Cycle rules and awards
+
+### BR-59
+**Owner decision, 2026-12-12.** Each cycle saves the ranking rules version in force on the day it **starts**, and its live ranking, the children's own figures, the top three and its final results all use that version. A rule change never reaches a cycle already running or finished; only cycles that start afterwards get it. The final results snapshot records the same version. Applies [BR-29](#br-29).
+
+### BR-60
+**Owner decision, 2026-12-12.** The Admin can change a cycle's awards at any time **until its results are final**; after that they are locked (`422 CYCLE_FINALIZED`). Every change is audited (`AWARDS_CHANGED`, with the awards before and after). *Supersedes "awards only before a cycle starts".*

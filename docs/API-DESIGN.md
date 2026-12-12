@@ -81,7 +81,7 @@ P = participant, M = mentor, A = Admin.
 |---|---|
 | GET, POST `/mentors` · POST `/mentors/:id/welcome`, `/password`, `/suspend`, `/revoke` · GET `/mentors/:id/history` | Mentors. `suspend` also restores |
 | POST `/series`, `/series/pause`, `/series/resume` | Campaign |
-| PUT `/cycles/:id/awards` | Awards, before the cycle starts |
+| PUT `/cycles/:id/awards` | Awards, until the results are final (then `422 CYCLE_FINALIZED`); audited with before and after |
 | GET `/cycles/:id/ranking`, `/results.csv`, `/spot-check` · POST `/cycles/:id/finalize` | Results. Real names only with `?names=true` |
 | POST `/enrollments` | Enroll in another cycle. (Changing a child's mentor was removed on 2026-12-12: every mentor serves every child, [BR-58](BUSINESS-RULES.md#br-58)) |
 | GET, POST `/participants/:id/consent` · PUT `/participants/:id/public-name` | Consent; nickname |

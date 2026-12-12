@@ -136,6 +136,7 @@ function Awards({ cycle, reload }) {
   }
   return (
     <Form action={action} submitLabel={t("save")} onSubmit={save}>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t("awardsHelp")}</p>
       {AWARD_RANKS.map((rank) => <Field key={rank} label={t("awardFor", { n: rank })} name={`a${rank}`} defaultValue={title(rank)} maxLength={100} />)}
     </Form>
   );
@@ -160,7 +161,8 @@ function CycleResults({ cycle, reload }) {
   return (
     <Panel title={t("cycle", { n: cycle.number })} action={<Badge variant="secondary">{t(cycle.state)}</Badge>}>
       <p className="text-sm leading-relaxed text-muted-foreground">{day(cycle.startDate)} – {day(cycle.endDate)}</p>
-      {cycle.state === "SCHEDULED" ? <Awards cycle={cycle} reload={reload} /> : <AdminRanking cycle={cycle} />}
+      {cycle.state !== "SCHEDULED" && <AdminRanking cycle={cycle} />}
+      {cycle.state !== "FINALIZED" && <Awards cycle={cycle} reload={reload} />}
       {cycle.state === "ENDED" && <Finalize cycle={cycle} reload={reload} />}
       {cycle.state === "FINALIZED" && (
         <>

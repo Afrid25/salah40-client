@@ -38,7 +38,7 @@ erDiagram
 | `participants` | `code` (for staff to tell children apart), `displayName`, `birthDate`, `publicCode`, `publicName`, `consentStatus` (NONE, GRANTED, WITHDRAWN), `createdBy`, `userId`, `archivedAt` |
 | `consentRecords` | `participantId`, `status`, `method`, `consentDate`, `reason`, `recordedBy`. Never edited; nothing about the guardian |
 | `series` | `name`, `timeZone`, `pauseNext` |
-| `cycles` | `seriesId`, `number`, `startDate`, `endDate`, `awards`, `finalizedAt` |
+| `cycles` | `seriesId`, `number`, `startDate`, `endDate`, `awards`, `rulesVersion` (saved when the cycle starts), `finalizedAt` |
 | `enrollments` | `participantId`, `cycleId`, `mentorId`, `enrolledOn`, `closedAt` |
 | `attendanceRequests` | `enrollmentId`, `date`, `prayer`, `kind` (ON_TIME, QAZA), `location`, `congregation`, `source`, `submittedBy`, `submittedOn`, `late`, `requestKey`, `status` (PENDING, ACCEPTED, REJECTED), `reviewedBy`, `reason` |
 | `prayerRecords` | `enrollmentId`, `date`, `prayer`, `kind`, `location`, `congregation`, `verification` (VERIFIED, VOIDED), `source`, `submittedBy`, `verifiedBy`, `submittedOn`, `late`, `requestId`, `history` |

@@ -17,7 +17,7 @@
 | Change own password | — | Own | Own |
 | Authorize, suspend, restore or revoke mentors; email them links | — | — | Yes |
 | Start the campaign; pause or resume between cycles | — | — | Yes |
-| Set awards before a cycle starts | — | — | Yes |
+| Set awards until results are final | — | — | Yes |
 | Spot check, flag, decide, correct | — | — | Yes |
 | See the top three, as codes or nicknames | Own cycle | Own cycle | All |
 | See the full ranking; finalize; export | — | — | Yes |

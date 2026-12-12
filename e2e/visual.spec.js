@@ -90,9 +90,10 @@ for (const who of ["visitor", ...Object.keys(VIEWS)]) {
       }
     } else {
       await signIn(page, who);
+      // A page left by a redirect stays mounted but hidden, so its heading may still be attached.
       for (const view of VIEWS[who]) {
         const address = await addressOf(page, view);
-        await checkEverywhere(page, `${who}-${view.replace(/\W+/g, "-")}`, async () => { await page.goto("/offline.html"); await page.goto(address); await expect(page.locator("main h1")).toBeAttached(); await page.waitForTimeout(250); }, problems);
+        await checkEverywhere(page, `${who}-${view.replace(/\W+/g, "-")}`, async () => { await page.goto("/offline.html"); await page.goto(address); await expect(page.locator("main h1").first()).toBeAttached(); await page.waitForTimeout(250); }, problems);
       }
     }
     expect([...new Set(problems)]).toEqual([]);

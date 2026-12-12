@@ -221,6 +221,16 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     expect(file.suggestedFilename()).toMatch(/^salah40-cycle-\d+\.csv$/);
   });
 
+  await test.step("Results: awards of a running cycle can still change", async () => {
+    await expect(admin.getByText("Awards can change until the results are final").first()).toBeVisible();
+    const form = admin.locator("form").filter({ has: admin.getByLabel("Award for rank 1") }).first();
+    await form.getByLabel("Award for rank 1").fill("Book prize");
+    await form.getByRole("button", { name: "Save" }).click();
+    await admin.reload();
+    await go(admin, "results");
+    await expect(admin.getByLabel("Award for rank 1").first()).toHaveValue("Book prize");
+  });
+
   await test.step("Admin: changes their own password and signs out", async () => {
     await go(admin, "settings");
     await admin.getByLabel("Current password").fill(PASSWORD);
