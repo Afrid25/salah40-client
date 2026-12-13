@@ -28,7 +28,7 @@ There is no timer. The next cycle starting and results becoming final happen whe
 
 ## Backups
 
-Atlas's free plan has none. Before real children use it, choose a plan with daily backups, or export weekly; keep them encrypted for 30 days; and rehearse restoring one. What happens to deadlines after an outage is [OQ-36](OPEN-QUESTIONS.md#oq-36).
+Atlas's free plan has none. Run `npm run backup` in `salah40-server` every week and on day 42, keep the copies encrypted, and rehearse `npm run restore` every three months: see [OPERATIONS.md](OPERATIONS.md#backups). What happens to deadlines after an outage is [OQ-36](OPEN-QUESTIONS.md#oq-36).
 
 ## Calendar for each cycle
 

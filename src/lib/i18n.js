@@ -388,6 +388,7 @@ const ERRORS = {
   NOT_AMENDABLE: ["কাযা বদলানো যায় না; বাতিল করুন।", "A Qaza can't be changed; void it instead."],
   REQUEST_KEY_REUSED: ["আবার চেষ্টা করুন।", "Please try again."],
   NOT_FOUND: ["খুঁজে পাওয়া যায়নি। হয়তো মুছে ফেলা হয়েছে।", "Not found. It may have been removed."],
+  FORBIDDEN: ["এটি করার অনুমতি আপনার নেই।", "You don't have permission to do this."],
   ORIGIN: ["সাইটের সেটআপে সমস্যা আছে। এডমিনকে জানান।", "The site isn't set up correctly. Please tell the Admin."],
   DIRECT_ACCESS: ["সাইটের সেটআপে সমস্যা আছে। এডমিনকে জানান।", "The site isn't set up correctly. Please tell the Admin."],
   TOO_LARGE: ["তথ্য অনেক বড়।", "That's too much to send at once."],

@@ -138,10 +138,10 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await child.getByRole("button", { name: "Completed" }).click();
     await expect(child.getByRole("button", { name: "Completed" })).toHaveCount(0);
     await go(child, "ranking");
-    await expect(async () => { // the server keeps the top three for a minute
+    await expect(async () => { // the test server keeps the top three for 5 seconds (TOP_CACHE_SECONDS)
       await child.reload();
       await expect(row(child, "(you)")).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 70_000 });
+    }).toPass({ timeout: 30_000 });
     await go(child, "profile");
     await expect(child.getByText("@green.heron")).toBeVisible();
   });

@@ -1,5 +1,7 @@
 # Salah40 Audit Snapshot (2026-12-11, read-only)
 
+> **Superseded.** A snapshot of 2026-12-11, kept as a record. For the current state see [docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md).
+
 **V** = VERIFIED: read in code or run during this audit. **U** = UNVERIFIED. Paths starting `S/` are `salah40-server/`, `C/` are `salah40-client/`. The auditor also wrote most of this code, so this is not an independent review.
 
 ## 1. Structure (V)

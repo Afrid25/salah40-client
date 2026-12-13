@@ -423,10 +423,12 @@ test("the offline page works, and no personal data is ever cached", async ({ pag
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.locator("#sign-in")).toBeVisible();
-  const cached = await page.evaluate(async () => {
-    const c = await caches.open("salah40-v1");
-    return (await c.keys()).map((r) => new URL(r.url).pathname);
+  const { names, cached } = await page.evaluate(async () => {
+    const all = await caches.keys(); // only the current version is kept
+    const c = await caches.open(all[0]);
+    return { names: all, cached: (await c.keys()).map((r) => new URL(r.url).pathname) };
   });
+  expect(names).toEqual([expect.stringMatching(/^salah40-v\d+$/)]);
   expect(cached).toContain("/offline.html");
   expect(cached.filter((p) => p.startsWith("/api") || p === "/")).toEqual([]);
   await context.setOffline(true);
