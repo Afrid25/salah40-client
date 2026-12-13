@@ -231,12 +231,18 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await expect(admin.getByLabel("Award for rank 1").first()).toHaveValue("Book prize");
   });
 
+  await test.step("Admin: sends themself a test email", async () => {
+    await go(admin, "settings");
+    await admin.getByRole("button", { name: "Send a test email" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "Sent to" })).toContainText(ADMIN);
+  });
+
   await test.step("Admin: changes their own password and signs out", async () => {
     await go(admin, "settings");
     await admin.getByLabel("Current password").fill(PASSWORD);
     await admin.getByLabel("New password").fill(NEW_PASSWORD);
     await admin.getByRole("button", { name: "Change password" }).click();
-    await expect(admin.getByRole("status")).toContainText("Password changed");
+    await expect(admin.getByRole("status").filter({ hasText: "Password changed" })).toBeVisible();
     await admin.getByRole("button", { name: "Sign out" }).click();
     await adminPassword(admin, NEW_PASSWORD);
     await expect(heading(admin)).toHaveText("Overview");

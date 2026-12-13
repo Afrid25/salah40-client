@@ -15,7 +15,7 @@ export const MIN_PASSWORD = 8;
 const readToken = () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
 const neverChanges = () => () => {};
 
-function Done({ children }) {
+export function Done({ children }) {
   return (
     <p role="status" className="flex items-start gap-3 rounded-xl bg-secondary p-4 leading-relaxed">
       <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />{children}

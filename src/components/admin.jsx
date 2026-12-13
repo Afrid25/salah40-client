@@ -1,19 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { CalendarPlus, CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
 import { Campaign, Results } from "@/components/admin-campaign";
 import { AuditLog, Reviews, SpotCheck } from "@/components/admin-oversight";
 import { AdminPeople } from "@/components/admin-people";
 import { Mentors } from "@/components/mentors";
 import { MosqueScene } from "@/components/mosque-scene";
-import { Loaded } from "@/components/parts";
+import { ErrorNote, Loaded, Panel } from "@/components/parts";
 import { useCycles } from "@/components/participants";
-import { buttonVariants } from "@/components/ui/button";
-import { ChangePassword } from "@/components/password-forms";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ChangePassword, Done } from "@/components/password-forms";
 import { Settings, SignOutButton } from "@/components/profile";
 import { api } from "@/lib/api";
 import { cycleDay } from "@/lib/dates";
-import { useLoad, useText } from "@/lib/hooks";
+import { useAction, useLoad, useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 const runningCycle = (cycles) => cycles.find((c) => c.state === "ACTIVE");
@@ -90,11 +91,35 @@ function Overview({ data: { cycles, series, today } }) {
   );
 }
 
+/** Sends the Admin a test email, and shows what the mail server said if it failed. */
+function TestEmail() {
+  const { t } = useText();
+  const action = useAction();
+  const [sentTo, setSentTo] = useState(null);
+  const failure = action.error?.details;
+  return (
+    <Panel title={t("testEmail")}>
+      <p className="leading-relaxed text-muted-foreground">{t("testEmailHelp")}</p>
+      {sentTo && <Done>{t("testEmailSent")} {sentTo}</Done>}
+      <ErrorNote error={action.error} />
+      {failure?.code && (
+        <p className="rounded-xl bg-secondary p-4 font-mono text-sm break-words" data-testid="mail-error">
+          {t("mailServerSaid")} {[failure.code, failure.responseCode, failure.message].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      <Button variant="outline" disabled={action.busy} onClick={() => { setSentTo(null); action.run(async () => setSentTo((await api.post("/admin/test-email")).to)); }}>
+        {t("sendTestEmail")}
+      </Button>
+    </Panel>
+  );
+}
+
 function AdminSettings({ user }) {
   return (
     <>
       <Settings user={user} />
       <ChangePassword />
+      <TestEmail />
       <SignOutButton />
     </>
   );
