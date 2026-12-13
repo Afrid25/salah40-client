@@ -56,6 +56,26 @@ export const STRINGS = {
   verified: ["যাচাইকৃত", "Verified"],
   late: ["পরে জমা", "Submitted late"],
   record: ["জানান", "Record"],
+  startsAt: ["শুরু হবে {time}", "Starts at {time}"],
+  ongoing: ["চলমান", "Now"],
+  consentMissing: ["অভিভাবকের সম্মতি এখনো নথিভুক্ত হয়নি, তাই উপস্থিতি জমা নেওয়া যাবে না। আগে \"লগইন\" অংশে শিশুর লগইন তৈরি করে সম্মতির ঘরে টিক দিন।", "Parental consent hasn't been recorded, so attendance can't be saved yet. First create the child's login under \"Login\" and tick the consent box."],
+  savedTitle: ["আলহামদুলিল্লাহ! উপস্থিতি সংরক্ষিত হয়েছে", "Alhamdulillah! Attendance saved"],
+  savedVerified: ["যাচাইকৃত", "Verified"],
+  savedWaiting: ["মেন্টরের যাচাইয়ের অপেক্ষায়", "Waiting for the mentor to verify"],
+  atMosque: ["মসজিদে", "At the mosque"],
+  atHome: ["বাড়িতে", "At home"],
+  allFiveMosque: ["মাশাআল্লাহ! আজকের পাঁচ ওয়াক্তই মসজিদে", "MashaAllah! All five prayers today at the mosque"],
+  okay: ["ঠিক আছে", "OK"],
+  prayerTimesTitle: ["নামাজের সময়", "Prayer times"],
+  prayerTimesHelp: ["প্রতিটি ওয়াক্ত শুরু হওয়ার পরই (২ মিনিট আগে থেকে) জমা দেওয়া যায়। হিসাব: করাচি পদ্ধতি, হানাফি আসর, ঢাকার সময়।", "Each prayer can be recorded once it starts (from 2 minutes before). Karachi method, Hanafi Asr, Dhaka time."],
+  sunrise: ["সূর্যোদয়", "Sunrise"],
+  latitude: ["অক্ষাংশ", "Latitude"],
+  longitude: ["দ্রাঘিমাংশ", "Longitude"],
+  locationFromEnv: ["সার্ভারের সেটিং (PRAYER_LAT/PRAYER_LNG) থেকে", "From the server setting (PRAYER_LAT/PRAYER_LNG)"],
+  locationFromAdmin: ["Admin-এর দেওয়া", "Set by the Admin"],
+  locationMissing: ["মসজিদের অবস্থান দেওয়া হয়নি।", "The mosque's location isn't set."],
+  saveLocation: ["অবস্থান সংরক্ষণ", "Save location"],
+  locationSaved: ["অবস্থান সংরক্ষিত হয়েছে।", "Location saved."],
   date: ["তারিখ", "Date"],
   topThree: ["শীর্ষ তিন", "Top three"],
   rank: ["স্থান", "Rank"],
@@ -398,6 +418,8 @@ const ERRORS = {
   ORIGIN: ["সাইটের সেটআপে সমস্যা আছে। এডমিনকে জানান।", "The site isn't set up correctly. Please tell the Admin."],
   DIRECT_ACCESS: ["সাইটের সেটআপে সমস্যা আছে। এডমিনকে জানান।", "The site isn't set up correctly. Please tell the Admin."],
   TOO_LARGE: ["তথ্য অনেক বড়।", "That's too much to send at once."],
+  PRAYER_NOT_STARTED: ["এই ওয়াক্ত এখনো শুরু হয়নি।", "This prayer hasn't started yet."],
+  PRAYER_LOCATION_MISSING: ["মসজিদের অবস্থান দেওয়া হয়নি।", "The mosque's location isn't set."],
   CONSENT_REQUIRED: ["অভিভাবকের সম্মতি এখনো নথিভুক্ত হয়নি।", "Parental consent hasn't been recorded."],
   CONSENT_WITHDRAWN: ["এডমিন সম্মতি প্রত্যাহার করেছেন। এডমিনের সাথে যোগাযোগ করুন।", "The Admin has withdrawn consent. Please contact the Admin."],
   USERNAME_TAKEN: ["এই ইউজারনেম আগেই নেওয়া হয়েছে। অন্য একটি দিন।", "That username is taken. Try another."],
@@ -427,5 +449,11 @@ export const currentYear = (lang) => new Intl.NumberFormat(locale(lang), { useGr
 /** `date` is YYYY-MM-DD, so it is read and shown as UTC to keep the day. */
 export const formatDate = (lang, date) =>
   new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "long", weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+/** "15:45" on the mosque's clock as "3:45 PM", with Bangla digits in Bangla. */
+export function formatClock(lang, hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const digits = (n, width) => new Intl.NumberFormat(locale(lang), { minimumIntegerDigits: width, useGrouping: false }).format(n);
+  return `${digits(((h + 11) % 12) + 1, 1)}:${digits(m, 2)} ${h < 12 ? "AM" : "PM"}`;
+}
 export const formatTime = (lang, iso) =>
   new Intl.DateTimeFormat(locale(lang), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(new Date(iso));

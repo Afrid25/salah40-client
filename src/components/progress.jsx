@@ -92,14 +92,14 @@ export function Progress({ enrollmentId, today, role }) {
   const data = progress.data ?? seen;
   if (!data) return <Loaded from={progress}>{() => null}</Loaded>;
 
-  const { cycle, streak, counts } = data;
+  const { cycle, streak, counts, person } = data;
   const saved = () => { setVersion(version + 1); progress.reload(); };
   return (
     <div className="grid gap-4">
       <CampaignRing cycle={cycle} today={today} />
       <StreakCard streak={streak} />
       <Panel title={t("mosqueVsHome")}><CountsTable counts={counts} /></Panel>
-      <Panel title={t("dayRecord")}><CampaignDay enrollmentId={enrollmentId} today={today} cycle={cycle} onSaved={saved} /></Panel>
+      <Panel title={t("dayRecord")}><CampaignDay enrollmentId={enrollmentId} today={today} cycle={cycle} name={person?.displayName} onSaved={saved} /></Panel>
       <Panel title={t("qazaTitle")}><QazaList key={version} enrollmentId={enrollmentId} today={today} role={role} onSaved={progress.reload} /></Panel>
     </div>
   );

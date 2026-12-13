@@ -62,7 +62,7 @@ function SectionTabs({ open }) {
 function Section({ open, id, progress, today, saved, version }) {
   const { t } = useText();
   const { cycle, person } = progress.data;
-  if (open === "attendance") return <Panel title={t("dayRecord")}><CampaignDay enrollmentId={id} today={today} cycle={cycle} onSaved={saved} /></Panel>;
+  if (open === "attendance") return <Panel title={t("dayRecord")}><CampaignDay enrollmentId={id} today={today} cycle={cycle} name={person.displayName} consentStatus={person.consentStatus} onSaved={saved} /></Panel>;
   if (open === "qaza") return <Panel title={t("qazaTitle")}><QazaList key={version} enrollmentId={id} today={today} role="MENTOR" onSaved={saved} /></Panel>;
   if (open === "login") return <ChildLogin enrollmentId={id} onChange={saved} />;
   if (open === "profile") return <ProfileSection enrollmentId={id} person={person} onSaved={saved} />;

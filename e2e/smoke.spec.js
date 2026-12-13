@@ -133,6 +133,10 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     await expect(child.getByText("Karim Ahmed")).toBeVisible();
     await row(child, "Isha").getByRole("button", { name: "Record" }).click();
     await child.getByRole("button", { name: "Mosque, in congregation" }).click();
+    const saved = child.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
+    await expect(saved).toContainText("Waiting for the mentor to verify");
+    await child.keyboard.press("Escape");
+    await expect(saved).toBeHidden();
     await expect(row(child, "Isha")).toContainText("Waiting for mentor");
     await go(child, "progress");
     await child.getByRole("button", { name: "Completed" }).click();

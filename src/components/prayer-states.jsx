@@ -1,10 +1,11 @@
 "use client";
 
-import { Circle, CircleCheck, Clock3, RotateCcw } from "lucide-react";
+import { Circle, CircleCheck, Clock3, CloudSun, Moon, RotateCcw, Sun, Sunrise, Sunset } from "lucide-react";
 import { useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 export const PRAYERS = ["FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA"];
+export const PRAYER_ICONS = { FAJR: Sunrise, DHUHR: Sun, ASR: CloudSun, MAGHRIB: Sunset, ISHA: Moon };
 
 // Shape as well as colour tells these apart. Nothing reported is an empty circle: it is not a miss.
 export const STATES = {

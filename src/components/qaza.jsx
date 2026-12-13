@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { ErrorNote, Loaded } from "@/components/parts";
-import { Recorders } from "@/components/prayer-day";
+import { Recorders } from "@/components/prayer-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";

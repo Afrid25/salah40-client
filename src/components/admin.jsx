@@ -5,6 +5,7 @@ import { CalendarPlus, CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, T
 import { Campaign, Results } from "@/components/admin-campaign";
 import { AuditLog, Reviews, SpotCheck } from "@/components/admin-oversight";
 import { AdminPeople } from "@/components/admin-people";
+import { PrayerTimesSettings } from "@/components/admin-prayer-times";
 import { Mentors } from "@/components/mentors";
 import { MosqueScene } from "@/components/mosque-scene";
 import { ErrorNote, Loaded, Panel } from "@/components/parts";
@@ -120,6 +121,7 @@ function AdminSettings({ user }) {
       <Settings user={user} />
       <ChangePassword />
       <TestEmail />
+      <PrayerTimesSettings />
       <SignOutButton />
     </>
   );

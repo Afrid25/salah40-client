@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, CheckCheck, RotateCcw, X } from "lucide-react";
 import { Field, Modal } from "@/components/parts";
-import { PRAYER_ICONS } from "@/components/prayer-day";
+import { PRAYER_ICONS } from "@/components/prayer-states";
 import { placeKey, PRAYERS } from "@/components/prayer-states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

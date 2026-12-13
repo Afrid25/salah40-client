@@ -179,7 +179,8 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await section(mentor, "Attendance");
     await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    await expect(mentor.getByRole("alert").filter({ hasText: "consent" })).toBeVisible();
+    await expect(mentor.getByRole("status").filter({ hasText: "tick the consent box" })).toBeVisible();
+    await expect(row(mentor, "Fajr").getByRole("alert")).toContainText("Parental consent hasn't been recorded");
 
     // Consent is the mentor's tick when they create the login; the Admin only sees that it is missing
     await admin.reload();

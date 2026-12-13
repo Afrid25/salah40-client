@@ -1,22 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CloudSun, House, Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { MosqueIcon } from "@/components/brand-icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ErrorNote, Field, Loaded, ProgressRing } from "@/components/parts";
-import { placeKey, PRAYERS, readPrayer, StateMark, STATES } from "@/components/prayer-states";
+import { Celebration } from "@/components/celebration";
+import { Field, Loaded, ProgressRing } from "@/components/parts";
+import { PrayerCard } from "@/components/prayer-card";
+import { PRAYERS, readPrayer } from "@/components/prayer-states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@/lib/api";
-import { useAction, useLoad, useText } from "@/lib/hooks";
-
-export const PRAYER_ICONS = { FAJR: Sunrise, DHUHR: Sun, ASR: CloudSun, MAGHRIB: Sunset, ISHA: Moon };
-const CHOICES = {
-  mosqueJamaat: { kind: "ON_TIME", location: "MOSQUE", congregation: true },
-  mosqueAlone: { kind: "ON_TIME", location: "MOSQUE", congregation: false },
-  homePlace: { kind: "ON_TIME", location: "HOME", congregation: false },
-  QAZA: { kind: "QAZA" },
-};
+import { slotOf, useMinute, usePrayerTimes } from "@/lib/prayer-clock";
+import { useLoad, useText } from "@/lib/hooks";
 
 /** Verified records, submissions still waiting, and any Qaza for one day. */
 export async function loadDay(enrollmentId, date) {
@@ -27,80 +19,33 @@ export async function loadDay(enrollmentId, date) {
   return { ...day, qazas: qazas.filter((q) => q.originalDate === date) };
 }
 
-function Choices({ prayer, onPick, busy }) {
-  const { t } = useText();
-  return (
-    <div role="group" aria-label={t(prayer)} className="grid w-full gap-2 sm:grid-cols-2">
-      {Object.keys(CHOICES).map((key) => (
-        <Button key={key} variant={key === "mosqueJamaat" ? "default" : "outline"} disabled={busy} onClick={() => onPick(CHOICES[key])}>
-          {t(key)}
-        </Button>
-      ))}
-    </div>
-  );
+/** Whether this save makes all five of the day's prayers at the mosque, counting ones still waiting. */
+function completesMosqueDay(day, prayer, choice) {
+  if (choice.kind !== "ON_TIME" || choice.location !== "MOSQUE") return false;
+  return PRAYERS.every((p) => {
+    if (p === prayer) return true;
+    const { known } = readPrayer(p, day);
+    return known?.kind === "ON_TIME" && known.location === "MOSQUE";
+  });
 }
 
-function Place({ known }) {
-  const { t } = useText();
-  const Icon = known.location === "HOME" ? House : MosqueIcon;
-  return (
-    <span className="flex items-center gap-1.5">
-      {known.kind !== "QAZA" && <Icon aria-hidden="true" className="size-4 shrink-0" />}{t(placeKey(known))}
-    </span>
-  );
-}
-
-/** Who recorded and who verified a prayer. Names come only to mentors and the Admin. */
-export function Recorders({ submittedBy, verifiedBy }) {
-  const { t } = useText();
-  const isSame = submittedBy?._id && submittedBy._id === verifiedBy?._id;
-  const lines = isSame
-    ? [t("recordedBy", { name: submittedBy.name })]
-    : [submittedBy?.name && t("recordedBy", { name: submittedBy.name }), verifiedBy?.name && t("verifiedBy", { name: verifiedBy.name })].filter(Boolean);
-  if (lines.length === 0) return null;
-  return <p className="text-sm leading-relaxed text-muted-foreground">{lines.join(" · ")}</p>;
-}
-
-function PrayerCard({ prayer, day, onPick, busy }) {
-  const { t } = useText();
-  const [open, setOpen] = useState(false);
-  const { known, state } = readPrayer(prayer, day);
-  const Icon = PRAYER_ICONS[prayer];
-  return (
-    <li className="grid gap-3 rounded-xl border bg-card p-3">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-info"><Icon aria-hidden="true" className="size-6" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-base leading-relaxed font-semibold">{t(prayer)}</p>
-          <div className="flex flex-wrap items-center gap-x-2 text-sm leading-relaxed text-muted-foreground">
-            {known && state !== "qazaDue" && <Place known={known} />}
-            {known?.late && <Badge variant="outline">{t("late")}</Badge>}
-            <span className={known && STATES[state].color}>{t(STATES[state].label)}</span>
-          </div>
-          {known && <Recorders submittedBy={known.submittedBy} verifiedBy={known.verifiedBy} />}
-        </div>
-        {!known && <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t("record")}</Button>}
-        <StateMark state={state} />
-      </div>
-      {!known && open && <Choices prayer={prayer} busy={busy} onPick={(choice) => onPick(choice, () => setOpen(false))} />}
-    </li>
-  );
-}
-
-function DayList({ day, save, reload }) {
-  const action = useAction();
-  async function pick(prayer, choice, done) {
-    if (await action.run(() => save(prayer, choice))) done();
+function DayList({ day, date, today, name, save, reload }) {
+  const times = usePrayerTimes(date);
+  const now = useMinute();
+  const [saved, setSaved] = useState(null);
+  function celebrate(prayer, choice, result) {
     reload();
+    if (choice.kind === "QAZA") return;
+    setSaved({ name, prayer, location: choice.location, isVerified: result.status === "ACCEPTED", isAllFiveMosque: completesMosqueDay(day, prayer, choice) });
   }
   return (
     <>
       <ul className="grid gap-2">
         {PRAYERS.map((p) => (
-          <PrayerCard key={p} prayer={p} day={day} busy={action.busy} onPick={(choice, done) => pick(p, choice, done)} />
+          <PrayerCard key={p} prayer={p} day={day} slot={slotOf({ prayer: p, date, today, times, now })} save={save} onSaved={celebrate} reload={reload} />
         ))}
       </ul>
-      <ErrorNote error={action.error} />
+      {saved && <Celebration saved={saved} close={() => setSaved(null)} />}
     </>
   );
 }
@@ -136,29 +81,39 @@ function DaySummary({ date, isToday, day }) {
   );
 }
 
-/** One day's five prayers for a campaign participant. `isSummary` shows the latest day alone, with its total. */
-export function CampaignDay({ enrollmentId, today, cycle, isSummary = false, onSaved }) {
+/** Said before anyone taps, since the server refuses every prayer until consent is recorded. */
+function ConsentMissing() {
+  const { t } = useText();
+  return <Alert variant="destructive" role="status"><AlertDescription>{t("consentMissing")}</AlertDescription></Alert>;
+}
+
+/**
+ * One day's five prayers for a campaign participant. `isSummary` shows the latest day alone, with its total.
+ * `name` is shown when a prayer is saved; `consentStatus` is given on a mentor's page.
+ */
+export function CampaignDay({ enrollmentId, today, cycle, name, consentStatus, isSummary = false, onSaved }) {
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
   const day = useLoad(`${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
   // Trying again after a lost answer repeats the same key, so the server knows it is the same record.
   const keys = useRef(new Map());
   async function save(prayer, choice) {
-    const name = JSON.stringify([date, prayer, choice]);
-    if (!keys.current.has(name)) keys.current.set(name, crypto.randomUUID());
-    await api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: keys.current.get(name) });
-    keys.current.delete(name);
+    const id = JSON.stringify([date, prayer, choice]);
+    if (!keys.current.has(id)) keys.current.set(id, crypto.randomUUID());
+    const result = await api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: keys.current.get(id) });
+    keys.current.delete(id);
+    return result;
   }
   return (
     <>
+      {consentStatus && consentStatus !== "GRANTED" && <ConsentMissing />}
       {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} today={today} />}
       <Loaded from={day}>{(d) => (
         <>
           {isSummary && <DaySummary date={date} isToday={date === today} day={d} />}
-          <DayList key={date} day={d} save={save} reload={() => { day.reload(); onSaved?.(); }} />
+          <DayList key={date} day={d} date={date} today={today} name={name} save={save} reload={() => { day.reload(); onSaved?.(); }} />
         </>
       )}</Loaded>
     </>
   );
 }
-

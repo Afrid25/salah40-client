@@ -142,6 +142,10 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     const asr = mentor.getByRole("listitem").filter({ hasText: "Asr" });
     await asr.getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Home or elsewhere" }).click();
+    const saved = mentor.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
+    for (const text of ["Nadia Rahman", "Asr", "At home", "Verified"]) await expect(saved).toContainText(text);
+    await saved.getByRole("button", { name: "OK" }).click();
+    await expect(saved).toBeHidden();
     await expect(asr).toContainText("Verified");
     await noOverflow(mentor, "detail-attendance");
     await mentor.reload();
@@ -224,6 +228,29 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await goTo(mentor, "/mentor/participants");
     await expect(title(mentor)).toHaveText(`সকল অংশগ্রহণকারী (${bangla(before + 2)})`);
     await noOverflow(mentor, "list-bn");
+  });
+
+  await test.step("A prayer stays locked until it starts, and unlocks by itself", async () => {
+    const at = (time) => new Date(`${today()}T${time}:00+06:00`).toISOString();
+    const clock = { fajr: "05:00", sunrise: "06:20", dhuhr: "11:45", asr: "15:30", maghrib: "17:10", isha: "18:30" };
+    const times = { date: today(), timeZone: "Asia/Dhaka", ...clock, at: Object.fromEntries(Object.entries(clock).map(([k, v]) => [k, at(v)])) };
+    const context = await browser.newContext({ viewport: { width: 375, height: 800 }, storageState: await mentor.context().storageState() });
+    await context.addInitScript(() => localStorage.setItem("salah40-lang", "en"));
+    const early = await context.newPage();
+    early.on("pageerror", (e) => problems.push(String(e)));
+    await early.clock.install({ time: new Date(at("04:50")) });
+    await early.route("**/api/prayer-times?*", (route) => route.fulfill({ json: { success: true, data: times, error: null } }));
+    await early.goto(`${nadia}#attendance`);
+    const fajr = early.getByRole("listitem").filter({ hasText: "Fajr" });
+    const locked = fajr.getByRole("button", { name: "Starts at 5:00 AM" });
+    await expect(locked).toHaveAttribute("aria-disabled", "true");
+    await expect(early.getByRole("listitem").filter({ hasText: "Isha" }).getByRole("button", { name: "Starts at 6:30 PM" })).toBeVisible();
+    await early.clock.runFor("09:00"); // 04:59, inside the two minutes before Fajr
+    await expect(fajr.getByRole("button", { name: "Record" })).toBeEnabled();
+    await expect(locked).toHaveCount(0);
+    await early.clock.runFor("02:00"); // 05:01: Fajr's time is now
+    await expect(fajr.getByText("Now", { exact: true })).toBeVisible();
+    await context.close();
   });
 
   expect(problems).toEqual([]);

@@ -85,7 +85,7 @@ function Today({ user, home: { today, cycle, enrollment } }) {
     <>
       <MilestonePopup enrollmentId={enrollment._id} />
       <Greeting name={user.name} />
-      <CampaignDay enrollmentId={enrollment._id} today={today} cycle={cycle} isSummary />
+      <CampaignDay enrollmentId={enrollment._id} today={today} cycle={cycle} name={user.name} isSummary />
       <a href="#progress" className={buttonVariants()}>{t("fullRecord")}</a>
     </>
   );
