@@ -113,6 +113,35 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await expect.poll(() => emailsTo(admin, MENTOR)).toBe(before + 1);
   });
 
+  await test.step("Admin: authorizes a mentor with a password, shown once; then replaces it", async () => {
+    const EMAIL = "pw.mentor@example.com";
+    await admin.getByLabel("Name").fill("Password Mentor");
+    await admin.getByLabel("Email").fill(EMAIL);
+    await admin.getByRole("button", { name: "Generate" }).click();
+    const given = await admin.getByLabel("Password (optional)").inputValue();
+    expect(given).toMatch(/^[A-Za-z0-9]{10}$/);
+    await admin.getByRole("button", { name: "Authorize a mentor" }).click();
+    const shown = admin.getByRole("dialog", { name: "Mentor's sign-in details" });
+    await expect(shown).toContainText("Give these details to the mentor");
+    await expect(shown).toContainText(EMAIL);
+    await expect(shown).toContainText(given);
+    await shown.getByRole("button", { name: "Close", exact: true }).first().click();
+    const signInAs = async (password) => {
+      const context = await admin.context().browser().newContext();
+      const res = await context.request.post("/api/auth/sign-in/email", { data: { email: EMAIL, password }, headers: { origin: "http://localhost:3100", "x-portal": "mentor" } });
+      await context.close();
+      return res.status();
+    };
+    expect(await signInAs(given)).toBe(200);
+    await row(admin, "Password Mentor").getByRole("button", { name: "Set password" }).click();
+    await dialog(admin).getByLabel("Password", { exact: true }).fill("replaced by the admin");
+    await dialog(admin).getByRole("button", { name: "Set password" }).click();
+    await expect(dialog(admin)).toContainText("replaced by the admin");
+    await dialog(admin).getByRole("button", { name: "Close", exact: true }).first().click();
+    expect(await signInAs(given)).toBe(401);
+    expect(await signInAs("replaced by the admin")).toBe(200);
+  });
+
   await test.step("Guards: a mentor on the Admin login is told, and may sign out to use it", async () => {
     await mentor.goto("/admin/login");
     await expect(mentor.getByRole("status").filter({ hasText: "signed in as a mentor" })).toBeVisible();

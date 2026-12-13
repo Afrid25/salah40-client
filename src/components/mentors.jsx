@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CredentialsDialog, MentorPasswordField, SetPasswordDialog } from "@/components/mentor-password";
 import { ConfirmDialog, ErrorNote, Field, Form, Loaded, Modal, Pager, Panel } from "@/components/parts";
 import { api } from "@/lib/api";
 import { useAction, useLoad, useText } from "@/lib/hooks";
@@ -60,6 +61,7 @@ function MentorRow({ mentor, busy, act, show }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {allowed && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/${mentor.hasSignedIn ? "password" : "welcome"}`, {}, "emailSent")}>{t(mentor.hasSignedIn ? "sendReset" : "sendWelcome")}</Button>}
+        {mentor.authorization !== "REVOKED" && <Button variant="outline" onClick={() => show({ password: mentor })}>{t("setPassword")}</Button>}
         {allowed && <Button variant="outline" onClick={() => show({ suspend: mentor })}>{t("suspend")}</Button>}
         {mentor.authorization === "SUSPENDED" && <Button variant="outline" disabled={busy} onClick={() => act(`${path}/suspend`, { suspended: false })}>{t("reinstate")}</Button>}
         {mentor.authorization !== "REVOKED" && <Button variant="destructive" onClick={() => show({ revoke: mentor })}>{t("revoke")}</Button>}
@@ -78,14 +80,19 @@ export function Mentors() {
   const change = useAction();
   const [notice, setNotice] = useState(null);
   const act = (path, body, said = null) => { setNotice(null); return change.run(async () => { await api.post(path, body); setNotice(said); list.reload(); }); };
-  async function authorize(values) {
-    const { emailSent } = await api.post("/admin/mentors", values);
+  const [password, setPassword] = useState("");
+  async function authorize({ name, email }) {
+    const { emailSent } = await api.post("/admin/mentors", { name, email, ...(password && { password }) });
     setNotice(emailSent ? "emailSent" : "emailNotSent");
+    if (password) setDialog({ credentials: { email: email.trim().toLowerCase(), password } });
+    setPassword("");
     list.reload();
   }
   const close = () => setDialog(null);
   return (
     <>
+      {dialog?.credentials && <CredentialsDialog {...dialog.credentials} close={close} />}
+      {dialog?.password && <SetPasswordDialog mentor={dialog.password} close={() => { close(); list.reload(); }} />}
       {dialog?.history && <HistoryDialog mentor={dialog.history} close={close} />}
       {dialog?.suspend && <ConfirmDialog title={`${t("suspend")}: ${dialog.suspend.name}`} help={t("suspendHelp")} confirmLabel={t("suspend")} close={close}
         work={{ ...change, run: () => act(`/admin/mentors/${dialog.suspend._id}/suspend`, { suspended: true }) }} />}
@@ -105,6 +112,7 @@ export function Mentors() {
         <Form action={add} submitLabel={t("authorizeMentor")} onSubmit={authorize}>
           <Field label={t("name")} name="name" required />
           <Field label={t("email")} name="email" type="email" required />
+          <MentorPasswordField label={t("passwordOptional")} hint={t("passwordOptionalHint")} value={password} setValue={setPassword} />
         </Form>
       </Panel>
     </>

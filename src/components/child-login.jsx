@@ -12,7 +12,7 @@ export const USERNAME_PATTERN = "[a-zA-Z0-9_.]{3,30}";
 export const MIN_PASSWORD = 8;
 export const MAX_PASSWORD = 128;
 
-async function copyText(text) {
+export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
