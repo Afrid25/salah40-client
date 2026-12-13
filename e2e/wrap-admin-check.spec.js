@@ -156,7 +156,7 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await admin.getByRole("button", { name: "Close", exact: true }).first().click();
   });
 
-  await test.step("Participants: added by, nickname, consent withdrawn and restored", async () => {
+  await test.step("Participants: added by, nickname, and no consent step", async () => {
     await go(admin, "people");
     await admin.getByLabel("Name").fill("Zara Check");
     await admin.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 10}-01-01`);
@@ -164,20 +164,13 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await admin.getByRole("button", { name: "Add participant" }).click();
     await expect(row(admin, "Zara Check")).toContainText("Added by: Mentor Wrap");
     const karim = row(admin, "Karim Ahmed").first();
-    await karim.getByRole("button", { name: "Consent" }).click();
+    await karim.getByRole("button", { name: "Nickname" }).click();
     await dialog(admin).getByLabel(/^Nickname others see/).fill("Bright Star");
     await dialog(admin).getByRole("button", { name: "Save" }).click();
-    await karim.getByRole("button", { name: "Consent" }).click();
+    await karim.getByRole("button", { name: "Nickname" }).click();
     await expect(dialog(admin).getByLabel(/^Nickname others see/)).toHaveValue("Bright Star");
-    await dialog(admin).locator("summary", { hasText: "Withdraw consent" }).click();
-    await dialog(admin).getByLabel("Reason").fill("Parent asked");
-    await dialog(admin).locator('button[type="submit"]', { hasText: "Withdraw consent" }).click();
-    await expect(karim).toContainText("Consent needed");
-    await karim.getByRole("button", { name: "Consent" }).click();
-    await dialog(admin).getByLabel("Date on the form").fill(today());
-    await dialog(admin).getByLabel("I've checked the signed form").check();
-    await dialog(admin).getByRole("button", { name: "Record consent" }).click();
-    await expect(karim).not.toContainText("Consent needed");
+    await dialog(admin).getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect(admin.getByRole("main").getByText(/consent/i)).toHaveCount(0);
     await noSideScroll(admin, "admin-people");
   });
 

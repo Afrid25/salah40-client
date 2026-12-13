@@ -179,17 +179,12 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await section(mentor, "Attendance");
     await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    await expect(mentor.getByRole("status").filter({ hasText: "tick the consent box" })).toBeVisible();
-    await expect(row(mentor, "Fajr").getByRole("alert")).toContainText("Parental consent hasn't been recorded");
-
-    // Consent is the mentor's tick when they create the login; the Admin only sees that it is missing
-    await admin.reload();
-    await go(admin, "people");
-    await expect(admin.getByText("Consent needed")).toBeVisible();
-    await admin.getByRole("button", { name: "Consent", exact: true }).click();
-    await expect(admin.getByText("when creating the child's login")).toBeVisible();
-    await expect(admin.getByRole("button", { name: "Record consent" })).toHaveCount(0);
-    await admin.getByRole("button", { name: "Close", exact: true }).click();
+    // No consent step (BR-62): a child without a login is recorded straight away
+    const saved = mentor.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
+    await expect(saved).toContainText("Verified");
+    await saved.getByRole("button", { name: "OK" }).click();
+    await expect(row(mentor, "Fajr")).toContainText("Verified");
+    await expect(mentor.getByText(/consent/i)).toHaveCount(0);
 
     const form = mentor.getByRole("dialog", { name: "Create a login" });
     await section(mentor, "Login");
@@ -201,10 +196,8 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await form.getByRole("button", { name: "Show password" }).click();
     await expect(form.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
-    await form.getByRole("button", { name: "Confirm" }).click(); // stopped: the consent box is not ticked
-    expect(await form.getByRole("checkbox").evaluate((e) => e.validity.valueMissing)).toBe(true);
+    await expect(form.getByRole("checkbox")).toHaveCount(0);
     await checkLayout(mentor, "create-login-en");
-    await form.getByLabel("The guardian has given consent").check();
     await form.getByRole("button", { name: "Confirm" }).click();
 
     const made = mentor.getByRole("dialog", { name: "Login created" });
@@ -220,9 +213,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await expect(mentor.getByRole("main")).toContainText(`Username: ${USERNAME}`);
     await expect(mentor.getByRole("main").getByText(`@${USERNAME}`)).toBeVisible(); // the header knows too
     await section(mentor, "Attendance");
-    await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
-    await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    await expect(row(mentor, "Fajr")).toContainText("Verified");
+    await expect(row(mentor, "Fajr")).toContainText("Verified"); // recorded above, before the login existed
   });
 
   await test.step("A child who is too old is refused", async () => {
@@ -243,7 +234,8 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await expect(child.getByText("আব্দুল্লাহ ক্ষিপ্র")).toHaveCount(0); // never a real name
 
     await admin.reload();
-    await admin.getByRole("button", { name: "Consent", exact: true }).click();
+    await go(admin, "people");
+    await admin.getByRole("button", { name: "Nickname", exact: true }).click();
     await admin.getByLabel(/Nickname others see/).fill("Falcon");
     await admin.getByRole("button", { name: "Save" }).click();
     await expect(admin.getByRole("dialog")).toBeHidden();
@@ -306,8 +298,6 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await addWithoutLogin(mentor, "Second Child", 9);
     await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(mentor.getByRole("alert").filter({ hasText: "guardian" })).toBeVisible(); // consent not ticked
-    await mentor.getByRole("checkbox").check();
     await mentor.getByLabel("Username", { exact: true }).fill("second.child");
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
     await expect(mentor.getByRole("alert").filter({ hasText: "can't be their full name" })).toBeVisible();

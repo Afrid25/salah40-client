@@ -11,8 +11,8 @@
 | Add a participant | — | Yes; shown as "Added by" them | Yes |
 | Correct a participant's name | — | Any | Yes |
 | Create a child's login; reset its password | — | Any | — |
-| Record consent | — | By a tick, when creating a login | Yes |
-| Withdraw consent; set a nickname | — | — | Yes |
+| Set a nickname | — | — | Yes |
+| Handle a guardian's objection (two-step deletion, which archives) | — | — | Yes |
 | Enroll in another cycle | — | — | Yes |
 | Change own password | — | Own | Own |
 | Authorize, suspend, restore or revoke mentors; email them links | — | — | Yes |
@@ -34,3 +34,5 @@ The **Project Owner** is a person, not a role here ([BR-45](BUSINESS-RULES.md#br
 3. A mentor's authorization, and an Admin's place in `ADMIN_EMAILS`, are checked on **every request**.
 4. A mentor may act on any enrolled participant; who added them is information only. Only one review of an item counts: a second one gets `409` with the first reviewer's name.
 5. The reviewer may never be the submitter.
+
+*2026-12-13: recording and withdrawing consent were removed, because consent is no longer required ([BR-62](BUSINESS-RULES.md#br-62)). Nobody records or checks it.*

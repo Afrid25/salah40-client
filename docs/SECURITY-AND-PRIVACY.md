@@ -16,7 +16,7 @@ Salah40 holds religious-activity records of children aged 7–15. This is not le
 
 ## Parental consent
 
-A child takes part only once consent is recorded: by their mentor's tick when creating the login, or by the Admin from a paper form. The owner decided this; **no lawyer has reviewed it** ([OQ-07](OPEN-QUESTIONS.md#oq-07)). `MINOR_REGISTRATION_ENABLED` must also be `true` before any child can be added. See [ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#consent).
+**Not required (owner decision, 2026-12-13, [BR-62](BUSINESS-RULES.md#br-62)).** Guardians always allow participation, so nothing about consent is asked for, recorded or checked. A guardian's objection is handled by the Admin's two-step deletion, which archives the child and ends their login at once. Every other child-data protection on this page is unchanged. Consent data saved before this decision is kept untouched as history. `MINOR_REGISTRATION_ENABLED` still controls whether children can be added. *The earlier rule, consent by the mentor's tick or a paper form, is superseded.*
 
 ## Visibility
 
@@ -26,13 +26,12 @@ A child takes part only once consent is recorded: by their mentor's tick when cr
 | Real name, username | Own | Yes | Never | Yes | Never |
 | Neutral code or approved nickname | Own | Not shown | Top three only | Yes | Never |
 | Birth date | Never shown again after entry | Never | Never | Never | Never |
-| Consent status | No | Status only | No | Yes | Never |
 | Figures and full ranking | Own figures | Each participant's figures | No | Yes | Never |
 
 | Where | What it shows |
 |---|---|
-| Top three | Rank, plus a neutral code or nickname. Withdrawn and archived children disappear at once; others' ranks do not move |
-| Mentor dashboard | Everyone enrolled: name, code, who added them, attendance, what waits for review, whether consent is missing. Never a birth date |
+| Top three | Rank, plus a neutral code or nickname. Archived children disappear at once; others' ranks do not move |
+| Mentor dashboard | Everyone enrolled: name, code, who added them, attendance, what waits for review. Never a birth date |
 | Shareable results file | Rank, code or nickname, award |
 | Private results file | Real names, codes and totals. Admin only, logged; **never post it** |
 | Pages without signing in | The welcome page, sign-in and password forms only. Search engines are told not to list the site |
@@ -83,7 +82,7 @@ Periods are recommendations pending [OQ-13](OPEN-QUESTIONS.md#oq-13).
 |---|---|---|
 | Attendance, Qaza and results | To be decided; preserved until then | Anonymize |
 | Profile | To be decided, after the person's *last* event | Anonymize |
-| Consent record | As law requires | Delete |
+| Consent record (history only since BR-62; nothing new is written) | Kept unchanged | Not deleted |
 | Audit log | One year | Delete |
 | Backups | 30 days | Expire automatically |
 | Used links and sessions | Until expiry | Delete automatically |

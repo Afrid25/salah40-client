@@ -34,7 +34,7 @@ export function AddParticipant({ cycle, mentors, onDone }) {
 
 function Row({ enrollment, children }) {
   const { t } = useText();
-  const { displayName, code, consentStatus, archivedAt } = enrollment.participantId;
+  const { displayName, code, archivedAt } = enrollment.participantId;
   const adder = enrollment.addedBy;
   return (
     <li className="grid gap-3 rounded-xl border p-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:rounded-none md:border-0 md:px-0">
@@ -42,7 +42,7 @@ function Row({ enrollment, children }) {
         <p className="font-semibold break-words">{displayName}</p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           {code}
-          {archivedAt ? <Badge variant="destructive">{t("removed")}</Badge> : consentStatus !== "GRANTED" && <Badge variant="secondary">{t("consentNeeded")}</Badge>}
+          {archivedAt && <Badge variant="destructive">{t("removed")}</Badge>}
         </p>
         {adder && <p className="text-sm text-muted-foreground">{t("addedBy", { name: adder })}</p>}
       </div>

@@ -37,7 +37,7 @@ flowchart TD
 | 404 | Not found, or out of scope |
 | 409 | Conflict: slot taken, already reviewed, duplicate, items pending |
 | 413 | More than 50 kB |
-| 422 | Breaks a rule, such as `NOT_ELIGIBLE`, `CYCLE_CLOSED`, `CONSENT_REQUIRED` |
+| 422 | Breaks a rule, such as `NOT_ELIGIBLE`, `CYCLE_CLOSED`, `PRAYER_NOT_STARTED` |
 | 429 | Too many attempts, or locked out |
 | 503 | `BUSY`: the database is slow. Nothing was saved; try again |
 
@@ -72,7 +72,7 @@ P = participant, M = mentor, A = Admin.
 | POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject it |
 | GET `/requests[?enrollmentId=]` · POST `/requests/:id/review` | M | Everything waiting, or one participant's, oldest day first, with who sent it and when. A second review gets `409 ALREADY_REVIEWED` with `details: { status, by }` |
 | POST `/enrollments/:id/requests/approve-day` | M | `{ date, requestIds }` (1–20): accepts one participant's one day in one transaction, each audited. Mixed dates `422 MIXED_DATES`; another participant's `404`; own `403`. Returns `{ approved, skipped: [{ id, status, by }] }`; repeating it changes nothing |
-| GET `/roster?cycleId=` or `?enrollmentId=` | M | Read only. Everyone enrolled in a cycle (or one participant), for any active mentor, paged: name, code, consent, deleted or not, `addedBy`, campaign age, username (null with no login), one day's records, waiting submissions and Qaza, and `review: { pendingCount, pendingQazaCount, oldestPendingDate, hasLate, hasQaza, allVerified }` over the whole cycle. `meta.date` is the day shown: today, or the last day once the cycle ends. `meta.waiting` counts participants with anything waiting, for the Verify tab. Never a password or birth date |
+| GET `/roster?cycleId=` or `?enrollmentId=` | M | Read only. Everyone enrolled in a cycle (or one participant), for any active mentor, paged: name, code, deleted or not, `addedBy`, campaign age, username (null with no login), one day's records, waiting submissions and Qaza, and `review: { pendingCount, pendingQazaCount, oldestPendingDate, hasLate, hasQaza, allVerified }` over the whole cycle. `meta.date` is the day shown: today, or the last day once the cycle ends. `meta.waiting` counts participants with anything waiting, for the Verify tab. Never a password or birth date |
 | GET `/enrollments/:id/milestones` · POST `/enrollments/:id/milestones/seen` | P | Popups |
 
 ### Admin: `/api/admin`
@@ -84,7 +84,7 @@ P = participant, M = mentor, A = Admin.
 | PUT `/cycles/:id/awards` | Awards, until the results are final (then `422 CYCLE_FINALIZED`); audited with before and after |
 | GET `/cycles/:id/ranking`, `/results.csv`, `/spot-check` · POST `/cycles/:id/finalize` | Results. Real names only with `?names=true` |
 | POST `/enrollments` | Enroll in another cycle. (Changing a child's mentor was removed on 2026-12-12: every mentor serves every child, [BR-58](BUSINESS-RULES.md#br-58)) |
-| GET, POST `/participants/:id/consent` · PUT `/participants/:id/public-name` | Consent; nickname |
+| PUT `/participants/:id/public-name` | Nickname. (GET and POST `/participants/:id/consent` were removed on 2026-12-13: consent is not required, [BR-62](BUSINESS-RULES.md#br-62)) |
 | GET `/waiting` | How many submissions and flags are open |
 | POST `/records/:id/flag`, `/records/:id/correct` · GET `/reviews` · POST `/reviews/:id/decide` | Investigate and correct |
 | POST `/participants/:id/deletion`, `/deletions/:id/acknowledge`, `/deletions/:id/execute`, `/participants/:id/restore` | Two-step deletion |
@@ -107,3 +107,5 @@ P = participant, M = mentor, A = Admin.
 <!-- ranking-order:end -->
 
 No route sets a rank, points or a winner.
+
+*2026-12-13, consent removed ([BR-62](BUSINESS-RULES.md#br-62)):* `POST /enrollments/:id/login` takes `{ username, password }`. An older page that still sends `consent` is accepted, and the value is ignored. No response includes `consentStatus` any more.

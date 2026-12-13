@@ -5,7 +5,6 @@ import { Celebration } from "@/components/celebration";
 import { Field, Loaded, ProgressRing } from "@/components/parts";
 import { PrayerCard } from "@/components/prayer-card";
 import { PRAYERS, readPrayer } from "@/components/prayer-states";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@/lib/api";
 import { slotOf, useMinute, usePrayerTimes } from "@/lib/prayer-clock";
 import { useLoad, useText } from "@/lib/hooks";
@@ -81,17 +80,11 @@ function DaySummary({ date, isToday, day }) {
   );
 }
 
-/** Said before anyone taps, since the server refuses every prayer until consent is recorded. */
-function ConsentMissing() {
-  const { t } = useText();
-  return <Alert variant="destructive" role="status"><AlertDescription>{t("consentMissing")}</AlertDescription></Alert>;
-}
-
 /**
  * One day's five prayers for a campaign participant. `isSummary` shows the latest day alone, with its total.
- * `name` is shown when a prayer is saved; `consentStatus` is given on a mentor's page.
+ * `name` is shown when a prayer is saved.
  */
-export function CampaignDay({ enrollmentId, today, cycle, name, consentStatus, isSummary = false, onSaved }) {
+export function CampaignDay({ enrollmentId, today, cycle, name, isSummary = false, onSaved }) {
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
   const day = useLoad(`${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
@@ -106,7 +99,6 @@ export function CampaignDay({ enrollmentId, today, cycle, name, consentStatus, i
   }
   return (
     <>
-      {consentStatus && consentStatus !== "GRANTED" && <ConsentMissing />}
       {!isSummary && <DatePicker date={date} setDate={setDate} min={cycle.startDate} max={last} today={today} />}
       <Loaded from={day}>{(d) => (
         <>

@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 const PASSWORD = "correct horse battery";
+const API = "http://127.0.0.1:4100/api";
 const GOOGLE = "https://accounts.google.com/**";
 const WIDTHS = [320, 375, 768, 1280];
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
@@ -113,11 +114,10 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await mentor.getByLabel("Password", { exact: true }).fill("short");
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
     await expect(mentor.getByText("The password needs at least 8 characters.")).toBeVisible();
-    await expect(mentor.getByText("Confirm the guardian's consent.")).toBeVisible();
+    await expect(mentor.getByRole("checkbox")).toHaveCount(0); // no consent tick (BR-62)
     await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await mentor.getByRole("button", { name: "Show password" }).click();
     await expect(mentor.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
-    await mentor.getByLabel("The guardian has given consent").check();
     await noOverflow(mentor, "add-step-2");
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
     await expect(mentor.getByRole("heading", { name: "Added" })).toBeVisible();
@@ -192,7 +192,6 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     const form = mentor.getByRole("dialog", { name: "Create a login" });
     await form.getByLabel("Username").fill("rafi.flow");
     await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await form.getByRole("checkbox").check();
     await form.getByRole("button", { name: "Confirm" }).click();
     await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
     await expect(mentor.getByRole("main")).toContainText("@rafi.flow");
@@ -228,6 +227,43 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await goTo(mentor, "/mentor/participants");
     await expect(title(mentor)).toHaveText(`সকল অংশগ্রহণকারী (${bangla(before + 2)})`);
     await noOverflow(mentor, "list-bn");
+  });
+
+  await test.step("Children saved before consent was dropped (none, PENDING, WITHDRAWN) are recorded and get a login", async () => {
+    const LEGACY = [["Legacy None", "missing"], ["Legacy Pending", "PENDING"], ["Legacy Withdrawn", "WITHDRAWN"]];
+    await mentor.getByRole("button", { name: "English" }).click();
+    await expect(title(mentor)).toHaveText(/All participants/);
+    for (const [i, [name, state]] of LEGACY.entries()) {
+      await goTo(mentor, "/mentor");
+      await details(mentor, name, 10);
+      await next(mentor);
+      await mentor.getByRole("button", { name: "I'll make the login later" }).click();
+      await expect(mentor.getByText("You can make their login later")).toBeVisible();
+      expect((await mentor.request.post(`${API}/e2e/legacy-consent`, { data: { displayName: name, state } })).ok()).toBe(true);
+      await mentor.getByRole("link", { name: "See details" }).click();
+      await section(mentor, "Attendance");
+      const fajr = mentor.getByRole("listitem").filter({ hasText: "Fajr" });
+      await fajr.getByRole("button", { name: "Record" }).click();
+      await fajr.getByRole("button", { name: "Mosque, in congregation" }).click();
+      const saved = mentor.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
+      await expect(saved).toContainText(name);
+      await saved.getByRole("button", { name: "OK" }).click();
+      await expect(fajr).toContainText("Verified");
+      await section(mentor, "Login");
+      await mentor.getByRole("button", { name: "Create a login" }).click();
+      const form = mentor.getByRole("dialog", { name: "Create a login" });
+      await form.getByLabel("Username").fill(`legacy.kid${i}`);
+      await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
+      await form.getByRole("button", { name: "Confirm" }).click();
+      await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
+      await expect(mentor.getByRole("main")).toContainText(`@legacy.kid${i}`);
+    }
+    // A login that a withdrawal had suspended still opens now
+    expect((await mentor.request.post(`${API}/e2e/legacy-consent`, { data: { displayName: "Legacy Withdrawn", state: "WITHDRAWN" } })).ok()).toBe(true);
+    const kid = await browser.newContext();
+    const res = await kid.request.post("/api/auth/sign-in/username", { data: { username: "legacy.kid2", password: PASSWORD }, headers: { origin: "http://localhost:3100" } });
+    expect(res.status()).toBe(200);
+    await kid.close();
   });
 
   await test.step("A prayer stays locked until it starts, and unlocks by itself", async () => {

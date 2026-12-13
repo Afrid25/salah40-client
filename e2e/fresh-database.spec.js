@@ -115,7 +115,6 @@ test("a fresh database: every role's first day works, with no crash", async ({ b
     await mentor.getByRole("button", { name: "Next", exact: true }).click();
     await mentor.getByLabel("Username", { exact: true }).fill(CHILD.username);
     await mentor.getByLabel("Password", { exact: true }).fill(CHILD.password);
-    await mentor.getByLabel("The guardian has given consent").check();
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
     await expect(mentor.getByText(CHILD.username).first()).toBeVisible();
     for (const path of ["/mentor/participants", "/mentor/verify"]) {

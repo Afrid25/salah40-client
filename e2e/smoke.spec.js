@@ -112,7 +112,6 @@ test("smoke: every feature, through the screens", async ({ browser }) => {
     const form = mentor.getByRole("dialog", { name: "Create a login" });
     await form.getByLabel("Username").fill("green.heron");
     await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await form.getByRole("checkbox").check();
     await form.getByRole("button", { name: "Confirm" }).click();
     await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
     await section(mentor, "Attendance");

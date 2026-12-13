@@ -94,7 +94,7 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ## Privacy
 
 ### BR-23
-**Confirmed.** Collect the minimum personal data. Registration of minors stays off until the consent and safeguarding process is approved ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
+**Confirmed.** Collect the minimum personal data. Registration of minors is controlled by `MINOR_REGISTRATION_ENABLED` (on in production). *The earlier condition, "until the consent process is approved", is superseded by [BR-62](#br-62).*
 
 ### BR-24
 **Confirmed.** Individual prayer histories are never published. Dashboards show the top three ranks with no figures and no real names ([BR-53](#br-53)).
@@ -206,13 +206,13 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 ### BR-51
 **Withdrawn 2026-12-11.** There is no authenticator app. Admins and mentors sign in with a password or Google.
 
-## Consent, privacy and recovery
+## Privacy and recovery
 
 ### BR-52
-**Confirmed 2026-12-11.** No child takes part without recorded consent. The mentor records it with a tick when creating the child's login, or the Admin from a paper form. Only the Admin can withdraw or restore it. No lawyer has reviewed this ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
+**Superseded 2026-12-13 by [BR-62](#br-62).** *Was:* no child takes part without recorded consent. The mentor records it with a tick when creating the child's login, or the Admin from a paper form. Only the Admin can withdraw or restore it. No lawyer has reviewed this ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
 
 ### BR-53
-**Confirmed 2026-12-11.** Other participants never see a child's full name, login code, figures or attendance. They see a neutral code, or a nickname the Admin approved. Whether nicknames need their own consent is [OQ-46](OPEN-QUESTIONS.md#oq-46).
+**Confirmed 2026-12-11.** Other participants never see a child's full name, login code, figures or attendance. They see a neutral code, or a nickname the Admin approved. Whether to show nicknames at all is [OQ-46](OPEN-QUESTIONS.md#oq-46).
 
 ### BR-54
 **Confirmed 2026-12-11.** Admins and mentors recover a password by an emailed link that works once, for an hour. A child asks their mentor. Every recovery is audited and ends all sessions.
@@ -251,3 +251,12 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 
 ### BR-61
 **Owner decision, 2026-12-13.** A prayer reported after its day (a **late entry**) is treated exactly like one reported on the day: once an authorized mentor verifies it as on time, at the mosque and in congregation, it **counts toward ranking** under [BR-05](#br-05). The late entry keeps its original date and its real submission date (`late: true`), so anyone can see it was reported late, but that flag never lowers a rank. Late entries stay possible until the cycle's results are final ([OQ-11](OPEN-QUESTIONS.md#oq-11)). No ranking rule changes: rules version 2 already behaves this way. Closes [OQ-47](OPEN-QUESTIONS.md#oq-47).
+
+## Guardian consent
+
+### BR-62
+**Owner decision, 2026-12-13.** Guardian consent is **not required** anywhere: guardians always allow participation in this campaign. No consent is asked for, recorded or checked when a child is added, given a login, enrolled, recorded, ranked or restored, and the `CONSENT_REQUIRED` and `CONSENT_WITHDRAWN` errors no longer exist. If a guardian objects, the Admin uses the two-step deletion, which archives the child: their login stops at once, they disappear from the top three and every list, and every record is kept ([DELETION-POLICY.md](DELETION-POLICY.md)).
+
+Child-data protections are **unchanged**: a birth date is never shown to mentors after entry, others see only a neutral public code or an approved nickname ([BR-53](#br-53)), and access stays role-based ([ROLE-PERMISSIONS.md](ROLE-PERMISSIONS.md)).
+
+Past consent data is **kept as history and never changed**: the `ConsentRecord` collection and each participant's `consentStatus` stay in the database as they were, but nothing reads or writes them. No migration was run. A child whose login a past withdrawal had suspended may sign in again, because only archiving now ends a child's access. *Supersedes [BR-52](#br-52) and the consent condition in [BR-23](#br-23); closes [OQ-07](OPEN-QUESTIONS.md#oq-07).*

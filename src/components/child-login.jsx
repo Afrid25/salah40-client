@@ -28,7 +28,7 @@ function NewPassword() {
 function CreateForm({ path, onCreated }) {
   const { t } = useText();
   const action = useAction();
-  const create = async ({ username, password, consent }) => onCreated(await api.post(path, { username, password, consent: consent === "on" }));
+  const create = async ({ username, password }) => onCreated(await api.post(path, { username, password }));
   return (
     <Form action={action} submitLabel={t("confirm")} onSubmit={create}>
       <div className="grid gap-1">
@@ -37,9 +37,6 @@ function CreateForm({ path, onCreated }) {
         <p id="username-hint" className="text-sm leading-relaxed text-muted-foreground">{t("usernameHint")} {t("usernameRule")}</p>
       </div>
       <NewPassword />
-      <label className="flex min-h-11 items-center gap-3 leading-relaxed">
-        <input type="checkbox" name="consent" required className="size-5 shrink-0" />{t("guardianConsent")}
-      </label>
     </Form>
   );
 }

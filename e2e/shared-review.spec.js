@@ -59,7 +59,6 @@ async function addChild(page, name, username) {
   if (username) {
     await page.getByLabel("Username", { exact: true }).fill(username);
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await page.getByLabel("The guardian has given consent").check();
     await page.getByRole("button", { name: "Add", exact: true }).click();
   } else {
     await page.getByRole("button", { name: "I'll make the login later" }).click();

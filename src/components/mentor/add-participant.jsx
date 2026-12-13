@@ -58,7 +58,7 @@ function useAddFlow(cycle, today, onAdded) {
       const saved = await saveParticipant(values, cycle, created);
       setCreated(saved);
       if (!withLogin) return finish(saved, null);
-      const login = await api.post(`/enrollments/${saved.enrollmentId}/login`, { username: values.username.trim(), password: values.password, consent: true });
+      const login = await api.post(`/enrollments/${saved.enrollmentId}/login`, { username: values.username.trim(), password: values.password });
       finish(saved, login.username);
     });
   }

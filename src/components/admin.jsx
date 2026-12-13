@@ -135,7 +135,7 @@ export function AdminHome({ user, view }) {
   if (view === "settings") return <AdminSettings user={user} />;
   return (
     <Loaded from={cycles}>{(data) => {
-      if (view === "people") return <AdminPeople cycles={data.cycles} today={data.today} />;
+      if (view === "people") return <AdminPeople cycles={data.cycles} />;
       if (view === "campaign") return <Campaign cycles={cycles} />;
       if (view === "results") return <Results cycles={cycles} />;
       if (view === "spot") return <SpotCheck cycle={runningCycle(data.cycles) ?? data.cycles[0]} />;

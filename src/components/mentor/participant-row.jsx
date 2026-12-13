@@ -26,7 +26,6 @@ function Badges({ entry }) {
     <span className="flex flex-wrap items-center gap-1.5">
       {p.archived && <Badge variant="destructive">{t("removed")}</Badge>}
       {!p.archived && <Badge variant="secondary" className={cn(!eligible && "text-destructive")}>{t(eligible ? "eligibility" : "notEligible")}</Badge>}
-      {username && p.consentStatus !== "GRANTED" && <Badge variant="secondary">{t("consentNeeded")}</Badge>}
     </span>
   );
 }

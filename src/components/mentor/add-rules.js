@@ -6,7 +6,7 @@ export const NAME_MAX = 100;
 const USERNAME = /^[a-z0-9_.]{3,30}$/i;
 const MIN_PASSWORD = 8;
 
-export const EMPTY = { displayName: "", birthDate: "", username: "", password: "", consent: false };
+export const EMPTY = { displayName: "", birthDate: "", username: "", password: "" };
 
 /** As the server compares a username with the child's name. */
 const simplify = (text) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -21,13 +21,12 @@ export function detailErrors({ displayName, birthDate }, cycle, today) {
   return errors;
 }
 
-export function loginErrors({ displayName, username, password, consent }) {
+export function loginErrors({ displayName, username, password }) {
   const errors = {};
   const login = username.trim();
   if (!USERNAME.test(login)) errors.username = { key: "errUsername" };
   else if (simplify(login) === simplify(displayName)) errors.username = { code: "USERNAME_IS_REAL_NAME" };
   if (password.length < MIN_PASSWORD) errors.password = { key: "errPassword" };
-  if (!consent) errors.consent = { key: "errConsent" };
   return errors;
 }
 
