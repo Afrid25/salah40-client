@@ -23,6 +23,19 @@ The code itself is in good shape:
 - Every hot query uses an index.
 - Children's data is kept to the minimum each role needs.
 
+## Launch checklist status (2026-12-13, afternoon)
+
+| Item | State |
+|---|---|
+| `PROXY_SECRET` on both projects (same value), `CRON_SECRET` on the API | ✅ set and deployed. The API now refuses direct requests (`403 DIRECT_ACCESS`); the website reaches it |
+| Cron without its secret | ✅ `401` |
+| Google sign-in | ✅ reaches Google's account picker; no `redirect_uri_mismatch` |
+| `NODE_ENV=production` on the API | ❌ **still `development`.** Production refuses to start without `SMTP_URL` and `MAIL_FROM`, and neither exists yet, so switching now would take the API down. Add the two, then switch (see below) |
+| `SMTP_URL`, `MAIL_FROM` | ❌ missing: needs a Gmail app password. Until then, mentor welcome and reset emails are written to the API's logs instead of being sent |
+| First backup | ❌ the owner runs it |
+| Uptime monitor on `/api/health` | ❌ the owner sets it up |
+| Unused variables on the API (`PORT`, `BETTER_AUTH_URL`, `ENCRYPTION_KEY`) | Harmless; can be deleted |
+
 ## 1. Scorecard
 
 | Area | | Summary |
@@ -259,7 +272,7 @@ This means `PROXY_SECRET` is unset. `NODE_ENV` is also not `production`, because
 | D1 | Capacity above about 130 app-opens a minute | Stay on Free for cycle 1 and watch Atlas → Metrics → operations. If the after-Fajr peak sits at 100 ops/s, move to a paid tier (Flex, then M10 if needed). No code change needed |
 | D2 | Storage fills after about 5 cycles (about 7 months) | Decide before cycle 4. **Recommended: upgrade the cluster**: simplest, and keeps history online. Alternative: after each cycle is final and backed up, export and delete its submissions and audit entries older than two cycles (needs a small script and a retention policy you approve) |
 | D3 | Ranking recomputed per API copy | **Recommended:** keep one shared copy of the live ranking in MongoDB, refreshed at most every 5 minutes by whichever request finds it stale. The rules code stays exactly as it is, and every copy and the Admin share one calculation. About a day's work, with tests |
-| D4 | "Late entries are never counted as on time" | Today a prayer reported after its day keeps `late: true` and both dates. Once a mentor verifies it as on time at the mosque, it **does** count. That matches BUSINESS-RULES ("late entries allowed until results are final", OQ-03). If you meant that late-*reported* prayers must not count toward ranking, that changes the ranking rules: confirm and it becomes rules version 3 for future cycles only |
+| D4 | "Late entries are never counted as on time" | **Decided 2026-12-13: keep the current behaviour.** A verified late-reported prayer counts; the `late` flag is kept. Recorded as [BR-61](BUSINESS-RULES.md#br-61) and [OQ-47](OPEN-QUESTIONS.md#oq-47) |
 | D5 | One user read per request saved | Use the user BetterAuth already loaded instead of reading it again: about 20% fewer database operations. It touches sign-in on every request, so do it as its own change, with the identity tests as a guard |
 | D6 | Per-account limits instead of per-address | A per-user limit costs one more database write per request, about 25% more operations, which is expensive on Free. **Recommended: not now.** The per-address limits plus per-account lockout are enough for one mosque |
 | D7 | Public page first paint (M2) | Render the hero on the server in the next design pass |

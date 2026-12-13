@@ -2,7 +2,7 @@
 
 Only the Project Owner can close a question. Recommendations are proposals, not decisions.
 
-**27 open, 18 resolved, 1 merged.**
+**27 open, 19 resolved, 1 merged.**
 
 - **Blocks launch: yes** means no real child may use the app until it is answered.
 - **Before cycle 1** means the app works with a safe assumption, but rules cannot change during a cycle, so decide before the first one starts.
@@ -90,6 +90,9 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 
 ### OQ-42
 **Ranking formula.** On-time mosque congregation always decides first ([BR-08](BUSINESS-RULES.md#br-08)).
+
+### OQ-47
+**Late-reported prayers in ranking.** *Decided 2026-12-13:* a prayer reported after its day still counts once a mentor verifies it as on time at the mosque in congregation; the `late` flag is kept but never lowers a rank ([BR-61](BUSINESS-RULES.md#br-61)). Raised by the production-readiness audit as D4.
 
 ## Merged
 
@@ -207,7 +210,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 *Blocks building:* no. *Blocks launch:* before cycle 1. *Project Owner approval needed.*
 
 ### OQ-03
-**Unreported attendance: remaining details.** "Unreported" is now a confirmed separate status. Still open: does an unreported day break a streak, can it be submitted late, and who may confirm a prayer as missed?
+**Unreported attendance: remaining details.** "Unreported" is now a confirmed separate status. *Decided 2026-12-13:* a prayer may be reported late until results are final, and then counts like any other once verified ([OQ-47](#oq-47)). Still open: does an unreported day break a streak, and who may confirm a prayer as missed?
 
 *Why it matters:* Without this, submitting nothing protects a streak, while honestly reporting Qaza may lose it.
 

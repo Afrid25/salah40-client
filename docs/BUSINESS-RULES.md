@@ -246,3 +246,8 @@ The first criterion always decides: 101 prayers rank above 100, whatever the ful
 
 ### BR-60
 **Owner decision, 2026-12-12.** The Admin can change a cycle's awards at any time **until its results are final**; after that they are locked (`422 CYCLE_FINALIZED`). Every change is audited (`AWARDS_CHANGED`, with the awards before and after). *Supersedes "awards only before a cycle starts".*
+
+## Late entries
+
+### BR-61
+**Owner decision, 2026-12-13.** A prayer reported after its day (a **late entry**) is treated exactly like one reported on the day: once an authorized mentor verifies it as on time, at the mosque and in congregation, it **counts toward ranking** under [BR-05](#br-05). The late entry keeps its original date and its real submission date (`late: true`), so anyone can see it was reported late, but that flag never lowers a rank. Late entries stay possible until the cycle's results are final ([OQ-11](OPEN-QUESTIONS.md#oq-11)). No ranking rule changes: rules version 2 already behaves this way. Closes [OQ-47](OPEN-QUESTIONS.md#oq-47).
