@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, UserPlus } from "lucide-react";
 import { useMentor, WithCycle } from "@/components/mentor/mentor-shell";
 import { PageHeader } from "@/components/mentor/page-header";
 import { ParticipantRow, ROW_GRID } from "@/components/mentor/participant-row";
+import { isRecorded, Toast, useQuickAttendance } from "@/components/mentor/quick-attendance";
+import { WaqtSummary } from "@/components/mentor/waqt-summary";
 import { Empty, Field, Loaded, Segmented } from "@/components/parts";
 import { PRAYERS, readPrayer } from "@/components/prayer-states";
 import { currentCycle } from "@/components/progress";
@@ -14,6 +16,8 @@ import { api } from "@/lib/api";
 import { useLoad, useText } from "@/lib/hooks";
 import { withLinks } from "@/lib/links";
 import { MENTOR_HOME } from "@/lib/mentor-routes";
+import { dhakaToday, useMinute, usePrayerTimes, waqtNow } from "@/lib/prayer-clock";
+import { useFlip } from "@/lib/use-flip";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 100; // the most the server sends at once
@@ -26,7 +30,8 @@ export async function loadRoster(cycleId) {
   const first = await get(1);
   const pages = Math.ceil(first.meta.total / PAGE_SIZE);
   const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => get(i + 2)));
-  return { list: withLinks([first, ...rest].flatMap((p) => p.data), "participant"), date: first.meta.date };
+  const { date, total, prayers } = first.meta;
+  return { list: withLinks([first, ...rest].flatMap((p) => p.data), "participant"), date, total, prayers };
 }
 
 const hasWaiting = ({ day }) => PRAYERS.some((p) => AWAITING.has(readPrayer(p, day).state));
@@ -57,7 +62,7 @@ function TableHead() {
     <div aria-hidden="true" className="hidden gap-3 border-b px-3 pb-2 text-sm text-muted-foreground md:flex">
       <span className="w-11 shrink-0" />
       <span className={cn("grid flex-1", ROW_GRID)}><span>{t("name")}</span><span>{t("username")}</span><span>{t("todayPrayers")}</span></span>
-      <span className="w-5 shrink-0" />
+      <span className="w-80 shrink-0" />
     </div>
   );
 }
@@ -68,23 +73,43 @@ function Filters({ list, filter, setFilter }) {
   return <Segmented label={t("filter")} options={options} value={filter} onChange={setFilter} />;
 }
 
-function Roster({ list }) {
+function Roster({ list, date, total, prayers }) {
   const { t } = useText();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [waqt, setWaqt] = useState(null);
+  const [sortChoice, setSortChoice] = useState(null);
   const [shown, setShown] = useState(SHOWN_AT_ONCE);
-  const found = list.filter((e) => FILTERS[filter](e) && matches(e, query));
+  const now = useMinute();
+  const times = usePrayerTimes(date);
+  const today = dhakaToday(now);
+  const { current, next } = waqtNow({ date, today, times, now });
+  const quick = useQuickAttendance({ date, current });
+  const listRef = useRef(null);
+  useFlip(listRef);
+  // Not yet recorded first is on while a waqt is running, until the mentor chooses otherwise.
+  const isRemainingFirst = sortChoice ?? Boolean(current);
+  const found = list.map(quick.view)
+    .filter((e) => FILTERS[filter](e) && matches(e, query) && (!waqt || !isRecorded(e.day, waqt)));
+  const ordered = isRemainingFirst && current ? found.toSorted((x, y) => isRecorded(x.day, current) - isRecorded(y.day, current)) : found;
   return (
     <section aria-label={t("participants")} className="grid gap-3">
+      <WaqtSummary counts={prayers} total={total} extra={quick.extra} date={date} today={today} times={times} now={now} current={current} picked={waqt} onPick={setWaqt} />
       <Field label={t("searchNameOrUsername")} icon={Search} type="search" value={query} autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
       <Filters list={list} filter={filter} setFilter={setFilter} />
+      {current && <Button variant={isRemainingFirst ? "default" : "outline"} aria-pressed={isRemainingFirst} className="min-h-12" onClick={() => setSortChoice(!isRemainingFirst)}>{t("remainingFirst")}</Button>}
       {found.length === 0 ? <Empty>{t("notFound")}</Empty> : (
         <div className="md:rounded-xl md:border md:bg-card md:pt-3">
           <TableHead />
-          <ul className="grid gap-2 md:gap-0 md:divide-y">{found.slice(0, shown).map((e) => <ParticipantRow key={e._id} entry={e} />)}</ul>
+          <ul ref={listRef} className="grid gap-2 md:gap-0 md:divide-y">
+            {ordered.slice(0, shown).map((e) => (
+              <ParticipantRow key={e._id} entry={e} quick={{ current, next, isSaving: quick.isMarked(e._id), error: quick.errors[e._id], onRecord: () => quick.record(e) }} />
+            ))}
+          </ul>
         </div>
       )}
       {found.length > shown && <Button variant="outline" onClick={() => setShown(shown + SHOWN_AT_ONCE)}>{t("showMore")}</Button>}
+      <Toast toast={quick.toast} onClose={quick.closeToast} />
     </section>
   );
 }
@@ -102,13 +127,20 @@ function NoneYet() {
 export function ParticipantListPage() {
   const { t } = useText();
   const roster = useRoster();
+  const now = useMinute();
+  const [openedOn] = useState(() => dhakaToday(Date.now()));
+  const isNewDay = dhakaToday(now) !== openedOn;
+  const { reload } = roster;
+  useEffect(() => {
+    if (isNewDay) reload();
+  }, [isNewDay, reload]);
   const total = roster.data?.list.length;
   const title = total === undefined ? t("allParticipants") : t("allParticipantsCount", { n: total });
   return (
     <>
       <PageHeader title={title} action={<AddLink label={t("addNew")} className="w-full sm:w-auto" />} />
       <WithCycle>{() => (
-        <Loaded from={roster}>{({ list }) => (list.length === 0 ? <NoneYet /> : <Roster list={list} />)}</Loaded>
+        <Loaded from={roster}>{(data) => (data.list.length === 0 ? <NoneYet /> : <Roster key={data.date} {...data} />)}</Loaded>
       )}</WithCycle>
     </>
   );

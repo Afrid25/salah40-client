@@ -24,6 +24,23 @@ export function slotOf({ prayer, date, today, times, now }) {
   return { isLocked: now < start - TOLERANCE_MS, isCurrent: now >= start && now < end, startsAt };
 }
 
+const PRAYER_ORDER = Object.keys(KEY);
+
+/** Today's date on the mosque's clock. */
+export const dhakaToday = (now) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(now);
+
+/**
+ * The waqt now: today's latest prayer whose start has passed, until the next one starts (Fajr until Dhuhr,
+ * Isha until midnight, when today changes). Before Fajr there is none, and `next` is Fajr.
+ */
+export function waqtNow({ date, today, times, now }) {
+  if (!times || date !== today) return { current: null, next: null };
+  const started = PRAYER_ORDER.filter((prayer) => Date.parse(times.at[KEY[prayer]]) <= now);
+  const current = started.at(-1) ?? null;
+  const next = PRAYER_ORDER[started.length];
+  return { current, next: next ? { prayer: next, startsAt: times[KEY[next]] } : null };
+}
+
 /** The time now, updated every minute, so a prayer unlocks when it starts without a reload. */
 export function useMinute() {
   const [now, setNow] = useState(() => Date.now());

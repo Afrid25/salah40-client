@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { RowActions } from "@/components/mentor/quick-attendance";
 import { StatusAvatar } from "@/components/mentor/review-status";
 import { DayDots } from "@/components/prayer-states";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 // One grid for the header and every row, so wide screens read it as a table.
 export const ROW_GRID = "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] md:items-center md:gap-4";
-const ROW = "flex items-center gap-3 rounded-xl border bg-card p-4 md:rounded-none md:border-0 md:bg-transparent md:px-3 md:py-3";
+const ROW = "grid gap-3 rounded-xl border bg-card p-4 md:flex md:items-center md:rounded-none md:border-0 md:bg-transparent md:px-3 md:py-3";
 
 function LoginBadge({ username }) {
   const { t } = useText();
@@ -50,17 +50,15 @@ function RowBody({ entry }) {
   );
 }
 
-/** A whole card that opens the participant. A deleted one is shown but cannot be opened. */
-export function ParticipantRow({ entry }) {
+/** One participant: the name and today's dots open them; beside it, the quick button and a Details link. A deleted one has neither. */
+export function ParticipantRow({ entry, quick }) {
   const isOpenable = !entry.participant.archived;
   return (
-    <li>
+    <li data-id={entry._id} className={cn(ROW, !isOpenable && "opacity-60")}>
       {isOpenable ? (
-        <Link href={participantPath(entry._id)} className={cn(ROW, "group hover:border-info focus-visible:outline-2 md:hover:bg-muted")}>
-          <RowBody entry={entry} />
-          <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground group-hover:text-info" />
-        </Link>
-      ) : <div className={cn(ROW, "opacity-60")}><RowBody entry={entry} /></div>}
+        <Link href={participantPath(entry._id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-2"><RowBody entry={entry} /></Link>
+      ) : <div className="flex min-w-0 flex-1 items-center gap-3"><RowBody entry={entry} /></div>}
+      {isOpenable && <RowActions entry={entry} {...quick} />}
     </li>
   );
 }
