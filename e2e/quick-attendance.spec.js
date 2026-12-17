@@ -67,7 +67,7 @@ test("a mentor records the current waqt in one tap, and can take it back", async
 
     await googleSignIn(mentor, "/", "quick.mentor@example.com");
     for (const name of ["Quick Alpha", "Quick Beta"]) {
-      await mentor.goto("/mentor");
+      await mentor.goto("/mentor/add");
       await mentor.getByLabel("Full name").fill(name);
       await mentor.getByLabel("Date of birth").fill(bornAged(11));
       await mentor.getByRole("button", { name: "Next", exact: true }).click();

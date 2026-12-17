@@ -61,7 +61,7 @@ Where each owner requirement is documented and tested. **The third table is curr
 
 | § | Requirement | Rules | Tests | Status |
 |---|---|---|---|---|
-| 2 | Age and account rules | BR-46, BR-47 | TC-20, TC-92 | Built, tested; registration switched off (OQ-07, OQ-45) |
+| 2 | Age and account rules | BR-46, BR-47 | TC-20, TC-92 | Built, tested; registration switched off (OQ-45) |
 | 3 | Mentor authorization by email | BR-48 | TC-69 | Built, tested |
 | 3 | Mentor creates, submits, reviews; any enrolled participant | BR-30, BR-31 | TC-47, TC-48, TC-75 to TC-77 | Built, tested |
 | 3 | Activation keeps history; no guardian role | BR-17, BR-18, BR-32, BR-36 | TC-36 to TC-38, TC-70 | Built, tested |
@@ -73,7 +73,7 @@ Where each owner requirement is documented and tested. **The third table is curr
 | 9 | Awards, milestones, results file | BR-21, BR-37 to BR-39 | TC-56, TC-58, TC-59, TC-96 to TC-98 | Built, tested |
 | 10 | Bangla and English, PWA | BR-40 | TC-43, TC-71 | Built; checked in Chrome only; native review needed |
 | 11 | Second factor, hashed secrets, server-side permissions | BR-51 | TC-28, TC-72 | Built, tested; staff recovery built |
-| 11 | Consent and safeguarding | BR-23 | TC-41 | Workflow built; **approval open: OQ-07** |
+| 11 | Removed (BR-62) | BR-62 | | Removed (BR-62) |
 | 12 | Retention | BR-25 | TC-42 | **Open: OQ-13** |
 | 14 | Diagrams | — | — | Updated; **not rendered** |
 
@@ -83,8 +83,8 @@ Where each owner requirement is documented and tested. **The third table is curr
 |---|---|---|---|---|
 | 1 | Ranking confirmed | BR-08 | TC-01 to TC-11 | Built, tested |
 | 2 | Qaza deadline fixed | BR-12 to BR-15 | TC-21, TC-83, TC-99 | Built, tested |
-| 3 | Mentor is not consent | BR-36, BR-52 | TC-101 | Built, tested |
-| 4 | Consent workflow | BR-52 | TC-100 to TC-102 | Built, tested; **not approved: OQ-07** |
+| 3 | Removed (BR-62) | BR-62 | | Removed (BR-62) |
+| 4 | Removed (BR-62) | BR-62 | | Removed (BR-62) |
 | 5 | Children's privacy | BR-53 | TC-103 to TC-105 | Built, tested; OQ-46 open |
 | 6 | Account recovery | BR-54 | TC-106, TC-107 | Built, tested; no independent security review |
 

@@ -72,7 +72,7 @@
 | EC-39 | Activated with a request pending | Request unaffected |
 | EC-40 | Participant loses the phone | Reset on the same user |
 | EC-41 | Duplicate found after both have history | Admin merge |
-| EC-42 | Consent withdrawn mid-campaign | Recording stops |
+| EC-42 | Removed (BR-62) | Removed (BR-62) |
 | EC-43 | Permanent erasure requested after results | Unavailable until OQ-13; proposed: results anonymized |
 | EC-44 | Restored backup contains deleted person | Deletion applied again |
 
@@ -146,13 +146,13 @@
 | EC-83 | Mentor submits after assignment ended | Refused |
 | EC-84 | Entry flagged | Keeps counting; blocks finalizing (OQ-39) |
 
-## Consent and recovery
+## Recovery
 
 | ID | Case | Expected |
 |---|---|---|
-| EC-85 | Attendance is being saved as consent is withdrawn | Saved before it, or refused |
-| EC-86 | Consent withdrawn with a submission waiting | Mentor may reject it, not accept it |
-| EC-87 | Deleted child restored after consent was withdrawn | Profile returns; login does not |
+| EC-85 | Removed (BR-62) | Removed (BR-62) |
+| EC-86 | Removed (BR-62) | Removed (BR-62) |
+| EC-87 | Removed (BR-62) | Removed (BR-62) |
 | EC-88 | Password link used twice, late, or by a suspended mentor | Refused |
 | EC-89 | The API stops while saving | The next save may be refused with `BUSY` for up to a minute; trying again never saves twice |
 | EC-90 | Someone asks to reset an address that has no account | Same answer; no email |

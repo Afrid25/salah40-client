@@ -2,7 +2,7 @@
 
 **Salah40**, powered by the **Rizazul Fazar Campaign**: a repeating 40-day prayer campaign for about 500 children aged 7–15.
 
-> **Status: ready to deploy, not deployed.** To put it online, follow `salah40-server/docs/DEPLOY.md`. Open questions, including legal advice on consent, are in [OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
+> **Status: ready to deploy, not deployed.** To put it online, follow `salah40-server/docs/DEPLOY.md`. Open questions are in [OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
 
 ## Run it
 
@@ -19,7 +19,7 @@ You need Node 22 or later and MongoDB as a replica set. The API is in the siblin
 | Sign-in for children, mentors and Admins; password recovery by email | A second factor |
 | Cycles that repeat by themselves; moving children to the next one | Editing awards for a running series |
 | Attendance, Qaza, streaks, milestones, ranking, results files | Seeing your own rank |
-| Consent, privacy codes, spot checks, corrections, deletion, audit log | Screens for restoring a deleted child or amending a record; permanent erasure |
+| Privacy codes, spot checks, corrections, deletion, audit log | Screens for restoring a deleted child or amending a record; permanent erasure |
 | Bangla and English, light and dark, installable app | Notifications; offline submission |
 
 ## Start here
@@ -43,7 +43,7 @@ You need Node 22 or later and MongoDB as a replica set. The API is in the siblin
 | [QAZA-AND-STREAK.md](docs/QAZA-AND-STREAK.md) | Qaza workflow, streak calculation | Yes |
 | [RANKING-LOGIC.md](docs/RANKING-LOGIC.md) | Automatic ranking, dense ranks | Yes |
 | [REWARD-WORKFLOW.md](docs/REWARD-WORKFLOW.md) | Results and awards | Yes |
-| [ACCOUNT-ACTIVATION.md](docs/ACCOUNT-ACTIVATION.md) | Accounts, signing in, consent, passwords | Yes |
+| [ACCOUNT-ACTIVATION.md](docs/ACCOUNT-ACTIVATION.md) | Accounts, signing in, passwords | Yes |
 
 ## Technical design
 
@@ -52,7 +52,7 @@ You need Node 22 or later and MongoDB as a replica set. The API is in the siblin
 | [SYSTEM-ARCHITECTURE.md](docs/SYSTEM-ARCHITECTURE.md) | Architecture, data flow | Yes |
 | [DATABASE-DESIGN.md](docs/DATABASE-DESIGN.md) | ERD, collections, constraints | Yes |
 | [API-DESIGN.md](docs/API-DESIGN.md) | Endpoints and permissions | Yes |
-| [SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md) | Security, child privacy, consent, retention | |
+| [SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md) | Security, child privacy, retention | |
 | [AUDIT-LOGGING.md](docs/AUDIT-LOGGING.md) | What is logged and how | |
 
 ## Experience, quality and operations

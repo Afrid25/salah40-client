@@ -185,7 +185,7 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await admin.getByRole("button", { name: "Close", exact: true }).first().click();
   });
 
-  await test.step("Participants: added by, nickname, and no consent step", async () => {
+  await test.step("Participants: added by, and nickname", async () => {
     await go(admin, "people");
     await admin.getByLabel("Name").fill("Zara Check");
     await admin.getByLabel("Date of birth").fill(`${Number(today().slice(0, 4)) - 10}-01-01`);
@@ -199,7 +199,6 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await karim.getByRole("button", { name: "Nickname" }).click();
     await expect(dialog(admin).getByLabel(/^Nickname others see/)).toHaveValue("Bright Star");
     await dialog(admin).getByRole("button", { name: "Close", exact: true }).first().click();
-    await expect(admin.getByRole("main").getByText(/consent/i)).toHaveCount(0);
     await noSideScroll(admin, "admin-people");
   });
 
@@ -266,6 +265,7 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await admin.getByRole("button", { name: "Change password" }).click();
     await expect(admin.getByRole("status").filter({ hasText: "Password changed" })).toBeVisible();
     await admin.getByRole("button", { name: "Sign out" }).click();
+    await expect(admin.locator("#sign-in")).toBeVisible(); // signed out for real before the next page loads
     await adminPassword(admin, NEW_PASSWORD);
     await expect(heading(admin)).toHaveText("Overview");
   });

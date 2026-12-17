@@ -6,7 +6,7 @@ A sidebar on a computer, with its own scrolling; on a phone a bottom bar, whose 
 |---|---|---|
 | Overview | The cycle and its day, participants, mentors, submissions waiting, flagged records | Shortcuts |
 | Mentors | Name, email, state, whether they have signed in | Authorize, send the welcome or a reset link, suspend, restore, revoke, history |
-| Participants | Everyone in a cycle, with who added them. Between cycles, those of the last one. Deleted children stay listed, marked Deleted | Add, record or withdraw consent, set a nickname, **add everyone to the new cycle**, delete, restore a deleted child |
+| Participants | Everyone in a cycle, with who added them. Between cycles, those of the last one. Deleted children stay listed, marked Deleted | Add, set a nickname, **add everyone to the new cycle**, delete, restore a deleted child |
 | Campaign | Cycles and dates | Start, pause or resume, set awards |
 | Reviews | Records that were flagged | Decide: correct, unclear, or wrong (which voids the record) |
 | Spot checks | Ten random records | Flag, with a reason |

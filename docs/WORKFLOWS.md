@@ -94,6 +94,6 @@ A mentor cannot undo their own mistake; they tell the Admin. Results cannot be f
 
 ## Adding a child, and a guardian's objection
 
-*Owner decision 2026-12-13 ([BR-62](BUSINESS-RULES.md#br-62)).* A mentor adds a child (name and birth date), optionally makes their login at once or later, and can record their attendance straight away. There is no consent step, tick or form. Children added before this, including those whose consent was missing, pending or withdrawn, work at once with no extra step.
+*Owner decision 2026-12-13 ([BR-62](BUSINESS-RULES.md#br-62)).* A mentor adds a child (name and birth date), optionally makes their login at once or later, and can record their attendance straight away. There is no consent step ([BR-62](BUSINESS-RULES.md#br-62)).
 
 If a guardian objects, the Admin opens **Participants → Remove**, confirms twice and gives a reason. The child is archived: their login ends, they leave every list and the top three, and every record is kept. **Restore** undoes it.

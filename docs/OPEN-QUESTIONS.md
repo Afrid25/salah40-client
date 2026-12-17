@@ -10,7 +10,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 
 | ID | Topic | Blocks building | Blocks launch |
 |---|---|---|---|
-| [OQ-07](#oq-07) | Parental consent process | **Closed 2026-12-13** | No |
+| [OQ-07](#oq-07) | Parent process (removed) | **Closed 2026-12-13** | No |
 | [OQ-46](#oq-46) | Nicknames in the top three | No | **Yes** |
 | [OQ-13](#oq-13) | Retention and erasure | Yes: erasure | **Yes** |
 | [OQ-10](#oq-10) | Where a day begins | No | **Yes** |
@@ -102,29 +102,12 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 ## Blocks launch
 
 ### OQ-07
-**Closed 2026-12-13 by owner decision [BR-62](BUSINESS-RULES.md#br-62): consent is not required.** Guardians always allow participation, and an objection is handled by the Admin's archive or deletion. The questions below no longer apply and are kept as history.
+Closed: consent removed ([BR-62](BUSINESS-RULES.md#br-62)).
 
-*Superseded:* **Parental consent process.** *Decided 2026-12-11:* the mentor ticks it when creating the child's login; a paper form checked by the Admin also works ([ACCOUNT-ACTIVATION.md](ACCOUNT-ACTIVATION.md#consent)). **Still open, and worth legal advice:**
-
-1. Does consent last for one cycle or for all of them? *Built: until withdrawn.*
-2. A mentor enters the child's name and birth date **before** consent is recorded, so the Admin knows whose form it is. Is that acceptable, and how soon must an unconsented profile be removed? *Built: kept, but unable to take part.*
-3. How long are paper forms kept, and by whom?
-4. Who reviews this legally and for safeguarding?
-
-*Why it matters:* There may be legal duties when recording children's religious activity. A paper form has **not** been shown to be legally sufficient.
-
-| Option | Risk |
-|---|---|
-| Signed paper, Admin confirms | Paperwork; signatures can be forged |
-| In person, mentor records | A mentor could invent it |
-| In the app | Excludes families without phones |
-
-*Recommended:* Local legal and safeguarding advice before real children register.
-
-*Blocks building:* no. *Blocks launch:* the Project Owner decides.
+---
 
 ### OQ-46
-**Nicknames in the top three.** By default others see only a neutral code such as `P-7K2MQ`. May the Admin show a nickname instead? (There is no consent form since [BR-62](BUSINESS-RULES.md#br-62).)
+**Nicknames in the top three.** By default others see only a neutral code such as `P-7K2MQ`. May the Admin show a nickname instead? 
 
 *Why it matters:* Classmates may recognise a nickname, so it can still identify a child.
 
@@ -329,7 +312,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 *Blocks building:* no. *Blocks launch:* before cycle 1. *Project Owner approval needed.*
 
 ### OQ-33
-**Leaving a cycle.** If a child is archived (consent is no longer withdrawn, [BR-62](BUSINESS-RULES.md#br-62)), do they keep their rank and award?
+**Leaving a cycle.** If a child is archived , do they keep their rank and award?
 
 *Why it matters:* Removing them can move everyone below up, so it can influence ranking.
 
@@ -359,13 +342,13 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 ## Can wait
 
 ### OQ-45
-**Withdrawn 2026-12-11:** there are no personal trackers. *The original question:* **Personal tracker registration.** May anyone register as a tracker? Do 16–17-year-olds need consent, and must their email be verified?
+**Withdrawn 2026-12-11:** there are no personal trackers. *The original question:* **Personal tracker registration.** May anyone register as a tracker? Must their email be verified?
 
 *Why it matters:* 16–17-year-olds are still minors in many laws.
 
 | Option | Risk |
 |---|---|
-| Open with email verification | Consent still needed for 16–17 |
+| Open with email verification | 16–17-year-olds are still minors |
 | Invitation only | Fewer users |
 
 *Recommended:* Keep it off until decided. The code refuses registration by default.
@@ -500,7 +483,7 @@ Only the Project Owner can close a question. Recommendations are proposals, not 
 
 | Question | Behavior now |
 |---|---|
-| OQ-07 | Closed: consent is not required ([BR-62](BUSINESS-RULES.md#br-62)). A child can be added when `MINOR_REGISTRATION_ENABLED` is `true` |
+| OQ-07 | Closed: consent removed ([BR-62](BUSINESS-RULES.md#br-62)). A child can be added when `MINOR_REGISTRATION_ENABLED` is `true` |
 | OQ-46 | Others see a code, or a nickname if the Admin set one |
 | OQ-33 | Records and ranks stay, but the child is hidden from others |
 | OQ-02 | A full on-time day containing a home prayer waits: it neither adds to nor breaks a streak |

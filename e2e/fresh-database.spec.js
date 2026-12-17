@@ -8,7 +8,7 @@ const ADMIN = "admin@example.com";
 const MENTOR = "first.mentor@example.com";
 const CHILD = { name: "Amina First", username: "star.reader7", password: "first child password" };
 const ADMIN_VIEWS = ["overview", "mentors", "people", "campaign", "reviews", "spot", "results", "audit", "settings"];
-const MENTOR_PAGES = ["/mentor", "/mentor/participants", "/mentor/verify", "/mentor/ranking", "/mentor/profile"];
+const MENTOR_PAGES = ["/mentor", "/mentor/add", "/mentor/participants", "/mentor/verify", "/mentor/ranking", "/mentor/profile"];
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 const bornAged = (years) => `${Number(today().slice(0, 4)) - years}-01-01`;
 
@@ -80,7 +80,7 @@ test("a fresh database: every role's first day works, with no crash", async ({ b
       await expect(heading(mentor)).toBeVisible();
       await noErrorCard(mentor);
     }
-    for (const path of ["/mentor", "/mentor/participants", "/mentor/verify"]) {
+    for (const path of ["/mentor/add", "/mentor/participants", "/mentor/verify"]) {
       await mentor.goto(path);
       await expect(mentor.getByText("No campaign has started yet")).toBeVisible();
     }
@@ -109,7 +109,7 @@ test("a fresh database: every role's first day works, with no crash", async ({ b
       await expect(heading(mentor)).toBeVisible();
       await noErrorCard(mentor);
     }
-    await mentor.goto("/mentor");
+    await mentor.goto("/mentor/add");
     await mentor.getByLabel("Full name").fill(CHILD.name);
     await mentor.getByLabel("Date of birth").fill(bornAged(10));
     await mentor.getByRole("button", { name: "Next", exact: true }).click();

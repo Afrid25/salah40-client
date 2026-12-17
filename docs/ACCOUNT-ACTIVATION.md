@@ -46,22 +46,12 @@ Adding a mentor emails them a link, valid 24 hours, for setting a password. The 
 ## Children
 
 1. A mentor or the Admin adds the child: name and birth date, ages 7–15 on the cycle's first day.
-2. The mentor creates the login: a username, a password, and a tick that a parent has agreed. The tick is recorded as consent.
+2. The mentor creates the login: a username and a password.
 3. The child signs in. Their history is the same profile, never a second one.
 
 A username may not be the child's real name. The mentor can reset the password, which signs the child out everywhere; nobody can ever read one. Only the mentor the child has **now** may do this.
 
-A child without a phone needs no login: the Admin records the parent's paper consent instead.
-
-## Consent
-
-| State | Effect |
-|---|---|
-| None | No attendance |
-| Granted: by the mentor's tick, or a paper form the Admin checked | Takes part |
-| Withdrawn: by the Admin | Login and new attendance stop at once; hidden from others; history kept. Only the Admin can restore it |
-
-Nothing about the parent is stored. No lawyer has reviewed this process ([OQ-07](OPEN-QUESTIONS.md#oq-07)).
+A child without a phone needs no login.
 
 ## Forgotten passwords
 

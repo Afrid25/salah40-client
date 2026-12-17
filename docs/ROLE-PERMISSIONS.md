@@ -35,4 +35,3 @@ The **Project Owner** is a person, not a role here ([BR-45](BUSINESS-RULES.md#br
 4. A mentor may act on any enrolled participant; who added them is information only. Only one review of an item counts: a second one gets `409` with the first reviewer's name.
 5. The reviewer may never be the submitter.
 
-*2026-12-13: recording and withdrawing consent were removed, because consent is no longer required ([BR-62](BUSINESS-RULES.md#br-62)). Nobody records or checks it.*

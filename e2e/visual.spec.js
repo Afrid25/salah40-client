@@ -9,7 +9,7 @@ const SHOTS = process.env.SHOTS; // a folder, when pictures are wanted
 const VIEWS = {
   child: ["home", "progress", "ranking", "profile", "settings"],
   // A mentor's pages are routes. DETAIL stands for the first participant listed, REVIEW for their review.
-  mentor: ["/mentor", "/mentor/participants", "DETAIL", "DETAIL#attendance", "DETAIL#qaza", "DETAIL#login", "DETAIL#profile", "/mentor/verify", "REVIEW", "/mentor/ranking", "/mentor/profile"],
+  mentor: ["/mentor", "/mentor/add", "/mentor/participants", "DETAIL", "DETAIL#attendance", "DETAIL#qaza", "DETAIL#login", "DETAIL#profile", "/mentor/verify", "REVIEW", "/mentor/ranking", "/mentor/profile"],
   admin: ["overview", "mentors", "people", "campaign", "reviews", "spot", "results", "audit", "settings"],
 };
 const GOOGLE = "https://accounts.google.com/**";

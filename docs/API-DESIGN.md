@@ -67,12 +67,19 @@ P = participant, M = mentor, A = Admin.
 | PATCH `/enrollments/:id/participant` | M A | Correct a name |
 | GET, POST `/enrollments/:id/login` · POST `/enrollments/:id/login/password` | M | A child's login |
 | GET `/enrollments/:id/progress`, `/attendance`, `/qaza` | P M A | Progress and records. For mentors and the Admin: `addedBy`, and the names of who recorded and verified each record |
-| POST `/enrollments/:id/attendance` | P M | Submit a prayer |
+| POST `/enrollments/:id/attendance` | P M | Submit a prayer. `requestKey` (a UUID) makes a repeat the same save. A mentor's offline app may add `tappedAt` (ISO time): the prayer lock is checked against it if it is within the last 6 hours and not in the future, else against the time of arrival |
 | POST `/enrollments/:id/qaza/:qazaId/complete` | P M | Qaza completed |
 | POST `/enrollments/:id/qaza/:qazaId/review` | M | Accept or reject it |
 | GET `/requests[?enrollmentId=]` · POST `/requests/:id/review` | M | Everything waiting, or one participant's, oldest day first, with who sent it and when. A second review gets `409 ALREADY_REVIEWED` with `details: { status, by }` |
 | POST `/enrollments/:id/requests/approve-day` | M | `{ date, requestIds }` (1–20): accepts one participant's one day in one transaction, each audited. Mixed dates `422 MIXED_DATES`; another participant's `404`; own `403`. Returns `{ approved, skipped: [{ id, status, by }] }`; repeating it changes nothing |
 | GET `/roster?cycleId=` or `?enrollmentId=` | M | Read only. Everyone enrolled in a cycle (or one participant), for any active mentor, paged: name, code, deleted or not, `addedBy`, campaign age, username (null with no login), one day's records, waiting submissions and Qaza, and `review: { pendingCount, pendingQazaCount, oldestPendingDate, hasLate, hasQaza, allVerified }` over the whole cycle. `meta.date` is the day shown: today, or the last day once the cycle ends. `meta.waiting` counts participants with anything waiting, for the Verify tab. For a cycle, `meta.prayers` is `{ FAJR: { mosque, pending }, … }` for that day: verified mosque-congregation records and waiting submissions, with `meta.total` as everyone enrolled. Never a password or birth date |
+| GET `/feed/today-counts` | A, M, P | Today's verified mosque-congregation count per prayer and the total enrolled, for the cycle running now. A participant gets `{ mosque }` only; staff also `pending`. Never a name |
+| GET `/feed/notices` | A, M, P | Notices, pinned first, then newest, none past its `expiresOn` day. Plain text |
+| GET `/feed/funds` | A, M | Both fund balances, when each last changed, and its last 5 entries. A participant gets `403` |
+| GET `/admin/funds` · GET `/admin/funds/ledger?fund=&from=&to=` · GET `…/ledger.csv` | A | The same summary; one fund's full ledger newest first with `balanceAfter` (the true running balance, even filtered by date), `isReversed`; the CSV (formula-safe) |
+| POST `/admin/funds/entries` | A | `{ fund: TABARRUK or PRIZE, type: IN or OUT, amount: whole taka 1–10,000,000, date, note ≤200 }`. Answers `{ id, balanceAfter, isNegative }`: going below zero is a warning, not a refusal. Audited `FUND_ENTRY_ADDED` |
+| POST `/admin/funds/entries/:id/reverse` | A | `{ reason }`: adds the opposite entry dated today, linked by `reversesId`. Entries are never edited or deleted. A second reversal `409 ALREADY_REVERSED`; of a reversal `422`. Audited `FUND_ENTRY_REVERSED` |
+| GET/POST `/admin/notices` · PUT/DELETE `/admin/notices/:id` | A | `{ title ≤80, body ≤500, expiresOn?, isPinned? }`. Only the Admin who posted it may change or remove it (`403 NOT_YOUR_NOTICE`). Audited |
 | POST `/requests/:id/undo` | M | A mentor voids their own record, using the `id` their save returned, within 2 minutes of making it (audited `RECORD_UNDONE`, same void as an Admin correction). Another mentor's `403 NOT_YOUR_RECORD`; later `422 UNDO_EXPIRED`; a child's request or one already voided `404` |
 | GET `/enrollments/:id/milestones` · POST `/enrollments/:id/milestones/seen` | P | Popups |
 
@@ -85,7 +92,7 @@ P = participant, M = mentor, A = Admin.
 | PUT `/cycles/:id/awards` | Awards, until the results are final (then `422 CYCLE_FINALIZED`); audited with before and after |
 | GET `/cycles/:id/ranking`, `/results.csv`, `/spot-check` · POST `/cycles/:id/finalize` | Results. Real names only with `?names=true` |
 | POST `/enrollments` | Enroll in another cycle. (Changing a child's mentor was removed on 2026-12-12: every mentor serves every child, [BR-58](BUSINESS-RULES.md#br-58)) |
-| PUT `/participants/:id/public-name` | Nickname. (GET and POST `/participants/:id/consent` were removed on 2026-12-13: consent is not required, [BR-62](BUSINESS-RULES.md#br-62)) |
+| PUT `/participants/:id/public-name` | Nickname. |
 | GET `/waiting` | How many submissions and flags are open |
 | POST `/records/:id/flag`, `/records/:id/correct` · GET `/reviews` · POST `/reviews/:id/decide` | Investigate and correct |
 | POST `/participants/:id/deletion`, `/deletions/:id/acknowledge`, `/deletions/:id/execute`, `/participants/:id/restore` | Two-step deletion |
@@ -109,4 +116,4 @@ P = participant, M = mentor, A = Admin.
 
 No route sets a rank, points or a winner.
 
-*2026-12-13, consent removed ([BR-62](BUSINESS-RULES.md#br-62)):* `POST /enrollments/:id/login` takes `{ username, password }`. An older page that still sends `consent` is accepted, and the value is ignored. No response includes `consentStatus` any more.
+`POST /enrollments/:id/login` takes `{ username, password }`.

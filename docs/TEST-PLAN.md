@@ -176,9 +176,9 @@ The 17 scenarios from the second remediation, in the same order.
 | ID | Type | Test | Expected | Edge |
 |---|---|---|---|---|
 | TC-99 | Boundary | Finalize on the day after a cycle ends, then the next | Refused; allowed | |
-| TC-100 | Exception | Child without consent: attendance, code, next cycle | All refused | |
-| TC-101 | Exception | Mentor, child or stranger records consent | Refused | |
-| TC-102 | Normal | Withdraw, then give consent again | Stops at once, history kept; resumes | EC-85 to EC-87 |
+| TC-100 | Removed (BR-62) | Removed (BR-62) | Removed (BR-62) | |
+| TC-101 | Removed (BR-62) | Removed (BR-62) | Removed (BR-62) | |
+| TC-102 | Removed (BR-62) | Removed (BR-62) | Removed (BR-62) | |
 | TC-103 | Privacy | Top three seen by another child | Code or nickname only | |
 | TC-104 | Privacy | Both results files | Names only in the private one; both logged | |
 | TC-105 | Security | Every campaign and Admin route without signing in; every Admin route as mentor and child | All refused | |
@@ -208,7 +208,7 @@ The owner's eleven required tests, in order, then two more.
 | Suite | Covers |
 |---|---|
 | `salah40-server/test/unit.test.js` | Ranking, Qaza, streak, milestones, dates, ages |
-| `salah40-server/test/api.test.js`, `safeguards.test.js` | Permissions, attendance, cycles, results, consent, privacy, deletion |
+| `salah40-server/test/api.test.js`, `safeguards.test.js` | Permissions, attendance, cycles, results, privacy, deletion |
 | `salah40-server/test/auth.test.js`, `identity.test.js`, `mentors.test.js`, `childLogins.test.js`, `passwords.test.js` | Signing in, each role's door, the mentor registry, children's logins, passwords and email |
 | `salah40-server/test/attendanceTimeout.test.js` | Every prayer, place and role; a save after the API died mid-save |
 | `salah40-server/test/deploy.test.js` | The daily job twice, Bangladesh days under other clocks, the proxy, cookies, production settings, wiping data |

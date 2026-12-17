@@ -63,7 +63,7 @@ Specific to this version:
 
 **Admin separation:** `/admin/login` sends `additionalData: { portal: 'admin' }`; the hook refuses an Admin elsewhere and a Mentor there. This is tidiness, not security (the browser sends it); the real protection is the stored role. Not linking the page doesn't make it secret.
 
-**Child passwords:** new `POST /enrollments/:id/login` (create) and `/login/password` (reset), limited by `enrollmentInScope` to the **current** Mentor. The child must not be archived. **Consent (Q3):** the create form has a required tick, "guardian's consent taken"; without it the server refuses. In one transaction the tick sets `consentStatus: GRANTED`, saves a `ConsentRecord` (`method: MENTOR_CONFIRMED`, `recordedBy` = the Mentor) and is audited. This replaces the Admin's consent step. A Mentor can't re-grant consent the Admin has withdrawn. Until the login exists the child has no consent, so attendance is refused, as today. Reset ends the child's sessions [T], clears the lockout and is audited. No route ever returns a password.
+**Child passwords:** new `POST /enrollments/:id/login` (create) and `/login/password` (reset), limited by `enrollmentInScope` to the **current** Mentor. The child must not be archived. Removed (BR-62). Reset ends the child's sessions [T], clears the lockout and is audited. No route ever returns a password.
 
 ## 5. Removal list
 **Delete**
@@ -76,7 +76,7 @@ Specific to this version:
 - `S/src/models/index.js`: delete `OneTimeCode`; replace `Session`; trim `User` (password, TOTP, recovery fields)
 - `S/src/middleware/index.js` (`loadSession`, `csrf`, `allow`); `S/src/routes/http.js` (cookie helpers); `S/src/crypto.js` (keep argon2 and `readableCode`)
 - `S/src/services/{mentors,participants,deletion}.js`; `S/src/routes/{admin,campaign,schemas}.js` (drop invite, code, mfa-recovery); `S/src/{app,config,server}.js`; `S/scripts/e2e-server.js`
-- `C/src/components/auth.jsx`, plus parts of `mentors`, `consent` (RecoveryDialog and the Admin's grant-consent form), `admin` (activation code), `people` (child login) and `shell.jsx`; `C/src/app/page.jsx`; `C/src/lib/{api,i18n}.js`; new `C/src/app/admin/login/page.jsx`
+- `C/src/components/auth.jsx`, plus parts of `mentors`, `admin` (activation code), `people` (child login) and `shell.jsx`; `C/src/app/page.jsx`; `C/src/lib/{api,i18n}.js`; new `C/src/app/admin/login/page.jsx`
 - Tests: `S/test/{helpers,api,mentors,safeguards}.test.js` files, `C/e2e/campaign.spec.js`. Docs: ACCOUNT-ACTIVATION and nine or so others [E]
 
 ## 6. Environment
@@ -103,7 +103,7 @@ New tests:
 2. **Unauthorized Google:** unknown, unverified and suspended emails refused, with **no** user or session saved
 3. **Revoked mentor:** next request 401 on every Mentor route; revoke during sign-in; re-authorize needs a fresh sign-in, old cookie dead, history intact
 4. **Role manipulation:** role sent in sign-in, sign-up, update-user and child creation; child and Mentor refused on Admin routes
-5. **Child login:** refused without the consent tick; the tick is stored and audited; password reset kills old password and sessions; the Admin and children are refused; since 2026-12-12 any active Mentor may act ([BR-58](BUSINESS-RULES.md#br-58))d; never in a response or the audit log; consent withdrawal blocks sign-in
+5. **Child login:** password reset kills old password and sessions; the Admin and children are refused; since 2026-12-12 any active Mentor may act ([BR-58](BUSINESS-RULES.md#br-58))d; never in a response or the audit log
 6. **Safety:** wrong `Origin` refused; lockout after 5 tries; `set-admin` refuses a Mentor's email
 
 ## 8. Implementation order (server and client both run after each)
@@ -130,5 +130,5 @@ Between 5 and 6 a Mentor can't yet give a child a login; there are no real users
 ## 10. Owner decisions (final)
 1. **TOTP dropped** for Admin and Mentor. The Admin protects their Gmail with Google 2-Step Verification.
 2. **Tracker (16+) accounts dropped** for now.
-3. **Consent kept, simplified:** the Mentor ticks "guardian's consent taken" when creating a child's login. Stored and audited; no separate Admin step (section 4). `MINOR_REGISTRATION_ENABLED=true`.
+3. **Consent:** Removed (BR-62). `MINOR_REGISTRATION_ENABLED=true`.
 4. **The Mentor sets the child's password.** Never shown again; no forced change at first sign-in.

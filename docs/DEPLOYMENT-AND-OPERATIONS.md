@@ -34,7 +34,7 @@ Atlas's free plan has none. Run `npm run backup` in `salah40-server` every week 
 
 | When | Task |
 |---|---|
-| A week before | Consent complete, children added to the new cycle, awards set |
+| A week before | Children added to the new cycle, awards set |
 | Days 1–40 | Glance at flagged records and the audit log; urgent fixes only |
 | Day 41 | The next cycle begins. **The last day for spot checks, corrections and reviews** |
 | Day 42 | Results become final by themselves, once nothing waits for review |

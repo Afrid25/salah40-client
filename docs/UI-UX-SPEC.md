@@ -39,7 +39,7 @@ Real addresses, so Back, reload and links work, also in the installed app. Signi
 
 | Route | Shows |
 |---|---|
-| `/mentor` | Add a participant in two steps: name and date of birth, with a preview of campaign age (7–15 on the cycle's first day; the server decides), then an optional login with the guardian's consent. If only the login fails, the participant is kept and the page says so. The username is shown once; the password never again |
+| `/mentor` | Add a participant in two steps: name and date of birth, with a preview of campaign age (7–15 on the cycle's first day; the server decides), then an optional login. If only the login fails, the participant is kept and the page says so. The username is shown once; the password never again |
 | `/mentor/participants` | **All participants** in the cycle, whoever added them ("Added by"): search by name or username, filters (all, no login, waiting for review today), today's five marks. Cards on a phone, a table on wide screens |
 | `/mentor/participants/[id]` | One participant in sections kept after the #: overview (day, today, streak, next milestone, mosque and home), attendance, Qaza, login, profile (name only; the birth date is fixed). Only an id that does not exist or is not enrolled is "Not found" |
 | `/mentor/verify` | One card per participant with anything waiting, oldest first: avatar with badge, name, username, count, oldest date, chips for late entries and Qaza. Search by name; filters "To review" (default) and "All reviewed" |

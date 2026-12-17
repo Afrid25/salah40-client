@@ -7,7 +7,7 @@
 | FR-01 | The Admin starts a series of shared 40-day cycles that repeat by themselves | BR-01, BR-02, BR-26, BR-50 |
 | FR-02 | Mentors and the Admin create participant profiles without a login | BR-16 |
 | FR-03 | The system warns of likely duplicate profiles at creation | BR-18 |
-| FR-04 | Registration can be switched off; no child takes part without recorded consent | BR-23, BR-52 |
+| FR-04 | Registration can be switched off | BR-23 |
 | FR-05 | A mentor creates a login for an existing profile, and resets its password | BR-17, BR-18 |
 | FR-06 | A participant submits attendance per prayer and sees request status | BR-03, BR-19 |
 | FR-07 | A mentor submits attendance for any enrolled participant (BR-58) | BR-16, BR-20 |

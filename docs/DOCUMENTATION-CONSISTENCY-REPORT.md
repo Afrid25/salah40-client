@@ -27,7 +27,7 @@
 | The new first ranking criterion equals the old third | Confirmed by the owner; the duplicate was removed (BR-08) |
 | "Admin configures the Qaza deadline" but it "ends at the end of the following day" | Confirmed as fixed; the stored setting was removed |
 | "Maximum 80 points", but no points formula exists | 80 is the most Fajr and Isha prayers in 40 days; nothing was invented |
-| Mentors have "guardian-like" duties, but consent must be approved | Mentors cannot give consent (OQ-07) |
+| Mentors have "guardian-like" duties | Removed (BR-62) |
 | Next cycle starts at once, but the Admin configures future cycles | Works only if paused first; listed as a gap in EVENT-MANAGEMENT |
 
 ## Not verified

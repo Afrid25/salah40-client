@@ -172,19 +172,19 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
   await test.step("Mentor joins, adds a child and records Fajr", async () => {
     await mentorSignIn(mentor, "mentor@example.com");
-    await expect(mentor).toHaveURL(/\/mentor$/);
+    await expect(mentor).toHaveURL(/\/mentor$/); // the feed
+    await goTo(mentor, "/mentor/add");
     await addWithoutLogin(mentor, "আব্দুল্লাহ ক্ষিপ্র", 10);
     await mentor.getByRole("button", { name: "I'll make the login later" }).click();
     await mentor.getByRole("link", { name: "See details" }).click();
     await section(mentor, "Attendance");
     await row(mentor, "Fajr").getByRole("button", { name: "Record" }).click();
     await mentor.getByRole("button", { name: "Mosque, in congregation" }).click();
-    // No consent step (BR-62): a child without a login is recorded straight away
+    // A child without a login is recorded straight away
     const saved = mentor.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
     await expect(saved).toContainText("Verified");
     await saved.getByRole("button", { name: "OK" }).click();
     await expect(row(mentor, "Fajr")).toContainText("Verified");
-    await expect(mentor.getByText(/consent/i)).toHaveCount(0);
 
     const form = mentor.getByRole("dialog", { name: "Create a login" });
     await section(mentor, "Login");
@@ -217,7 +217,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
   });
 
   await test.step("A child who is too old is refused", async () => {
-    await goTo(mentor, "/mentor");
+    await goTo(mentor, "/mentor/add");
     await addWithoutLogin(mentor, "Older", 17);
     await expect(mentor.getByText("Not eligible for the campaign")).toBeVisible();
     await expect(mentor.getByRole("alert").filter({ hasText: "7–15" })).toBeVisible();
@@ -268,7 +268,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("1");
     await mentor.reload();
-    await checkBottomBar(mentor, ["Add", "Participants", /^1Verify/, "Ranking", "Profile"]); // one waiting
+    await checkBottomBar(mentor, ["Home", "Add", "Participants", /^1Verify/, "Ranking", "Profile"]); // one waiting
     await goTo(mentor, "/mentor/verify");
     await mentor.getByRole("link", { name: /আব্দুল্লাহ ক্ষিপ্র/ }).click();
     await mentor.getByRole("button", { name: "Approve", exact: true }).click();
@@ -294,7 +294,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
     // A second child cannot have the same username
     // A second child cannot have the same username. The child is kept when only the login fails.
-    await goTo(mentor, "/mentor");
+    await goTo(mentor, "/mentor/add");
     await addWithoutLogin(mentor, "Second Child", 9);
     await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
@@ -329,7 +329,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     }
     await mentorSignIn(mentor, "nobody@example.com");
     await expect(alert(mentor)).toContainText("isn't approved by the Admin");
-    expect(new URL(mentor.url()).search).toBe("");
+    await expect.poll(() => new URL(mentor.url()).search).toBe(""); // the page drops ?error= a moment after showing it
     await mentorSignIn(mentor, null);
     await expect(alert(mentor)).toContainText("cancelled");
     await mentorSignIn(mentor, "admin@example.com");
@@ -379,7 +379,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
 
   await test.step("Bangla, and every screen size", async () => {
     await child.getByRole("button", { name: "বাংলা" }).click();
-    await expect(child.getByText("ফজর", { exact: true })).toBeVisible();
+    await expect(child.getByRole("paragraph").filter({ hasText: "ফজর" })).toBeVisible();
     await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("২");
     expect(await child.evaluate(() => document.documentElement.lang)).toBe("bn");

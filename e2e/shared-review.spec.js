@@ -52,7 +52,7 @@ const waitingPeople = async (page) => Number((await verifyTab(page).textContent(
 
 /** Adds a child through the two steps. Returns their enrollment id. */
 async function addChild(page, name, username) {
-  await goTo(page, "/mentor");
+  await goTo(page, "/mentor/add");
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Date of birth").fill(bornAged(11));
   await page.getByRole("button", { name: "Next", exact: true }).click();

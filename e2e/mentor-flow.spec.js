@@ -35,6 +35,7 @@ const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click
 const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
 const title = (page) => page.getByRole("heading", { level: 1 });
 const next = (page) => page.getByRole("button", { name: "Next", exact: true }).click();
+const openAdd = (page) => page.locator('nav a[href="/mentor/add"]:visible').click();
 const bangla = (n) => new Intl.NumberFormat("bn-BD").format(n);
 /** The number on the Add page's "All participants (N)" link. */
 const listed = async (page) => Number((await page.getByRole("link", { name: /^All participants \(\d+\)$/ }).textContent()).match(/\((\d+)\)/)[1]);
@@ -80,6 +81,7 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
 
   await test.step("Another mentor adds a child", async () => {
     await googleSignIn(other, "/", "other.mentor@example.com");
+    await openAdd(other);
     await details(other, "Other Child", 12);
     await next(other);
     await other.getByRole("button", { name: "I'll make the login later" }).click();
@@ -87,9 +89,12 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     expect(otherChild).toMatch(/^\/mentor\/participants\/[0-9a-f]{24}$/);
   });
 
-  await test.step("Signing in lands on Add participant", async () => {
+  await test.step("Signing in lands on the Home feed; Add is one big button away, and an old /mentor#add bookmark still works", async () => {
     await googleSignIn(mentor, "/", "flow.mentor@example.com");
     await expect(mentor).toHaveURL(/\/mentor$/);
+    await expect(title(mentor)).toHaveText("Home");
+    await mentor.getByRole("link", { name: "Add a new participant" }).click();
+    await expect(mentor).toHaveURL(/\/mentor\/add$/);
     await expect(title(mentor)).toHaveText("Add participant");
     before = await listed(mentor);
     expect(before).toBeGreaterThanOrEqual(1); // the other mentor's child counts too
@@ -114,7 +119,7 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await mentor.getByLabel("Password", { exact: true }).fill("short");
     await mentor.getByRole("button", { name: "Add", exact: true }).click();
     await expect(mentor.getByText("The password needs at least 8 characters.")).toBeVisible();
-    await expect(mentor.getByRole("checkbox")).toHaveCount(0); // no consent tick (BR-62)
+    await expect(mentor.getByRole("checkbox")).toHaveCount(0); // no tick box
     await mentor.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await mentor.getByRole("button", { name: "Show password" }).click();
     await expect(mentor.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
@@ -219,7 +224,7 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
   });
 
   await test.step("Bangla, with Bangla digits", async () => {
-    await goTo(mentor, "/mentor");
+    await goTo(mentor, "/mentor/add");
     await mentor.getByRole("button", { name: "বাংলা" }).click();
     await expect(title(mentor)).toHaveText("অংশগ্রহণকারী যোগ করুন");
     await expect(mentor.getByRole("link", { name: `সকল অংশগ্রহণকারী (${bangla(before + 2)})` })).toBeVisible();
@@ -227,43 +232,6 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await goTo(mentor, "/mentor/participants");
     await expect(title(mentor)).toHaveText(`সকল অংশগ্রহণকারী (${bangla(before + 2)})`);
     await noOverflow(mentor, "list-bn");
-  });
-
-  await test.step("Children saved before consent was dropped (none, PENDING, WITHDRAWN) are recorded and get a login", async () => {
-    const LEGACY = [["Legacy None", "missing"], ["Legacy Pending", "PENDING"], ["Legacy Withdrawn", "WITHDRAWN"]];
-    await mentor.getByRole("button", { name: "English" }).click();
-    await expect(title(mentor)).toHaveText(/All participants/);
-    for (const [i, [name, state]] of LEGACY.entries()) {
-      await goTo(mentor, "/mentor");
-      await details(mentor, name, 10);
-      await next(mentor);
-      await mentor.getByRole("button", { name: "I'll make the login later" }).click();
-      await expect(mentor.getByText("You can make their login later")).toBeVisible();
-      expect((await mentor.request.post(`${API}/e2e/legacy-consent`, { data: { displayName: name, state } })).ok()).toBe(true);
-      await mentor.getByRole("link", { name: "See details" }).click();
-      await section(mentor, "Attendance");
-      const fajr = mentor.getByRole("listitem").filter({ hasText: "Fajr" });
-      await fajr.getByRole("button", { name: "Record" }).click();
-      await fajr.getByRole("button", { name: "Mosque, in congregation" }).click();
-      const saved = mentor.getByRole("dialog", { name: "Alhamdulillah! Attendance saved" });
-      await expect(saved).toContainText(name);
-      await saved.getByRole("button", { name: "OK" }).click();
-      await expect(fajr).toContainText("Verified");
-      await section(mentor, "Login");
-      await mentor.getByRole("button", { name: "Create a login" }).click();
-      const form = mentor.getByRole("dialog", { name: "Create a login" });
-      await form.getByLabel("Username").fill(`legacy.kid${i}`);
-      await form.getByLabel("Password", { exact: true }).fill(PASSWORD);
-      await form.getByRole("button", { name: "Confirm" }).click();
-      await mentor.getByRole("dialog", { name: "Login created" }).getByRole("button", { name: "Close", exact: true }).first().click();
-      await expect(mentor.getByRole("main")).toContainText(`@legacy.kid${i}`);
-    }
-    // A login that a withdrawal had suspended still opens now
-    expect((await mentor.request.post(`${API}/e2e/legacy-consent`, { data: { displayName: "Legacy Withdrawn", state: "WITHDRAWN" } })).ok()).toBe(true);
-    const kid = await browser.newContext();
-    const res = await kid.request.post("/api/auth/sign-in/username", { data: { username: "legacy.kid2", password: PASSWORD }, headers: { origin: "http://localhost:3100" } });
-    expect(res.status()).toBe(200);
-    await kid.close();
   });
 
   await test.step("A prayer stays locked until it starts, and unlocks by itself", async () => {

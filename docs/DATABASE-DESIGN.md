@@ -10,7 +10,6 @@ erDiagram
   USERS ||--o{ SESSIONS : has
   USERS ||--o| MENTOR_AUTHORIZATIONS : "allowed to mentor by"
   USERS ||--o{ ACCOUNTS : "signs in by"
-  PARTICIPANTS ||--o{ CONSENT_RECORDS : "covered by"
   SERIES ||--|{ CYCLES : "runs as"
   CYCLES ||--o{ ENROLLMENTS : includes
   PARTICIPANTS ||--o{ ENROLLMENTS : joins
@@ -35,8 +34,7 @@ erDiagram
 | `mentorAuthorizations` | `userId`, `email`, `status` (AUTHORIZED, SUSPENDED, REVOKED), `authorizedBy`, `authorizedAt`. The Mentor registry |
 | `session`, `verification` | BetterAuth's: who is signed in; password links, hashed |
 | `signInLocks`, `rateCounts` | Wrong passwords and requests, counted under a hash. They delete themselves |
-| `participants` | `code` (for staff to tell children apart), `displayName`, `birthDate`, `publicCode`, `publicName`, `consentStatus` (NONE, GRANTED, WITHDRAWN), `createdBy`, `userId`, `archivedAt` |
-| `consentRecords` | `participantId`, `status`, `method`, `consentDate`, `reason`, `recordedBy`. Never edited; nothing about the guardian |
+| `participants` | `code` (for staff to tell children apart), `displayName`, `birthDate`, `publicCode`, `publicName`, `createdBy`, `userId`, `archivedAt` |
 | `series` | `name`, `timeZone`, `pauseNext` |
 | `cycles` | `seriesId`, `number`, `startDate`, `endDate`, `awards`, `rulesVersion` (saved when the cycle starts), `finalizedAt` |
 | `enrollments` | `participantId`, `cycleId`, `mentorId`, `enrolledOn`, `closedAt` |

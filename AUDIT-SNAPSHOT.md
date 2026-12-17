@@ -46,8 +46,7 @@ Desktop/Projects/            (also holds unrelated projects: rentora-*, railway-
 - **MentorAuthorization**: userId (unique), email (unique), status (AUTHORIZED, SUSPENDED, REVOKED), authorizedBy, authorizedAt, inviteExpiresAt
 - **Session**: userId, tokenHash, csrf, mfa, recovering, expiresAt
 - **OneTimeCode**: purpose (INVITE, ACTIVATE, PASSWORD_RESET, MFA_RECOVERY), codeHash, attempts, usedAt, expiresAt
-- **Participant**: code (unique), displayName, birthDate, publicCode (unique), publicName, consentStatus, userId, archivedAt
-- **ConsentRecord**: participantId, status, method, consentDate, reason, recordedBy
+- **Participant**: code (unique), displayName, birthDate, publicCode (unique), publicName, userId, archivedAt
 - **Series**: name, timeZone, pauseNext
 - **Cycle**: seriesId + number (unique), startDate, endDate, awards[], finalizedAt
 - **Enrollment**: participantId + cycleId (unique), **mentorId**, enrolledOn, closedAt
@@ -72,7 +71,7 @@ Specifics:
 - **A `/api/admin`**
   - Mentors: GET, POST `/mentors`; POST `/mentors/:id/{invite,suspend,revoke,mfa-recovery}`; GET `/mentors/:id/history` (`suspend` also restores)
   - Campaign: POST `/series` `/series/pause` `/series/resume` `/cycles/:id/finalize`; PUT `/cycles/:id/awards`; GET `/cycles/:id/{ranking,results.csv,spot-check}`
-  - People: POST `/enrollments` `/participants/:id/{code,consent,deletion,restore}` `/deletions/:id/{acknowledge,execute}`; PATCH `/enrollments/:id/mentor`; PUT `/participants/:id/public-name`; GET `/participants/:id/consent`
+  - People: POST `/enrollments` `/participants/:id/{code,deletion,restore}` `/deletions/:id/{acknowledge,execute}`; PATCH `/enrollments/:id/mentor`; PUT `/participants/:id/public-name`
   - Oversight: POST `/records/:id/{flag,correct}` `/reviews/:id/decide`; GET `/reviews` `/audit`
 
 ## 7. Features
@@ -103,13 +102,8 @@ Status is from reading code (V). "Tested" means the server suite passed in this 
 
 Admin's Participants tab is **empty between cycles** (it needs an active or scheduled one): `C/src/components/admin.jsx`, `AdminHome`.
 
-## 8. Guardian and consent leftovers (V)
-- **Guardian:** no role, login or route. Only a comment in `S/src/models/index.js` and error text in `C/src/lib/i18n.js`.
-- **Consent gating: active throughout.** Without recorded consent, a child cannot be activated, re-enrolled, have attendance recorded, or appear in the public ranking.
-  - Server: `S/src/models/index.js`, `S/src/domain/rules.js`, `S/src/services/{attendance,auth,participants,progress,deletion}.js`, `S/src/routes/{admin,schemas}.js`
-  - Client: `C/src/components/{consent,admin,people}.jsx`
-  - Separately, `MINOR_REGISTRATION_ENABLED` (default off) blocks creating **any** participant.
-- It was built because the owner's earlier instructions required consent. Removing it needs the owner's explicit decision.
+## 8. Guardian and consent
+- Removed ([BR-62](docs/BUSINESS-RULES.md#br-62)). No guardian role, login, route or consent field exists in code.
 
 ## 9. Tests
 | Suite | Result |
@@ -138,7 +132,7 @@ Contradictions:
 - LOCALIZATION says inputs have no fixed height; `C/src/components/ui/input.jsx` sets one
 - UI-UX-SPEC's sketches and status labels differ from the app (it calls them a "design target")
 
-**27 owner questions are open**; six block launch: OQ-07 consent, OQ-46 nicknames, OQ-13 retention, OQ-44 activation codes, OQ-24 hosting, OQ-10 day boundary.
+**27 owner questions are open**; five block launch: OQ-46 nicknames, OQ-13 retention, OQ-44 activation codes, OQ-24 hosting, OQ-10 day boundary.
 
 ## 12. Deployment
 - V: no deploy config, hosting link or live URL in either Salah40 folder; only localhost addresses. The `.vercel` folders nearby belong to the unrelated rentora projects.

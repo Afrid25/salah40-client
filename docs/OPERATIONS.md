@@ -18,7 +18,7 @@ For the Admin. How to put it online is in `salah40-server/docs/DEPLOY.md`; this 
 
 | When | What |
 |---|---|
-| A week before it starts | Consent forms complete; children added; awards set (Admin → Campaign) |
+| A week before it starts | Children added; awards set (Admin → Campaign) |
 | Days 1–40 | Spot checks now and then (Admin → Spot check); urgent corrections only |
 | **Day 41** | **Last day** for spot checks, corrections, flags and mentor reviews. The next cycle starts by itself |
 | Day 42 | Results become final by themselves once nothing waits for review. **Back up** that day |
@@ -40,6 +40,10 @@ Nothing waits for review means: no child's submission, no Qaza completion and no
 ## Adding a mentor
 
 Admin → Mentors → add their Gmail address and name. They get an email with a link to set a password, or they sign in with Google using that same address. If the email didn't arrive, use **Send again** (look in their spam folder first).
+
+## Leftover consent data
+
+A leftover `consentrecords` collection (and `consentStatus` fields on participants) from before [BR-62](BUSINESS-RULES.md#br-62) is unused and can be dropped when test data is wiped. No migration is provided.
 
 ## Backups
 
@@ -82,6 +86,17 @@ Set up a free uptime monitor once, for example [UptimeRobot](https://uptimerobot
 - `https://<website>.vercel.app/` (200).
 
 Have it email you and one mentor.
+
+**This also keeps the API warm.** On Vercel's free plan an idle API instance is stopped, and the next request pays for starting it again: loading the code (several seconds) and connecting to Atlas. A check every 5 minutes keeps an instance running, so mentors rarely meet that wait. `/api/health` is cheap on purpose: it reads the connection state and touches no collection.
+
+## Weak mobile data
+
+A phone on mobile data may reach the server slowly or lose the connection for a few seconds. The app handles it so attendance is not lost:
+
+- Each request waits up to 25 seconds. A GET, and an attendance save (which carries its own key, so repeating it cannot save it twice), is tried again twice, after 1 and 3 seconds.
+- The bar under the header says which it is: **no internet** (the phone is offline), **server slow, trying again**, or a plain error (server problem, or "try again in a while" after too many requests). A slow server is never called "no internet".
+- If an attendance save cannot reach the server, the mentor's phone keeps it (IndexedDB) and shows the child as amber "waiting to send". It is sent when the phone is back online, when the app is opened again, and every 30 seconds, oldest first, and a bar offers "Send now". The server checks the prayer lock against the time of the tap if that is within the last 6 hours and not in the future (else the time it arrives), and the late-entry rules apply as usual to a record sent after its day.
+- The service worker never answers /api, and shows the offline page only after a real network failure on a page load, never for a slow answer.
 
 ## When something breaks
 
