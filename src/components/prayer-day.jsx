@@ -6,6 +6,7 @@ import { Field, Loaded, ProgressRing } from "@/components/parts";
 import { PrayerCard } from "@/components/prayer-card";
 import { PRAYERS, readPrayer } from "@/components/prayer-states";
 import { api } from "@/lib/api";
+import { enqueue, isUnreached } from "@/lib/offline-queue";
 import { slotOf, useMinute, usePrayerTimes } from "@/lib/prayer-clock";
 import { useLoad, useText } from "@/lib/hooks";
 
@@ -34,7 +35,7 @@ function DayList({ day, date, today, name, save, reload }) {
   const [saved, setSaved] = useState(null);
   function celebrate(prayer, choice, result) {
     reload();
-    if (choice.kind === "QAZA") return;
+    if (choice.kind === "QAZA" || result.isQueued) return;
     setSaved({ name, prayer, location: choice.location, isVerified: result.status === "ACCEPTED", isAllFiveMosque: completesMosqueDay(day, prayer, choice) });
   }
   return (
@@ -84,7 +85,7 @@ function DaySummary({ date, isToday, day }) {
  * One day's five prayers for a campaign participant. `isSummary` shows the latest day alone, with its total.
  * `name` is shown when a prayer is saved.
  */
-export function CampaignDay({ enrollmentId, today, cycle, name, isSummary = false, onSaved }) {
+export function CampaignDay({ enrollmentId, today, cycle, name, isSummary = false, canQueue = false, onSaved }) {
   const last = today < cycle.endDate ? today : cycle.endDate;
   const [date, setDate] = useState(last);
   const day = useLoad(`${enrollmentId}|${date}`, () => loadDay(enrollmentId, date));
@@ -93,9 +94,18 @@ export function CampaignDay({ enrollmentId, today, cycle, name, isSummary = fals
   async function save(prayer, choice) {
     const id = JSON.stringify([date, prayer, choice]);
     if (!keys.current.has(id)) keys.current.set(id, crypto.randomUUID());
-    const result = await api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey: keys.current.get(id) });
-    keys.current.delete(id);
-    return result;
+    const requestKey = keys.current.get(id);
+    try {
+      const result = await api.post(`/enrollments/${enrollmentId}/attendance`, { ...choice, date, prayer, requestKey }, { retry: true });
+      keys.current.delete(id);
+      return result;
+    } catch (error) {
+      // A mentor's record the network could not carry waits on the phone and is sent later, once.
+      if (!canQueue || !isUnreached(error)) throw error;
+      await enqueue({ key: requestKey, enrollmentId, name, date, prayer, ...choice });
+      keys.current.delete(id);
+      return { status: "QUEUED", isQueued: true };
+    }
   }
   return (
     <>

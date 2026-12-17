@@ -1,13 +1,10 @@
 // Caches only the offline page and fingerprinted assets. Never pages or /api:
 // children's records must not be left behind on a shared phone.
 // Bump VERSION when this file's behaviour changes; every deploy's assets have new names anyway.
-const VERSION = 2;
+const VERSION = 3;
 const CACHE = `salah40-v${VERSION}`;
 const OFFLINE = "/offline.html";
 const MAX_ASSETS = 80; // a few deploys' worth; older ones are dropped so phones don't fill up
-// Time to the first byte of a page. A stalled mobile connection shows the offline page, with
-// "Try again", instead of a blank screen that never finishes.
-const PAGE_WAIT_MS = 15_000;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, "/icon-192.png"])).then(() => self.skipWaiting()));
@@ -41,10 +38,11 @@ async function asset(event) {
   return response;
 }
 
+// The offline page is for a real network failure only. A slow answer is waited for: the browser
+// gives up on its own, and a slow server must never look like no internet. /api is never answered here.
 async function page(event) {
-  const timeout = new Promise((_, reject) => { setTimeout(() => reject(new Error("timeout")), PAGE_WAIT_MS); });
   try {
-    return await Promise.race([fetch(event.request), timeout]);
+    return await fetch(event.request);
   } catch {
     return (await caches.match(OFFLINE)) ?? Response.error();
   }

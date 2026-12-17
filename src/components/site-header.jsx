@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand";
+import { OrgHeader } from "@/components/org-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { setLang, useText } from "@/lib/hooks";
@@ -20,11 +21,12 @@ function LanguageSwitch({ user }) {
 }
 
 /** The sticky bar on every screen. No blur: that would trap the fixed tab bar inside it. */
-export function SiteHeader({ user, homeHref = "/", nav, className, children }) {
+export function SiteHeader({ user, homeHref = "/", nav, status, className, children }) {
   // A view needs a plain link: Next's own does not announce a changed hash.
   const HomeLink = homeHref.startsWith("#") ? "a" : Link;
   return (
     <header className="sticky top-0 z-40 border-b bg-card pt-[env(safe-area-inset-top)]">
+      {user && <OrgHeader />}
       <div className={cn("edges mx-auto flex min-h-14 w-full items-center justify-between gap-2", className)}>
         <HomeLink href={homeHref} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg leading-relaxed font-bold focus-visible:outline-2">
           <LogoMark className="size-8" /><span><Wordmark /></span>
@@ -32,6 +34,7 @@ export function SiteHeader({ user, homeHref = "/", nav, className, children }) {
         {nav}
         <div className="flex items-center gap-1"><LanguageSwitch user={user} />{children}</div>
       </div>
+      {status}
     </header>
   );
 }

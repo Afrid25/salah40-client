@@ -7,9 +7,17 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 25_000; // before the proxy in front of the API gives up, so there is always an answer
+import { watchRequest } from "@/lib/connection";
 
-async function send(method, path, body, headers) {
+const TIMEOUT_MS = 25_000; // before the proxy in front of the API gives up, so there is always an answer
+const RETRY_WAITS_MS = [1_000, 3_000]; // two more tries, with a wait that grows
+const UNREACHED = new Set([502, 503, 504]); // the proxy or server could not answer: nothing was saved
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One try. Says "slow" or "no internet" by what really happened, never one for the other. */
+async function attempt(method, path, body, headers) {
+  const done = watchRequest();
   try {
     const res = await fetch(`/api${path}`, {
       method,
@@ -21,12 +29,41 @@ async function send(method, path, body, headers) {
     return { res, json: await res.json().catch(() => null) };
   } catch (error) {
     throw new ApiError(error.name === "TimeoutError" ? "TIMEOUT" : "NETWORK", 0);
+  } finally {
+    done();
   }
 }
 
-async function call(method, path, body) {
-  const { res, json } = await send(method, path, body);
-  if (!json?.success) throw new ApiError(json?.error?.code ?? "SERVER_ERROR", res.status, json?.error?.details);
+// No answer, or one that is not the API's own (a proxy or platform error page): nothing was saved.
+const isLost = (outcome) => outcome instanceof ApiError || UNREACHED.has(outcome.res.status) || outcome.json === null;
+
+/**
+ * Sends a request. A GET, or a write with `retry` (one the server treats as the same if repeated), is
+ * tried again twice when nothing came back, so a dropped mobile connection mends itself.
+ */
+async function send(method, path, body, headers, { retry = method === "GET" } = {}) {
+  const tries = retry ? RETRY_WAITS_MS.length + 1 : 1;
+  for (let i = 1; ; i += 1) {
+    const outcome = await attempt(method, path, body, headers).catch((error) => error);
+    const isRetryable = isLost(outcome) && i < tries && navigator.onLine !== false;
+    if (!isRetryable) {
+      if (outcome instanceof ApiError) throw outcome;
+      return outcome;
+    }
+    await wait(RETRY_WAITS_MS[i - 1]);
+  }
+}
+
+/** The error code for an answer that was not a success: the server's own, or what its status means. */
+function failureCode({ res, json }) {
+  if (json?.error?.code) return json.error.code;
+  if (res.status === 429) return "TOO_MANY_REQUESTS";
+  return "SERVER_ERROR";
+}
+
+async function call(method, path, body, options) {
+  const { res, json } = await send(method, path, body, undefined, options);
+  if (!json?.success) throw new ApiError(failureCode({ res, json }), res.status, json?.error?.details);
   return json;
 }
 
@@ -34,9 +71,11 @@ const unwrap = async (promise) => (await promise).data;
 
 export const api = {
   get: (path) => unwrap(call("GET", path)),
-  post: (path, body = {}) => unwrap(call("POST", path, body)),
+  /** `retry` is for a write that carries its own key, so trying again cannot save it twice. */
+  post: (path, body = {}, options) => unwrap(call("POST", path, body, options)),
   put: (path, body) => unwrap(call("PUT", path, body)),
   patch: (path, body) => unwrap(call("PATCH", path, body)),
+  delete: (path) => unwrap(call("DELETE", path)),
   /** Keeps the paging details: { data, meta }. */
   page: (path) => call("GET", path),
 };

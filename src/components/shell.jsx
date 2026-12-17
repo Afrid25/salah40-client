@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AdminNav, AppNav } from "@/components/app-nav";
+import { ConnectionBar } from "@/components/connection-bar";
 import { PublicFooter } from "@/components/public-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -43,6 +44,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
         user={user}
         homeHref={hasViews ? views[0].href ?? `#${views[0].id}` : "/"}
         nav={hasViews && !isAdmin && <AppNav views={views} view={view} />}
+        status={user && <ConnectionBar isMentor={user.role === "MENTOR"} />}
         className={isAdmin ? "max-w-none" : "max-w-6xl"}
       >
         {isPublic && <a href="#sign-in" className={buttonVariants()}>{t("signIn")}</a>}
