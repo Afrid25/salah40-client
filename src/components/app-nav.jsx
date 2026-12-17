@@ -11,7 +11,7 @@ const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
 
 const tabClass = (open) => cn(
   "flex min-h-15 w-full flex-col items-center justify-center gap-0.5 rounded-lg px-px text-xs leading-relaxed font-medium focus-visible:outline-2 focus-visible:-outline-offset-2",
-  "topnav:min-h-11 topnav:flex-row topnav:gap-2 topnav:px-3 topnav:text-sm topnav:hover:bg-muted",
+  "topnav:min-h-11 topnav:flex-row topnav:gap-2 topnav:px-2 topnav:text-sm topnav:hover:bg-muted",
   open ? "text-active" : "text-muted-foreground hover:text-foreground",
 );
 

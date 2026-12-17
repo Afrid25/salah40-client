@@ -15,7 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLoad, useText } from "@/lib/hooks";
 import { withLinks } from "@/lib/links";
-import { MENTOR_HOME } from "@/lib/mentor-routes";
+import { ADD } from "@/lib/mentor-routes";
 import { dhakaToday, useMinute, usePrayerTimes, waqtNow } from "@/lib/prayer-clock";
 import { useFlip } from "@/lib/use-flip";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function useRoster() {
 }
 
 function AddLink({ label, className }) {
-  return <Link href={MENTOR_HOME} className={cn(buttonVariants(), "min-h-11", className)}><UserPlus aria-hidden="true" />{label}</Link>;
+  return <Link href={ADD} className={cn(buttonVariants(), "min-h-11", className)}><UserPlus aria-hidden="true" />{label}</Link>;
 }
 
 function TableHead() {
@@ -103,7 +103,7 @@ function Roster({ list, date, total, prayers }) {
           <TableHead />
           <ul ref={listRef} className="grid gap-2 md:gap-0 md:divide-y">
             {ordered.slice(0, shown).map((e) => (
-              <ParticipantRow key={e._id} entry={e} quick={{ current, next, isSaving: quick.isMarked(e._id), error: quick.errors[e._id], onRecord: () => quick.record(e) }} />
+              <ParticipantRow key={e._id} entry={e} quick={{ current, next, isSaving: quick.isMarked(e._id), isQueued: quick.isQueued(e._id), error: quick.errors[e._id], onRecord: () => quick.record(e) }} />
             ))}
           </ul>
         </div>
