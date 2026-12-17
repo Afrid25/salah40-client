@@ -1,6 +1,6 @@
 import pkg from "./package.json" with { type: "json" };
 
-const apiUrl = process.env.API_URL ?? "http://localhost:4000";
+const apiUrl = (process.env.API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
 if (process.env.VERCEL && !process.env.API_URL) throw new Error("Set API_URL to the API's address");
 
