@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Award, ChartLine, Settings as SettingsIcon } from "lucide-react";
 import { MosqueScene } from "@/components/mosque-scene";
 import { Empty, Loaded, Panel, Segmented } from "@/components/parts";
+import { Feed } from "@/components/feed/feed";
 import { CampaignDay } from "@/components/prayer-day";
 import { ProfileCard, ProfileLinks, Settings, SignOutButton } from "@/components/profile";
 import { CountsTable, currentCycle, loadProgress, Progress } from "@/components/progress";
@@ -87,6 +88,7 @@ function Today({ user, home: { today, cycle, enrollment } }) {
       <Greeting name={user.name} />
       <CampaignDay enrollmentId={enrollment._id} today={today} cycle={cycle} name={user.name} isSummary />
       <a href="#progress" className={buttonVariants()}>{t("fullRecord")}</a>
+      <Feed role="PARTICIPANT" />
     </>
   );
 }

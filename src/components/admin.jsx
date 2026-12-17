@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { CalendarPlus, CalendarRange, ChevronRight, Clock3, Flag, ShieldCheck, Trophy, UserPlus, Users } from "lucide-react";
 import { Campaign, Results } from "@/components/admin-campaign";
+import { AdminFunds } from "@/components/admin-funds";
+import { AdminWeeklyReport } from "@/components/admin-weekly-report";
+import { AdminNotices } from "@/components/admin-notices";
+import { Feed } from "@/components/feed/feed";
 import { AuditLog, Reviews, SpotCheck } from "@/components/admin-oversight";
 import { AdminPeople } from "@/components/admin-people";
 import { PrayerTimesSettings } from "@/components/admin-prayer-times";
@@ -88,6 +92,7 @@ function Overview({ data: { cycles, series, today } }) {
         <QuickAction href="#campaign" icon={CalendarRange} label={t(series ? "manageCampaign" : "startSeries")} />
         <QuickAction href="#results" icon={Trophy} label={t("ranking")} />
       </div>
+      <Feed role="ADMIN" />
     </>
   );
 }
@@ -132,6 +137,9 @@ export function AdminHome({ user, view }) {
   if (view === "mentors") return <Mentors />;
   if (view === "reviews") return <Reviews />;
   if (view === "audit") return <AuditLog />;
+  if (view === "funds") return <AdminFunds />;
+  if (view === "notices") return <AdminNotices />;
+  if (view === "weekly") return <AdminWeeklyReport />;
   if (view === "settings") return <AdminSettings user={user} />;
   return (
     <Loaded from={cycles}>{(data) => {

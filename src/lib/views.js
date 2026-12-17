@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { ChartLine, Flag, House, LayoutDashboard, ScrollText, SearchCheck, Settings, ShieldCheck, Trophy, UserRound, Users, CalendarRange } from "lucide-react";
+import { BellRing, Receipt, ChartLine, Landmark, Flag, House, LayoutDashboard, ScrollText, SearchCheck, Settings, ShieldCheck, Trophy, UserRound, Users, CalendarRange } from "lucide-react";
 
 const PROFILE = { id: "profile", icon: UserRound, label: "tabProfile" };
 const SETTINGS = { id: "settings", icon: Settings, label: "settings" };
@@ -20,6 +20,9 @@ const VIEWS = {
     { id: "mentors", icon: ShieldCheck, label: "mentors" },
     { id: "people", icon: Users, label: "participants" },
     { id: "campaign", icon: CalendarRange, label: "campaign" },
+    { id: "funds", icon: Landmark, label: "tabFunds", isMore: true },
+    { id: "notices", icon: BellRing, label: "tabNotices", isMore: true },
+    { id: "weekly", icon: Receipt, label: "weeklyReport", isMore: true },
     { id: "reviews", icon: Flag, label: "reviewsTitle", isMore: true },
     { id: "spot", icon: SearchCheck, label: "spotCheck", isMore: true },
     { id: "results", icon: Trophy, label: "results", isMore: true },
