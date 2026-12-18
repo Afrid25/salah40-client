@@ -28,7 +28,7 @@ async function googleSignIn(page, path, email) {
 
 const balanceOf = async (page) => Number((await page.locator('[data-fund="TABARRUK"] p.text-2xl').textContent()).replace(/[^\d]/g, ""));
 
-test("a mentor lands on the feed, a child sees no funds, and the Admin's entry reaches the mentor", async ({ browser }) => {
+test("a mentor lands on the feed, a child sees fund totals only, and the Admin's entry reaches the mentor", async ({ browser }) => {
   test.setTimeout(180_000);
   const problems = [];
   const [admin, mentor, child] = [await person(browser, problems), await person(browser, problems), await person(browser, problems)];
@@ -78,17 +78,18 @@ test("a mentor lands on the feed, a child sees no funds, and the Admin's entry r
     await expect(mentor).toHaveURL(/\/mentor$/);
   });
 
-  await test.step("A child sees the counts and notices, never a fund card, and the server refuses them", async () => {
+  await test.step("A child sees the counts, notices and fund totals, never who gave, and the server refuses the entries", async () => {
     await child.goto("/");
     await child.getByLabel("Username").fill(KID.username);
     await child.getByLabel("Password", { exact: true }).fill(KID.password);
     await child.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(child.getByRole("region", { name: "Today's attendance by prayer" })).toBeVisible();
     await expect(child.getByRole("heading", { name: "Notices" })).toBeVisible();
-    await expect(child.getByRole("heading", { name: "Funds" })).toHaveCount(0);
-    await expect(child.locator("[data-fund]")).toHaveCount(0);
+    await expect(child.locator('[data-fund="TABARRUK"]')).toBeVisible();
+    await expect(child.getByRole("button", { name: "Download report" })).toHaveCount(0);
     await expect(child.getByRole("link", { name: "Add a new participant" })).toHaveCount(0);
-    expect((await child.request.get("/api/feed/funds")).status()).toBe(403);
+    expect((await child.request.get("/api/feed/funds")).status()).toBe(200);
+    expect((await child.request.get("/api/feed/funds/entries")).status()).toBe(403);
   });
 
   let before;
@@ -96,8 +97,9 @@ test("a mentor lands on the feed, a child sees no funds, and the Admin's entry r
     before = await balanceOf(mentor);
     await admin.getByRole("button", { name: "More" }).click();
     await admin.getByRole("link", { name: "Funds" }).click();
+    await admin.getByLabel("Giver's name").fill("E2E Giver");
     await admin.getByLabel("Amount (৳)").fill("1234");
-    await admin.getByLabel("Note", { exact: true }).fill("e2e gift");
+    await admin.getByLabel("What was given", { exact: false }).fill("e2e gift");
     await admin.getByRole("button", { name: "Save entry" }).click();
     await expect(admin.getByText("e2e gift").first()).toBeVisible();
   });
@@ -106,7 +108,7 @@ test("a mentor lands on the feed, a child sees no funds, and the Admin's entry r
     await mentor.reload();
     await expect(mentor.locator('[data-fund="TABARRUK"]')).toContainText("e2e gift");
     expect(await balanceOf(mentor)).toBe(before + 1234);
-    await expect(mentor.locator('[data-fund="TABARRUK"]').getByRole("button")).toHaveCount(0);
+    await expect(mentor.locator('[data-fund="TABARRUK"]').getByRole("button")).toHaveCount(0); // the report button is on the card's header, not inside a fund
   });
 
   await test.step("The Admin reverses it, and the balance returns", async () => {

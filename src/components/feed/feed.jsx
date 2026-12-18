@@ -12,8 +12,8 @@ import { ADD } from "@/lib/mentor-routes";
 import { cn } from "@/lib/utils";
 
 /**
- * The home feed, in order: add someone (mentors; an Admin has quick actions of their own), today's counts, notices, funds (staff). Money is for staff
- * only: the server refuses everyone else, and the card is not even rendered for them.
+ * The home feed, in order: add someone (mentors; an Admin has quick actions of their own), today's counts, notices, fund totals. Everyone sees the totals;
+ * who gave what, and the report, are staff only: the server refuses a child both.
  */
 export function Feed({ role }) {
   const { t } = useText();
@@ -27,7 +27,7 @@ export function Feed({ role }) {
       )}
       <TodayCounts />
       <Notices />
-      {isStaff && <FundsCard />}
+      <FundsCard canReport={isStaff} />
       {role === "MENTOR" && <WeeklyReportsCard />}
     </>
   );

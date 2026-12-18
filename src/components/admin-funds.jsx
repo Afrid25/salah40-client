@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Download, Undo2 } from "lucide-react";
-import { EntryLine, useTaka } from "@/components/feed/funds-card";
+import { EntryLine, FundsCard, useTaka } from "@/components/feed/funds-card";
 import { ErrorNote, Field, Loaded, Panel, Select } from "@/components/parts";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { takaWords } from "@/lib/fund-report";
 import { useAction, useLoad, useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -13,28 +14,55 @@ const FUNDS = ["TABARRUK", "PRIZE"];
 const LABEL = { TABARRUK: "fundTabarruk", PRIZE: "fundPrize" };
 const MAX_AMOUNT = 10_000_000;
 const MAX_NOTE = 200;
+const MAX_DONOR = 60;
+const MAX_DESCRIPTION = 60;
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+const BLANK = { donorName: "", isAnonymous: false, amount: "", note: "" };
+
+/** What the server takes: money in names a giver and is cash, an item or both; money out has an amount, a reason and a day. */
+function entryBody(form) {
+  const note = form.note.trim();
+  const amount = form.amount === "" ? undefined : Number(form.amount);
+  if (form.type === "OUT") return { fund: form.fund, type: "OUT", amount, note, date: form.date };
+  return {
+    fund: form.fund, type: "IN", donorName: form.donorName.trim(), isAnonymous: form.isAnonymous, amount,
+    note: note || (amount === undefined ? "" : takaWords(amount)), date: form.isDateUnknown ? null : form.date,
+  };
+}
+
+/** The message for the first thing wrong with a form, or null. */
+function problemWith(form, body) {
+  const hasBadAmount = body.amount !== undefined && !(Number.isInteger(body.amount) && body.amount >= 1 && body.amount <= MAX_AMOUNT);
+  if (hasBadAmount || (body.type === "OUT" && body.amount === undefined)) return ["fundAmountInvalid", { max: MAX_AMOUNT }];
+  if (body.type === "IN" && body.donorName === "") return ["fundNeedsDonor"];
+  if (body.type === "IN" && body.note === "") return ["fundNeedsGift"];
+  if (body.type === "OUT" && body.note === "") return ["fundNeedsNote"];
+  if (body.date === "") return ["fundNeedsDate"];
+  return null;
+}
 
 /** Adds one entry. A fund going below zero is allowed, with a warning. */
 function EntryForm({ onAdded }) {
   const { t } = useText();
   const taka = useTaka();
   const action = useAction();
-  const [form, setForm] = useState({ fund: "TABARRUK", type: "IN", amount: "", date: today(), note: "" });
+  const [form, setForm] = useState({ fund: "TABARRUK", type: "IN", ...BLANK, date: today(), isDateUnknown: false });
   const [warning, setWarning] = useState(null);
   const [invalid, setInvalid] = useState(null);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const isIn = form.type === "IN";
 
   async function submit(event) {
     event.preventDefault();
-    const amount = Number(form.amount);
-    if (!Number.isInteger(amount) || amount < 1 || amount > MAX_AMOUNT) return setInvalid(t("fundAmountInvalid", { max: MAX_AMOUNT }));
-    setInvalid(null);
+    const body = entryBody(form);
+    const problem = problemWith(form, body);
+    setInvalid(problem && t(...problem));
+    if (problem) return;
     const done = await action.run(async () => {
-      const result = await api.post("/admin/funds/entries", { ...form, amount, note: form.note.trim() });
+      const result = await api.post("/admin/funds/entries", body);
       setWarning(result.isNegative ? t("fundNegative", { fund: t(LABEL[form.fund]), balance: taka(result.balanceAfter) }) : null);
     });
-    if (done) { set({ amount: "", note: "" }); onAdded(); }
+    if (done) { set(BLANK); onAdded(); }
   }
 
   return (
@@ -43,14 +71,32 @@ function EntryForm({ onAdded }) {
         <Select label={t("fund")} value={form.fund} onChange={(e) => set({ fund: e.target.value })}>
           {FUNDS.map((f) => <option key={f} value={f}>{t(LABEL[f])}</option>)}
         </Select>
-        <Select label={t("fundKind")} value={form.type} onChange={(e) => set({ type: e.target.value })}>
+        <Select label={t("fundKind")} value={form.type} onChange={(e) => set({ type: e.target.value, isDateUnknown: false })}>
           <option value="IN">{t("fundIn")}</option>
           <option value="OUT">{t("fundOut")}</option>
         </Select>
-        <Field label={t("amountTaka")} type="text" inputMode="numeric" autoComplete="off" value={form.amount} error={invalid} onChange={(e) => set({ amount: e.target.value.replace(/\D/g, "") })} />
-        <Field label={t("date")} type="date" value={form.date} max={today()} onChange={(e) => set({ date: e.target.value })} />
-        <div className="md:col-span-2"><Field label={t("note")} maxLength={MAX_NOTE} hint={t("charsLeft", { n: MAX_NOTE - form.note.length })} value={form.note} onChange={(e) => set({ note: e.target.value })} /></div>
+        {isIn && (
+          <div className="grid gap-2 md:col-span-2">
+            <Field label={t("fundDonor")} maxLength={MAX_DONOR} autoComplete="off" value={form.donorName} onChange={(e) => set({ donorName: e.target.value })} />
+            <label className="flex min-h-11 items-center gap-3 text-sm leading-relaxed">
+              <input type="checkbox" className="size-5" checked={form.isAnonymous} onChange={(e) => set({ isAnonymous: e.target.checked })} />{t("fundAnonymous")}
+            </label>
+          </div>
+        )}
+        <Field label={isIn ? t("fundAmountOptional") : t("amountTaka")} type="text" inputMode="numeric" autoComplete="off" value={form.amount} onChange={(e) => set({ amount: e.target.value.replace(/\D/g, "") })} />
+        <div className="grid gap-2">
+          <Field label={t("date")} type="date" value={form.isDateUnknown ? "" : form.date} disabled={form.isDateUnknown} max={today()} onChange={(e) => set({ date: e.target.value })} />
+          {isIn && (
+            <label className="flex min-h-11 items-center gap-3 text-sm leading-relaxed">
+              <input type="checkbox" className="size-5" checked={form.isDateUnknown} onChange={(e) => set({ isDateUnknown: e.target.checked })} />{t("fundDateUnknown")}
+            </label>
+          )}
+        </div>
+        <div className="md:col-span-2">
+          <Field label={isIn ? t("fundDescription") : t("note")} maxLength={isIn ? MAX_DESCRIPTION : MAX_NOTE} hint={t("charsLeft", { n: (isIn ? MAX_DESCRIPTION : MAX_NOTE) - form.note.length })} value={form.note} onChange={(e) => set({ note: e.target.value })} />
+        </div>
         <div className="grid gap-2 md:col-span-2">
+          {invalid && <p role="alert" className="text-sm leading-relaxed text-destructive">{invalid}</p>}
           <ErrorNote error={action.error} />
           {warning && <p role="alert" className="rounded-lg border border-late bg-late/10 p-3 text-sm leading-relaxed">{warning}</p>}
           <Button type="submit" disabled={action.busy} className="min-h-12">{t("fundSave")}</Button>
@@ -112,12 +158,13 @@ function Ledger({ fund, version, onChanged }) {
   );
 }
 
-/** Admin → Funds: add to the ledger, read it, correct it by reversal. Nothing is edited or deleted. */
+/** Admin → Funds: the totals and the report, add to the ledger, read it, correct it by reversal. Nothing is edited or deleted. */
 export function AdminFunds() {
   const [version, setVersion] = useState(0);
   const changed = () => setVersion((v) => v + 1);
   return (
     <>
+      <FundsCard canReport version={version} />
       <EntryForm onAdded={changed} />
       {FUNDS.map((fund) => <Ledger key={fund} fund={fund} version={version} onChanged={changed} />)}
     </>

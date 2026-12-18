@@ -11,3 +11,11 @@ export function formatBnDate(iso) {
 }
 
 export const formatBnRange = (startDate, endDate) => `${formatBnDate(startDate)} – ${formatBnDate(endDate)}`;
+
+const SHORT_MONTHS = ["জানু.", "ফেব্রু.", "মার্চ", "এপ্রি.", "মে", "জুন", "জুলাই", "আগ.", "সেপ্টে.", "অক্টো.", "নভে.", "ডিসে."];
+
+/** "2026-12-05" → "০৫ ডিসে.". */
+export function formatBnShortDate(iso) {
+  const [, month, day] = iso.split("-");
+  return `${toBnDigits(day)} ${SHORT_MONTHS[Number(month) - 1]}`;
+}
