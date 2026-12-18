@@ -50,7 +50,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
         className={isAdmin ? "max-w-none" : "max-w-6xl"}
       >
         {isPublic && <a href="#sign-in" className={buttonVariants()}>{t("signIn")}</a>}
-        {user && !hasViews && <Button variant="ghost" className="px-3" onClick={signOut}>{t("signOut")}</Button>}
+        {user && !hasViews && <Button variant="glass" className="px-3" onClick={signOut}>{t("signOut")}</Button>}
       </SiteHeader>
       <div className="flex flex-1">
         {hasViews && isAdmin && <AdminNav views={views} view={view} user={user} />}

@@ -17,23 +17,26 @@ export function chooseLanguage(language, user) {
 function LanguageSwitch({ user }) {
   const { lang, t } = useText();
   const other = lang === "bn" ? "en" : "bn";
-  return <Button variant="ghost" lang={other} className="px-3" onClick={() => chooseLanguage(other, user)}>{t("otherLanguage")}</Button>;
+  return <Button variant="glass" lang={other} className="px-3" onClick={() => chooseLanguage(other, user)}>{t("otherLanguage")}</Button>;
 }
 
 /**
- * The header of every screen. Only the 56px bar is sticky; the org band above it and the connection notice below it scroll away.
- * `contents` lets the bar stick against the whole page, not just this element. No blur: that would trap the fixed tab bar inside it.
+ * The header of every screen: a floating, inset bar of dark glass. Only the bar is sticky; the org band above it and the connection
+ * notice below it scroll away. `contents` lets the bar stick against the whole page, not just this element.
+ * Nothing inside may be position:fixed (the phone's tab bar is rendered by Shell, outside), and nothing may blur or filter.
  */
 export function SiteHeader({ user, homeHref = "/", nav, status, className, children }) {
   // A view needs a plain link: Next's own does not announce a changed hash.
   const HomeLink = homeHref.startsWith("#") ? "a" : Link;
+  // The org band, when there is one, already clears a notch; without it the bar must.
+  const gap = user ? "mt-2" : "mt-[calc(0.5rem+env(safe-area-inset-top))]";
   return (
     <header className="contents">
       {user && <OrgHeader />}
-      <div className="sticky top-0 z-40 rounded-b-2xl border-b bg-card pt-[env(safe-area-inset-top)]">
+      <div className={cn("glass sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-40 mx-2", gap)}>
         <div className={cn("edges mx-auto flex min-h-14 w-full items-center justify-between gap-2", className)}>
-          <HomeLink href={homeHref} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg leading-relaxed font-bold focus-visible:outline-2">
-            <LogoMark className="size-8" /><span><Wordmark /></span>
+          <HomeLink href={homeHref} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-xl leading-relaxed font-bold focus-visible:outline-2 focus-visible:outline-white">
+            <LogoMark className="size-8" /><span><Wordmark isOnDark /></span>
           </HomeLink>
           {nav}
           <div className="flex items-center gap-1"><LanguageSwitch user={user} />{children}</div>
