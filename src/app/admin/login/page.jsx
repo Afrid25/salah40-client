@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { LogOut } from "lucide-react";
-import { AdminSignIn, useMe } from "@/components/auth";
+import { AdminSignIn, AuthStage, useMe } from "@/components/auth";
 import { Loaded, Loading } from "@/components/parts";
 import { Shell } from "@/components/shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -39,9 +39,9 @@ export default function Page() {
   }, [isAdmin]);
   return (
     <Shell>
-      <div className="mx-auto w-full max-w-md py-4">
+      <AuthStage>
         <Loaded from={me}>{(user) => <AdminLogin user={user} onDone={me.reload} />}</Loaded>
-      </div>
+      </AuthStage>
     </Shell>
   );
 }

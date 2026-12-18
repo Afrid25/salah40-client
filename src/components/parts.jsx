@@ -71,7 +71,7 @@ export function ErrorNote({ error }) {
 }
 
 /** A form that reports its fields as an object, shows errors and prevents double sending. */
-export function Form({ action, onSubmit, submitLabel, children }) {
+export function Form({ action, onSubmit, submitLabel, reserveError = false, children }) {
   const { busy, error, run } = action;
   async function submit(event) {
     event.preventDefault();
@@ -82,7 +82,7 @@ export function Form({ action, onSubmit, submitLabel, children }) {
   return (
     <form onSubmit={submit} className="grid gap-4">
       {children}
-      <ErrorNote error={error} />
+      {reserveError ? <div className="min-h-16 sm:min-h-11"><ErrorNote error={error} /></div> : <ErrorNote error={error} />}
       <Button type="submit" disabled={busy}>{submitLabel}</Button>
     </form>
   );

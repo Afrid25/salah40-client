@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AtSign, LockKeyhole, Mail, UserCheck, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/brand";
+import { MosqueScene } from "@/components/mosque-scene";
 import { GoogleIcon } from "@/components/brand-icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorNote, Field, Form, Loaded, PasswordField, Segmented } from "@/components/parts";
@@ -45,9 +46,20 @@ function GoogleButton({ portal, returnPath, returnError, clearReturnError }) {
   );
 }
 
+/** The mosque at the bottom of the screen, behind the form, on the pages that are only a form. */
+export function AuthStage({ children }) {
+  return (
+    <>
+      <div aria-hidden="true" className="fixed inset-0 -z-10 [--scene-h:9rem] md:[--scene-h:14rem]"><MosqueScene /></div>
+      <div className="mx-auto w-full max-w-md py-4">{children}</div>
+    </>
+  );
+}
+
+/** Dark glass, as the header is: the .dark class gives its fields and text the dark theme. */
 export function SignInCard({ title, children }) {
   return (
-    <Card className="[--card-spacing:--spacing(6)]">
+    <Card className="glass-strong dark [--card-spacing:--spacing(6)]">
       <CardContent className="grid gap-5">
         <div className="grid justify-items-center gap-2">
           <LogoMark className="size-16 rounded-2xl" />
@@ -73,7 +85,7 @@ function StaffSignIn({ portal, returnPath, returnError, clearReturnError, onDone
   const signIn = async ({ email, password }) => { clearReturnError(); await signInWithEmail(email.trim(), password, portal); onDone(); };
   return (
     <>
-      <Form action={action} submitLabel={t("signIn")} onSubmit={signIn}>
+      <Form action={action} submitLabel={t("signIn")} reserveError onSubmit={signIn}>
         <Field label={t("email")} icon={Mail} name="email" type="email" autoComplete="username" required />
         <PasswordField label={t("password")} icon={LockKeyhole} name="password" autoComplete="current-password" required />
         <Link href="/forgot-password" className="inline-flex min-h-11 items-center justify-self-end rounded-lg text-sm font-medium text-info hover:underline focus-visible:outline-2">{t("forgotPassword")}</Link>
@@ -91,7 +103,7 @@ function UserSignIn({ onDone }) {
   const signIn = async ({ username, password }) => { await signInWithUsername(username, password); onDone(); };
   return (
     <>
-      <Form action={action} submitLabel={t("signIn")} onSubmit={signIn}>
+      <Form action={action} submitLabel={t("signIn")} reserveError onSubmit={signIn}>
         <Field label={t("username")} icon={AtSign} name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
         <PasswordField label={t("password")} icon={LockKeyhole} name="password" autoComplete="current-password" required />
       </Form>

@@ -37,7 +37,7 @@ export function ForgotPassword() {
       {isSent ? <Done>{t("resetSent")}</Done> : (
         <>
           <Note>{t("forgotHelp")}</Note>
-          <Form action={action} submitLabel={t("sendLink")} onSubmit={async ({ email }) => { await requestReset(email.trim()); setSent(true); }}>
+          <Form action={action} submitLabel={t("sendLink")} reserveError onSubmit={async ({ email }) => { await requestReset(email.trim()); setSent(true); }}>
             <Field label={t("email")} icon={Mail} name="email" type="email" autoComplete="username" required />
           </Form>
           <Note>{t("askMentor")}</Note>
@@ -60,7 +60,7 @@ export function ResetPassword() {
       {isDone && <Done>{t("passwordChangedSignIn")}</Done>}
       {!isDone && needsNewLink && <ErrorNote error={{ code: "INVALID_TOKEN" }} />}
       {!isDone && token && !needsNewLink && (
-        <Form action={action} submitLabel={t("save")} onSubmit={save}><NewPassword label={t("newPassword")} name="password" /></Form>
+        <Form action={action} submitLabel={t("save")} reserveError onSubmit={save}><NewPassword label={t("newPassword")} name="password" /></Form>
       )}
       <Link href={needsNewLink ? "/forgot-password" : "/"} className={buttonVariants({ variant: isDone ? "default" : "ghost" })}>
         {t(needsNewLink ? "askNewLink" : "backToSignIn")}

@@ -1,10 +1,11 @@
 import { ResetPassword } from "@/components/password-forms";
+import { AuthStage } from "@/components/auth";
 import { Shell } from "@/components/shell";
 
 export default function Page() {
   return (
     <Shell>
-      <div className="mx-auto w-full max-w-md py-4"><ResetPassword /></div>
+      <AuthStage><ResetPassword /></AuthStage>
     </Shell>
   );
 }
