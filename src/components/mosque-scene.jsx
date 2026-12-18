@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // `mosque` places a 400x230 drawing in the box; `moon` is its centre and radius.
 // The drawing is never cropped: it stands on the bottom edge, and the sky fills what is left.
 const VARIANTS = {
-  hero: { width: 400, height: 250, mosque: "translate(0 8)", moon: [290, 58, 30], fit: "xMidYMax", size: "h-64 lg:h-76" },
+  hero: { width: 400, height: 250, mosque: "translate(0 8)", moon: [290, 58, 30], fit: "xMidYMax", size: "h-(--scene-h,16rem) lg:h-(--scene-h,19rem)" },
   card: { width: 400, height: 150, mosque: "translate(212 34) scale(.47)", moon: [222, 34, 17], fit: "xMaxYMax", size: "h-full" },
   compact: { width: 200, height: 130, mosque: "translate(6 12) scale(.47)", moon: [164, 28, 15], fit: "xMidYMax", size: "h-full" },
 };

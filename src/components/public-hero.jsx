@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, UserCheck, Users } from "lucide-react";
+import { CalendarCheck, LogIn, UserCheck, Users } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { MosqueScene } from "@/components/mosque-scene";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,7 @@ const FEATURES = [
 function Hero() {
   const { t } = useText();
   return (
-    <section className="relative isolate flex min-h-[calc(92svh-3.5rem)] flex-col items-center justify-center gap-4 overflow-hidden px-6 pt-8 pb-68 text-center lg:min-h-160 lg:pb-80">
+    <section className="relative isolate flex flex-col items-center justify-center gap-4 overflow-hidden px-6 pt-8 pb-[calc(var(--scene-h)+1rem)] text-center [--scene-h:clamp(8rem,22svh,16rem)] lg:min-h-160 lg:pb-[calc(var(--scene-h)+1rem)] lg:[--scene-h:19rem]">
       <MosqueScene className="-z-10" />
       <div lang="bn" className="grid justify-items-center gap-1.5">
         <Badge className="h-auto max-w-full shrink rounded-full bg-card px-4 py-1 text-sm leading-relaxed font-semibold whitespace-normal text-card-foreground shadow-xs">
@@ -30,6 +30,9 @@ function Hero() {
         <p className="text-lg leading-relaxed font-semibold lg:text-xl">{t("tagline")}</p>
       </div>
       <p className="max-w-sm text-xl leading-relaxed font-medium lg:text-2xl lg:leading-relaxed">{t("motto")}</p>
+      <a href="#sign-in" className="glass-strong dark inline-flex min-h-12 items-center gap-2 px-8 font-semibold hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky lg:hidden">
+        <LogIn aria-hidden="true" className="size-5" />{t("signIn")}
+      </a>
     </section>
   );
 }
