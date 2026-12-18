@@ -264,7 +264,7 @@ test("the Admin signs in, keeps to their own pages, and every Admin screen works
     await admin.getByLabel("New password").fill(NEW_PASSWORD);
     await admin.getByRole("button", { name: "Change password" }).click();
     await expect(admin.getByRole("status").filter({ hasText: "Password changed" })).toBeVisible();
-    await admin.getByRole("button", { name: "Sign out" }).click();
+    await admin.getByRole("main").getByRole("button", { name: "Sign out" }).click();
     await expect(admin.locator("#sign-in")).toBeVisible(); // signed out for real before the next page loads
     await adminPassword(admin, NEW_PASSWORD);
     await expect(heading(admin)).toHaveText("Overview");

@@ -81,8 +81,16 @@ async function checkLayout(page, name) {
 
 /** Opens one of a signed-in person's screens. Only one of the Admin's two menus is ever visible. */
 const go = (page, view) => page.locator(`nav a[href="#${view}"]:visible`).click();
-/** A mentor's pages are routes of their own. */
-const goTo = (page, path) => page.locator(`nav a[href="${path}"]:visible`).click();
+const MORE_PATHS = ["/mentor/ranking", "/mentor/profile"];
+/** A mentor's pages are routes of their own. On a phone the last two live in the More drawer. */
+const goTo = async (page, path) => {
+  const isPhone = page.viewportSize().width < 768;
+  if (isPhone && MORE_PATHS.includes(path)) {
+    await page.getByRole("button", { name: "More" }).click();
+    return page.getByRole("dialog").locator(`a[href="${path}"]`).click();
+  }
+  return page.locator(`nav a[href="${path}"]:visible`).click();
+};
 const section = (page, name) => page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).click();
 
 /** Adds a child through the two steps, without a login. */
@@ -97,7 +105,7 @@ async function checkBottomBar(page, labels) {
   const bar = page.getByRole("navigation", { name: "Menu" });
   await expect(bar.getByRole("listitem")).toHaveText(labels);
   const box = await bar.boundingBox();
-  expect(Math.round(box.y + box.height)).toBe(800);
+  expect(Math.round(box.y + box.height)).toBe(800 - 8); // floats 0.5rem above the screen edge
   for (const tab of await bar.getByRole("listitem").all()) expect((await tab.boundingBox()).height).toBeGreaterThanOrEqual(44);
 }
 
@@ -268,7 +276,10 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
     await go(child, "progress");
     await expect(child.getByTestId("total")).toContainText("1");
     await mentor.reload();
-    await checkBottomBar(mentor, ["Home", "Add", "Participants", /^1Verify/, "Ranking", "Profile"]); // one waiting
+    await checkBottomBar(mentor, ["Home", "Add", "Participants", /^1Verify/, "More"]); // one waiting
+    await mentor.getByRole("button", { name: "More" }).click();
+    await expect(mentor.getByRole("dialog").getByRole("link")).toHaveText(["Ranking", "Profile"]);
+    await mentor.keyboard.press("Escape");
     await goTo(mentor, "/mentor/verify");
     await mentor.getByRole("link", { name: /আব্দুল্লাহ ক্ষিপ্র/ }).click();
     await mentor.getByRole("button", { name: "Approve", exact: true }).click();
@@ -324,7 +335,7 @@ test("the whole campaign, from first sign-in to a verified prayer", async ({ bro
   await test.step("The tab chosen at sign-in gives nobody extra access", async () => {
     for (const page of [child, mentor]) {
       await (page === mentor ? goTo(page, "/mentor/profile") : go(page, "profile"));
-      await page.getByRole("button", { name: "Sign out" }).click();
+      await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
       await expect(page.locator("#sign-in")).toBeVisible();
     }
     await mentorSignIn(mentor, "nobody@example.com");

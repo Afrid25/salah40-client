@@ -48,8 +48,12 @@ async function details(page, name, age) {
 async function noOverflow(page, name) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${name} overflows at ${width}px`).toBeLessThanOrEqual(0);
+    const { overflow, culprit } = await page.evaluate(() => {
+      const over = document.documentElement.scrollWidth - window.innerWidth;
+      const wide = over > 0 ? [...document.querySelectorAll("body *")].reduce((far, el) => (el.getBoundingClientRect().right > (far?.getBoundingClientRect().right ?? window.innerWidth + 0.5) ? el : far), null) : null;
+      return { overflow: over, culprit: wide ? wide.outerHTML.slice(0, 120) : "" };
+    });
+    expect(overflow, `${name} overflows at ${width}px (${culprit})`).toBeLessThanOrEqual(0);
   }
   await page.setViewportSize({ width: 375, height: 800 });
 }
@@ -141,7 +145,7 @@ test("a mentor adds, finds and opens participants", async ({ browser }) => {
     await expect(mentor.getByRole("main")).toContainText("@nadia.flow");
     await expect(mentor.getByRole("main")).toContainText(/Day \d+ of \d+/);
     await expect(mentor.getByRole("heading", { name: "Next milestone" })).toBeVisible();
-    await expect(mentor.locator('nav[aria-label="Menu"] a[aria-current="page"]')).toContainText("Participants");
+    await expect(mentor.locator('nav[aria-label="Menu"] a[aria-current="page"]:visible')).toContainText("Participants");
     await section(mentor, "Attendance");
     await expect(mentor).toHaveURL(/#attendance$/);
     const asr = mentor.getByRole("listitem").filter({ hasText: "Asr" });

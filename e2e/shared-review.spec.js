@@ -71,8 +71,12 @@ async function addChild(page, name, username) {
 async function noOverflow(page, name) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${name} overflows at ${width}px`).toBeLessThanOrEqual(0);
+    const { overflow, culprit } = await page.evaluate(() => {
+      const over = document.documentElement.scrollWidth - window.innerWidth;
+      const wide = over > 0 ? [...document.querySelectorAll("body *")].reduce((far, el) => (el.getBoundingClientRect().right > (far?.getBoundingClientRect().right ?? window.innerWidth + 0.5) ? el : far), null) : null;
+      return { overflow: over, culprit: wide ? wide.outerHTML.slice(0, 120) : "" };
+    });
+    expect(overflow, `${name} overflows at ${width}px (${culprit})`).toBeLessThanOrEqual(0);
   }
   await page.setViewportSize({ width: 375, height: 800 });
 }
@@ -177,7 +181,7 @@ test("every mentor serves every child, and reviews them one at a time", async ({
     await expect(b).toHaveURL(new RegExp(`/mentor/verify/${ids.pending}$`));
     await expect(title(b)).toHaveText("Pending Child");
     await expect(b.getByRole("main")).toContainText("5 prayers and 1 Qaza to review");
-    await expect(b.locator('nav[aria-label="Menu"] a[aria-current="page"]')).toContainText("Verify");
+    await expect(b.locator('nav[aria-label="Menu"] a[aria-current="page"]:visible')).toContainText("Verify");
     await noOverflow(b, "review");
   });
 
