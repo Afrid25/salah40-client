@@ -17,7 +17,7 @@ export function ReportDownload({ report, size = "default" }) {
   const nodeRef = useRef(null);
   const [kind, setKind] = useState(null);
   const [error, setError] = useState(null);
-  const make = useEffectEvent((which) => exportReport(nodeRef.current, report, which));
+  const make = useEffectEvent((which) => exportReport(nodeRef.current, `saptahik-hisab-${report.startDate}`, which));
 
   useEffect(() => {
     if (!kind) return;
