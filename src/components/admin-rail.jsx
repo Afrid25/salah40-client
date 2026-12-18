@@ -118,7 +118,7 @@ export function AdminRail({ views, view, user }) {
     <TooltipProvider delay={150}>
       <nav aria-label={t("mainMenu")}
         className={cn(
-          "glass fixed inset-y-3 start-3 z-50 hidden flex-col gap-2 overflow-hidden rounded-3xl p-3 transition-[width] duration-200 ease-out motion-reduce:transition-none topnav:flex",
+          "glass topnav:backdrop-blur-sm fixed inset-y-3 start-3 z-50 hidden flex-col gap-2 overflow-hidden rounded-3xl p-3 transition-[width] duration-200 ease-out motion-reduce:transition-none topnav:flex",
           isCollapsed ? "w-18" : "w-65",
         )}>
         <div className="flex min-h-12 items-center gap-2">
