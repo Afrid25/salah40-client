@@ -25,7 +25,7 @@ function Badges({ entry }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {p.archived && <Badge variant="destructive">{t("removed")}</Badge>}
-      {!p.archived && <Badge variant="secondary" className={cn(!eligible && "text-destructive")}>{t(eligible ? "eligibility" : "notEligible")}</Badge>}
+      {!p.archived && <Badge variant="secondary" className={cn("h-auto max-w-full shrink whitespace-normal", !eligible && "text-destructive")}>{t(eligible ? "eligibility" : "notEligible")}</Badge>}
     </span>
   );
 }
