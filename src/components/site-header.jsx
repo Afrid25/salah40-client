@@ -25,7 +25,7 @@ export function SiteHeader({ user, homeHref = "/", nav, status, className, child
   // A view needs a plain link: Next's own does not announce a changed hash.
   const HomeLink = homeHref.startsWith("#") ? "a" : Link;
   return (
-    <header className="sticky top-0 z-40 border-b bg-card pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 border-b bg-card pt-[env(safe-area-inset-top)] rounded-b-2xl">
       {user && <OrgHeader />}
       <div className={cn("edges mx-auto flex min-h-14 w-full items-center justify-between gap-2", className)}>
         <HomeLink href={homeHref} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg leading-relaxed font-bold focus-visible:outline-2">
