@@ -336,6 +336,7 @@ export const STRINGS = {
   addParticipantBig: ["নতুন অংশগ্রহণকারী যোগ করুন", "Add a new participant"],
   notices: ["নোটিশ", "Notices"],
   noNotices: ["এখনো কোনো নোটিশ নেই", "No notices yet"],
+  noNoticesHint: ["নতুন নোটিশ এলে এখানে দেখা যাবে।", "New notices will show up here."],
   noticeNew: ["নতুন", "New"],
   readMore: ["আরও পড়ুন", "Read more"],
   readLess: ["কম দেখুন", "Show less"],
