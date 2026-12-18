@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { NoticeItem } from "@/components/feed/notices";
+import { NoticeCard } from "@/components/feed/notice-card";
 import { ErrorNote, Field, Loaded, Panel } from "@/components/parts";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -16,6 +16,7 @@ function NoticeForm({ initial = BLANK, id, onDone, onCancel }) {
   const { t } = useText();
   const action = useAction();
   const [form, setForm] = useState({ ...initial, expiresOn: initial.expiresOn ?? "" });
+  const [now] = useState(() => Date.now());
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
   async function submit(event) {
@@ -38,6 +39,10 @@ function NoticeForm({ initial = BLANK, id, onDone, onCancel }) {
       <label className="flex min-h-11 items-center gap-3 leading-relaxed">
         <input type="checkbox" className="size-5" checked={form.isPinned} onChange={(e) => set({ isPinned: e.target.checked })} />{t("noticePin")}
       </label>
+      <div className="grid gap-2">
+        <p className="text-sm leading-relaxed font-medium">{t("noticePreview")}</p>
+        <NoticeCard now={now} isNew={!id} notice={{ ...form, _id: "preview", title: form.title.trim() || t("noticeTitle"), body: form.body.trim() || t("noticeBody"), expiresOn: form.expiresOn || null, createdAt: initial.createdAt ?? new Date(now).toISOString() }} />
+      </div>
       <ErrorNote error={action.error} />
       <div className="flex gap-2">
         <Button type="submit" disabled={action.busy || !form.title.trim() || !form.body.trim()} className="min-h-12">{t(id ? "save" : "noticePost")}</Button>
@@ -47,14 +52,14 @@ function NoticeForm({ initial = BLANK, id, onDone, onCancel }) {
   );
 }
 
-function Row({ notice, onChanged }) {
+function Row({ notice, now, onChanged }) {
   const { t } = useText();
   const action = useAction();
   const [isEditing, setEditing] = useState(false);
   if (isEditing) return <NoticeForm id={notice._id} initial={notice} onDone={() => { setEditing(false); onChanged(); }} onCancel={() => setEditing(false)} />;
   return (
     <li className="grid gap-2">
-      <NoticeItem notice={notice} />
+      <NoticeCard notice={notice} now={now} />
       {notice.isExpired && <p className="text-xs text-muted-foreground">{t("noticeExpired")}</p>}
       <ErrorNote error={action.error} />
       <div className="flex gap-2">
@@ -69,13 +74,14 @@ function Row({ notice, onChanged }) {
 export function AdminNotices() {
   const { t } = useText();
   const [version, setVersion] = useState(0);
+  const [now] = useState(() => Date.now());
   const list = useLoad(`admin-notices|${version}`, () => api.get("/admin/notices"));
   const changed = () => setVersion((v) => v + 1);
   return (
     <>
       <Panel title={t("noticePostNew")}><NoticeForm onDone={changed} /></Panel>
       <Panel title={t("notices")}>
-        <Loaded from={list} empty={t("noNotices")}>{(rows) => <ul className="grid gap-4">{rows.map((n) => <Row key={n._id} notice={n} onChanged={changed} />)}</ul>}</Loaded>
+        <Loaded from={list} empty={t("noNotices")}>{(rows) => <ul className="grid gap-4">{rows.map((n) => <Row key={n._id} notice={n} now={now} onChanged={changed} />)}</ul>}</Loaded>
       </Panel>
     </>
   );
