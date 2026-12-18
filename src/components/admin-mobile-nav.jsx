@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { Ellipsis, LogOut, X } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -13,18 +14,19 @@ const SWIPE_PX = 60;
 
 const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
 
-function DrawerLink({ tab: { id, icon: Icon, label }, open, onClick }) {
+function DrawerLink({ tab: { id, href, icon: Icon, label }, open, onClick }) {
   const { t } = useText();
+  const Anchor = href ? Link : "a";
   return (
-    <a href={`#${id}`} aria-current={open ? "page" : undefined} onClick={onClick}
+    <Anchor href={href ?? `#${id}`} aria-current={open ? "page" : undefined} onClick={onClick}
       className={cn("flex min-h-12 items-center gap-3 rounded-xl px-3 leading-relaxed font-medium transition-colors duration-200 motion-reduce:transition-none", FOCUS, open ? OPEN : "text-glass-muted hover:bg-white/10 hover:text-white")}>
       <Icon aria-hidden="true" className="size-5 shrink-0" />{t(label)}
-    </a>
+    </Anchor>
   );
 }
 
 /** Right-hand drawer. Escape, the backdrop and a swipe towards the edge close it; Base UI keeps focus inside. */
-function MoreDrawer({ views, view }) {
+export function MoreDrawer({ views, view, isActive }) {
   const { t } = useText();
   const [isShown, setShown] = useState(false);
   const start = useRef(null);
@@ -37,7 +39,7 @@ function MoreDrawer({ views, view }) {
   };
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setShown(true)} className={tabClass(view?.isMore)}>
+      <button type="button" aria-haspopup="dialog" onClick={() => setShown(true)} className={tabClass(isActive)}>
         <Ellipsis aria-hidden="true" className="size-6" />{t("more")}
       </button>
       <Sheet open={isShown} onOpenChange={setShown}>
@@ -69,7 +71,7 @@ export function AdminMobileNav({ views, view }) {
   return (
     <FloatingTabBar>
       {views.filter((v) => !v.isMore).map((tab) => <BarItem key={tab.id}><TabLink tab={tab} open={isOpen(tab, view)} /></BarItem>)}
-      <BarItem><MoreDrawer views={views.filter((v) => v.isMore)} view={view} /></BarItem>
+      <BarItem><MoreDrawer views={views.filter((v) => v.isMore)} view={view} isActive={view?.isMore} /></BarItem>
     </FloatingTabBar>
   );
 }

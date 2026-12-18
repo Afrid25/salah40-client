@@ -1,12 +1,13 @@
 "use client";
 
-import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { AdminMobileNav, MoreDrawer } from "@/components/admin-mobile-nav";
 import { AdminRail } from "@/components/admin-rail";
 import { BarItem, FloatingTabBar, TabLink } from "@/components/tab-bar";
 import { useText } from "@/lib/hooks";
 
 const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
 const topLevel = (views) => views.filter((v) => !v.parent);
+const BAR_TABS = 5; // a phone's bar holds this many; with more, the first four stay and the rest go to the More drawer
 
 /** Participants and mentors on wide screens: one list that joins the header. Phones get AppTabBar instead. */
 export function AppNav({ views, view }) {
@@ -22,9 +23,14 @@ export function AppNav({ views, view }) {
 
 /** Participants and mentors on a phone and in the installed app: the shared floating bar, outside the header. */
 export function AppTabBar({ views, view }) {
+  const tabs = topLevel(views);
+  const isLong = tabs.length > BAR_TABS;
+  const shown = isLong ? tabs.slice(0, BAR_TABS - 1) : tabs;
+  const more = isLong ? tabs.slice(BAR_TABS - 1) : [];
   return (
     <FloatingTabBar>
-      {topLevel(views).map((tab) => <BarItem key={tab.id}><TabLink tab={tab} open={isOpen(tab, view)} /></BarItem>)}
+      {shown.map((tab) => <BarItem key={tab.id}><TabLink tab={tab} open={isOpen(tab, view)} /></BarItem>)}
+      {isLong && <BarItem><MoreDrawer views={more} view={view} isActive={more.some((tab) => isOpen(tab, view))} /></BarItem>}
     </FloatingTabBar>
   );
 }
