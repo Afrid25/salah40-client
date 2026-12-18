@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { signOut } from "@/lib/api";
 import { useText } from "@/lib/hooks";
+import { useRailCollapsed } from "@/lib/rail";
 import { useDeviceTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,7 @@ function mainClass({ isPublic, isAdmin, hasViews }) {
 export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHeading = false, children }) {
   const { t } = useText();
   useDeviceTheme();
+  const isRailCollapsed = useRailCollapsed();
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -39,7 +41,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
   const hasViews = views.length > 0;
   const isAdmin = user?.role === "ADMIN";
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn("flex min-h-dvh flex-col", isAdmin && hasViews && ["transition-[padding] duration-200 ease-out motion-reduce:transition-none", isRailCollapsed ? "topnav:ps-24" : "topnav:ps-71"])}>
       <SiteHeader
         user={user}
         homeHref={hasViews ? views[0].href ?? `#${views[0].id}` : "/"}
@@ -51,7 +53,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
         {user && !hasViews && <Button variant="ghost" className="px-3" onClick={signOut}>{t("signOut")}</Button>}
       </SiteHeader>
       <div className="flex flex-1">
-        {hasViews && isAdmin && <AdminNav views={views} view={view} />}
+        {hasViews && isAdmin && <AdminNav views={views} view={view} user={user} />}
         <main className={mainClass({ isPublic, isAdmin, hasViews })}>
           {!isPublic && !hasOwnHeading && <h1 className="sr-only">{t(view?.label ?? "appName")}</h1>}
           {children}

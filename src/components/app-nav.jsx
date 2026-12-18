@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Ellipsis } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { AdminRail } from "@/components/admin-rail";
 import { useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -54,56 +53,12 @@ export function AppNav({ views, view }) {
   );
 }
 
-function SideLink({ tab: { id, icon: Icon, label }, open, onClick }) {
-  const { t } = useText();
-  return (
-    <a href={`#${id}`} aria-current={open ? "page" : undefined} onClick={onClick}
-      className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 leading-relaxed font-medium focus-visible:outline-2",
-        open ? "bg-secondary text-active" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-      )}>
-      <Icon aria-hidden="true" className="size-5 shrink-0" />{t(label)}
-    </a>
-  );
-}
-
-function MoreSheet({ views, view }) {
-  const { t } = useText();
-  const [isShown, setShown] = useState(false);
+/** The Admin: a floating rail on wide screens, a glass bar and a drawer on a phone. */
+export function AdminNav({ views, view, user }) {
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setShown(true)} className={tabClass(view?.isMore)}>
-        <Ellipsis aria-hidden="true" className="size-6" />{t("more")}
-      </button>
-      <Sheet open={isShown} onOpenChange={setShown}>
-        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          <SheetHeader>
-            <SheetTitle className="leading-relaxed">{t("more")}</SheetTitle>
-            <SheetDescription className="sr-only">{t("mainMenu")}</SheetDescription>
-          </SheetHeader>
-          <div className="grid gap-1 px-4">
-            {views.map((v) => <SideLink key={v.id} tab={v} open={v.id === view?.id} onClick={() => setShown(false)} />)}
-          </div>
-        </SheetContent>
-      </Sheet>
-    </>
-  );
-}
-
-/** The Admin: everything in a sidebar on wide screens, four tabs and "More" on a phone. */
-export function AdminNav({ views, view }) {
-  const { t } = useText();
-  return (
-    <>
-      <nav aria-label={t("mainMenu")} className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 content-start gap-1 overflow-y-auto border-r bg-card p-3 topnav:grid">
-        {views.map((v) => <SideLink key={v.id} tab={v} open={v.id === view?.id} />)}
-      </nav>
-      <nav aria-label={t("mainMenu")} className={cn(BAR, "topnav:hidden")}>
-        <ul className={BAR_LIST}>
-          {views.filter((v) => !v.isMore).map((tab) => <li key={tab.id} className={BAR_ITEM}><TabLink tab={tab} open={isOpen(tab, view)} /></li>)}
-          <li className={BAR_ITEM}><MoreSheet views={views.filter((v) => v.isMore)} view={view} /></li>
-        </ul>
-      </nav>
+      <AdminRail views={views} view={view} user={user} />
+      <AdminMobileNav views={views} view={view} />
     </>
   );
 }
