@@ -11,7 +11,7 @@ export const IDLE = "text-glass-muted hover:text-white";
 /** One pill for every role: the open tab is a white pill, the rest are muted glass text. 56px tall on the bar, 44px in the header. */
 export const tabClass = (open, isInline = false) => cn(
   "flex w-full items-center justify-center rounded-control leading-relaxed font-medium transition-colors duration-200 motion-reduce:transition-none",
-  isInline ? "min-h-11 flex-row gap-2 px-3 text-sm" : "min-h-14 flex-col gap-0.5 px-0 text-caption",
+  isInline ? "min-h-11 flex-row gap-1.5 px-2 text-sm lg:gap-2 lg:px-3" : "min-h-14 flex-col gap-0.5 px-0 text-caption",
   FOCUS, open ? OPEN : cn(IDLE, isInline && "hover:bg-white/10"),
 );
 

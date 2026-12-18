@@ -80,7 +80,7 @@ function Subtitle({ person, entry }) {
           {username && <span className="font-mono break-all">@{username}</span>}
           {entry && username === null && <Badge variant="outline" className="border-late text-late">{t("filterNoLogin")}</Badge>}
           <span>{person.code}</span>
-          <Badge variant="secondary">{t("eligibility")}</Badge>
+          <Badge variant="secondary" className="h-auto max-w-full shrink whitespace-normal">{t("eligibility")}</Badge>
         </p>
         {entry?.addedBy && <p>{t("addedBy", { name: entry.addedBy })}</p>}
       </div>
