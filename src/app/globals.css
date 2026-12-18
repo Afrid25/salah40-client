@@ -20,6 +20,8 @@
   --color-brand-blue: var(--brand-blue);
   --color-brand-sky: var(--brand-sky);
   --color-brand-orange: var(--brand-orange);
+  --color-glass-muted: var(--glass-muted);
+  --color-glass-ink: var(--glass-ink);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -137,6 +139,59 @@
 /* Conjuncts and vowel signs need room above and below. */
 html:lang(bn) body {
   line-height: 1.75;
+}
+
+/*
+ * Dark glass, for the Admin's rail, bottom bar and drawer. Navy from the logo, a burgundy glow from its red.
+ * The tint is dark enough that white text keeps AA contrast (about 6:1 for --glass-muted; checked at the worst case: a white page behind the red glow) over any page behind it,
+ * in either theme. Orange is for badges only.
+ * Never put backdrop-filter, transform or filter on an ancestor of a position:fixed element: it becomes
+ * that element's containing block and the bottom bar would scroll away.
+ */
+:root {
+  --glass-fg: #f1f5fd;
+  --glass-muted: #c7d2ea;
+  --glass-ink: #101b38;
+  --glass-solid: #121f42;
+  --glass-solid-strong: #0f1a38;
+  --glass-hairline: rgb(255 255 255 / 0.12);
+  --glass-surface: rgb(255 255 255 / 0.08);
+  --glass-tint: rgb(14 24 52 / 0.9);
+  --glass-tint-strong: rgb(10 18 38 / 0.94);
+  --glass-glow: radial-gradient(120% 70% at 0% 100%, rgb(229 35 42 / 0.3), transparent 62%);
+}
+
+/* Colour only goes in background-image, so a bg-* class on the same element cannot undo it. */
+@utility glass {
+  color: var(--glass-fg);
+  background-image: var(--glass-glow), linear-gradient(var(--glass-surface), var(--glass-surface)), linear-gradient(var(--glass-tint), var(--glass-tint));
+  border: 1px solid var(--glass-hairline);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 10px 30px rgb(4 9 24 / 0.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+@utility glass-strong {
+  color: var(--glass-fg);
+  background-image: var(--glass-glow), linear-gradient(var(--glass-surface), var(--glass-surface)), linear-gradient(var(--glass-tint-strong), var(--glass-tint-strong));
+  border: 1px solid var(--glass-hairline);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 16px 40px rgb(4 9 24 / 0.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background-image: var(--glass-glow), linear-gradient(var(--glass-solid), var(--glass-solid)); }
+  .glass-strong { background-image: var(--glass-glow), linear-gradient(var(--glass-solid-strong), var(--glass-solid-strong)); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass { background-image: var(--glass-glow), linear-gradient(var(--glass-solid), var(--glass-solid)); }
+  .glass-strong { background-image: var(--glass-glow), linear-gradient(var(--glass-solid-strong), var(--glass-solid-strong)); }
 }
 
 /* Side padding that also clears a notch. */
