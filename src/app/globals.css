@@ -136,6 +136,12 @@
     scroll-padding-block: 5rem;
   }
 }
+/* Height of the fixed bottom tab bar (60px tab + 1px border); the bar sits in the flow on wide screens. Fixed toasts clear it. */
+:root { --bar-h: 3.8125rem; }
+@media (width >= 48rem) and (not (display-mode: standalone)) {
+  :root { --bar-h: 0px; }
+}
+
 /* Conjuncts and vowel signs need room above and below. */
 html:lang(bn) body {
   line-height: 1.75;

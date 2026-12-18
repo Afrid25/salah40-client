@@ -131,7 +131,7 @@ export function Toast({ toast, onClose }) {
   }, [toast]);
   if (!toast) return null;
   return (
-    <div role="status" className={cn("fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2", toast.isError && "border-destructive text-destructive")}>
+    <div role="status" className={cn("fixed inset-x-3 bottom-[calc(var(--bar-h)+env(safe-area-inset-bottom)+0.5rem)] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2", toast.isError && "border-destructive text-destructive")}>
       <span className="min-w-0 break-words">{toast.text}</span>
       {toast.undo && <Button variant="outline" className="min-h-12" onClick={() => { onClose(); toast.undo(); }}>{t("quickUndo")}</Button>}
     </div>
