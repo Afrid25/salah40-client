@@ -65,7 +65,7 @@ function SearchField({ query, onQuery, isCollapsed, inputRef, onExpand }) {
     <label className={cn(ROW, "cursor-text bg-white/8 ring-1 ring-white/12 focus-within:ring-2 focus-within:ring-white")}>
       <Search aria-hidden="true" className="size-5 shrink-0" />
       <input ref={inputRef} type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder={t("searchMenu")} aria-label={t("searchMenu")}
-        className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-glass-muted" />
+        className="min-h-11 min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-glass-muted" />
     </label>
   );
 }
@@ -118,7 +118,7 @@ export function AdminRail({ views, view, user }) {
     <TooltipProvider delay={150}>
       <nav aria-label={t("mainMenu")}
         className={cn(
-          "glass topnav:backdrop-blur-sm fixed inset-y-3 start-3 z-50 hidden flex-col gap-2 overflow-hidden p-3 transition-[width] duration-200 ease-out motion-reduce:transition-none topnav:flex",
+          "glass topnav:backdrop-blur-sm fixed inset-y-3 start-3 z-50 hidden flex-col gap-2 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] p-3 transition-[width] duration-200 ease-out motion-reduce:transition-none topnav:flex",
           isCollapsed ? "w-18" : "w-65",
         )}>
         <div className="flex min-h-12 items-center gap-2">
@@ -130,7 +130,7 @@ export function AdminRail({ views, view, user }) {
         </div>
         <SearchField query={query} onQuery={setQuery} isCollapsed={isCollapsed} inputRef={inputRef}
           onExpand={() => { wantsSearch.current = true; setRailCollapsed(false); }} />
-        <div role="presentation" onKeyDown={moveFocus} className="-mx-1 grid min-h-0 flex-1 content-start gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain px-1 py-1">
+        <div role="presentation" onKeyDown={moveFocus} className="-mx-1 grid min-h-32 flex-1 content-start gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain px-1 py-1">
           {shown.map((v) => <RailLink key={v.id} tab={v} isOpen={v.id === view?.id} isCollapsed={isCollapsed} />)}
           {shown.length === 0 && <p className="px-3 py-2 text-sm text-glass-muted" role="status">{t("noMenuMatch")}</p>}
         </div>

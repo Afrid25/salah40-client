@@ -71,7 +71,7 @@ export function FundsCard({ canReport = false, version = 0 }) {
   const { t } = useText();
   const funds = useLoad(`feed-funds|${version}`, () => api.get("/feed/funds"));
   return (
-    <Panel title={t("funds")} action={canReport ? <FundReportDownload size="sm" /> : null}>
+    <Panel title={t("funds")} action={canReport ? <FundReportDownload size="default" /> : null}>
       <Loaded from={funds} loading={<FundsSkeleton />}>{(list) => <div className="grid gap-3 md:grid-cols-2">{list.map((f) => <FundBlock key={f.fund} fund={f} />)}</div>}</Loaded>
     </Panel>
   );
