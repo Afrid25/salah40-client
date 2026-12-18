@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AdminNav, AppNav } from "@/components/app-nav";
+import { AdminNav, AppNav, AppTabBar } from "@/components/app-nav";
 import { ConnectionBar } from "@/components/connection-bar";
 import { PublicFooter } from "@/components/public-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -54,6 +54,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
       </SiteHeader>
       <div className="flex flex-1">
         {hasViews && isAdmin && <AdminNav views={views} view={view} user={user} />}
+        {hasViews && !isAdmin && <AppTabBar views={views} view={view} />}
         <main className={mainClass({ isPublic, isAdmin, hasViews })}>
           {!isPublic && !hasOwnHeading && <h1 className="sr-only">{t(view?.label ?? "appName")}</h1>}
           {children}

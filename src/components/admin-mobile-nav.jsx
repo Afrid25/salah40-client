@@ -4,36 +4,14 @@ import { useRef, useState } from "react";
 import { Ellipsis, LogOut, X } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { BarItem, FloatingTabBar, FOCUS, OPEN, TabLink, tabClass } from "@/components/tab-bar";
 import { signOut } from "@/lib/api";
 import { useText } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
-const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white";
-const OPEN = "bg-white text-glass-ink";
-const IDLE = "text-glass-muted hover:text-white";
 const SWIPE_PX = 60;
 
 const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
-const tabClass = (open) => cn(
-  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-px text-caption leading-relaxed font-medium transition-colors duration-200 motion-reduce:transition-none",
-  FOCUS, open ? OPEN : IDLE,
-);
-
-function BarTab({ tab: { id, icon: Icon, label, badge }, open }) {
-  const { t, num } = useText();
-  return (
-    <a href={`#${id}`} aria-current={open ? "page" : undefined} className={tabClass(open)}>
-      <span className="relative">
-        <Icon aria-hidden="true" className="size-6 shrink-0" strokeWidth={open ? 2.4 : 2} />
-        {badge > 0 && (
-          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-brand-orange px-1 text-center text-caption leading-5 font-bold text-white">{num(badge)}</span>
-        )}
-      </span>
-      <span className="max-w-full truncate">{t(label)}</span>
-      {badge > 0 && <span className="sr-only">, {t("peopleToReview", { n: badge })}</span>}
-    </a>
-  );
-}
 
 function DrawerLink({ tab: { id, icon: Icon, label }, open, onClick }) {
   const { t } = useText();
@@ -86,15 +64,12 @@ function MoreDrawer({ views, view }) {
   );
 }
 
-/** A floating glass bar on phones and in the installed app. Fixed itself; no ancestor may filter or transform. */
+/** The Admin's tab bar: the shared floating bar, whose last tab opens the drawer. */
 export function AdminMobileNav({ views, view }) {
-  const { t } = useText();
   return (
-    <nav aria-label={t("mainMenu")} className="glass fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 topnav:hidden">
-      <ul className="mx-auto flex max-w-2xl gap-1 p-1">
-        {views.filter((v) => !v.isMore).map((tab) => <li key={tab.id} className="min-w-11 flex-auto"><BarTab tab={tab} open={isOpen(tab, view)} /></li>)}
-        <li className="min-w-11 flex-auto"><MoreDrawer views={views.filter((v) => v.isMore)} view={view} /></li>
-      </ul>
-    </nav>
+    <FloatingTabBar>
+      {views.filter((v) => !v.isMore).map((tab) => <BarItem key={tab.id}><TabLink tab={tab} open={isOpen(tab, view)} /></BarItem>)}
+      <BarItem><MoreDrawer views={views.filter((v) => v.isMore)} view={view} /></BarItem>
+    </FloatingTabBar>
   );
 }
