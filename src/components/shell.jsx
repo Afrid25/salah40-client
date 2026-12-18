@@ -41,7 +41,7 @@ export function Shell({ user, isPublic = false, views = NO_VIEWS, view, hasOwnHe
   const hasViews = views.length > 0;
   const isAdmin = user?.role === "ADMIN";
   return (
-    <div className={cn("flex min-h-dvh flex-col", isAdmin && hasViews && ["transition-[padding] duration-200 ease-out motion-reduce:transition-none", isRailCollapsed ? "topnav:ps-24" : "topnav:ps-71"])}>
+    <div className={cn("flex min-h-dvh flex-col", isAdmin && hasViews && [isRailCollapsed ? "topnav:ps-24" : "topnav:ps-71"])}>
       <SiteHeader
         user={user}
         homeHref={hasViews ? views[0].href ?? `#${views[0].id}` : "/"}
