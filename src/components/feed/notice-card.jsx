@@ -12,7 +12,7 @@ const BADGE = "inline-flex items-center gap-1 rounded-full bg-brand-orange px-2 
 /** The sliding gradient around the top notice. Still under reduced motion (see globals.css). */
 function GlowFrame({ children }) {
   return (
-    <div className="relative overflow-hidden rounded-[1.125rem] p-0.5">
+    <div className="relative overflow-hidden rounded-[calc(var(--radius-card)+0.125rem)] p-0.5">
       <span aria-hidden="true" className="glow-sweep absolute inset-y-0 start-0" />
       <div className="relative">{children}</div>
     </div>
@@ -44,7 +44,7 @@ export function NoticeCard({ notice, now, isNew = false, isHero = false }) {
   const isCut = useIsCut(bodyRef, isOpen, notice.body);
 
   const card = (
-    <article aria-labelledby={`${id}-title`} className="notice-card glass-strong relative grid gap-1 overflow-hidden rounded-2xl p-4 ps-5">
+    <article aria-labelledby={`${id}-title`} className="notice-card glass-strong relative grid gap-1 overflow-hidden p-4 ps-5">
       <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[3px] bg-brand-sky" />
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-sky/20 text-brand-sky">

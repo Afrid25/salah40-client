@@ -50,6 +50,14 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* One look per surface. Dark glass is chrome and highlights (bars, rail, drawer, notices); solid light cards are content. Static: they are read by plain CSS too. */
+@theme static {
+  --radius-card: calc(var(--radius) * 1.8);
+  --radius-control: var(--radius);
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 14px rgb(4 9 24 / 0.3);
+  --shadow-card: 0 1px 2px rgb(16 27 56 / 0.08);
+}
+
 /*
  * Sampled from the logo. Three jobs, three colours:
  *   red   --primary behind white text, --active as text: main buttons and the open tab only
@@ -180,18 +188,20 @@ html:lang(bn) body {
   color: var(--glass-fg);
   background-image: var(--glass-glow), linear-gradient(var(--glass-surface), var(--glass-surface)), linear-gradient(var(--glass-tint), var(--glass-tint));
   border: 1px solid var(--glass-hairline);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 10px 30px rgb(4 9 24 / 0.35);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-glass);
 }
 
 @utility glass-strong {
   color: var(--glass-fg);
   background-image: var(--glass-glow), linear-gradient(var(--glass-surface), var(--glass-surface)), linear-gradient(var(--glass-tint-strong), var(--glass-tint-strong));
   border: 1px solid var(--glass-hairline);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 16px 40px rgb(4 9 24 / 0.45);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-glass);
 }
 
-/* A tighter shadow on a notice card: the carousel clips whatever spills past its padding. */
-.notice-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 14px rgb(4 9 24 / 0.3); }
+/* The carousel clips whatever spills past its padding, so a notice card takes the glass shadow, which is tight on purpose. */
+.notice-card { border-radius: var(--radius-card); box-shadow: var(--shadow-glass); }
 
 /* The hero notice's border: a wide gradient slides behind the card. Only transform moves, so it stays off the main thread. */
 @keyframes glow-sweep { to { transform: translateX(-50%); } }

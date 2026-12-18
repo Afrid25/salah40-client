@@ -14,7 +14,7 @@ function Tooltip({ label, side = "right", children, className }) {
         <TooltipPrimitive.Positioner side={side} sideOffset={10} className="z-[60]">
           <TooltipPrimitive.Popup
             className={cn(
-              "glass-strong rounded-lg px-3 py-1.5 text-sm leading-relaxed font-medium transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+              "glass-strong rounded-control! px-3 py-1.5 text-sm leading-relaxed font-medium transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
               className
             )}
           >

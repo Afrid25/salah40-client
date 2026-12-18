@@ -64,7 +64,7 @@ function MoreDrawer({ views, view }) {
       </button>
       <Sheet open={isShown} onOpenChange={setShown}>
         <SheetContent side="right" showCloseButton={false} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
-          className="glass-strong data-[side=right]:w-[85vw] data-[side=right]:max-w-[360px] data-[side=right]:sm:max-w-[360px] gap-2 rounded-s-3xl border-e-0 bg-transparent p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-white">
+          className="glass-strong data-[side=right]:w-[85vw] data-[side=right]:max-w-[360px] data-[side=right]:sm:max-w-[360px] gap-2 rounded-e-none! border-e-0 bg-transparent p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-white">
           <div className="flex min-h-12 items-center gap-3 px-1">
             <LogoMark className="size-9" />
             <SheetTitle className="flex-1 text-lg leading-relaxed font-bold text-white">{t("more")}</SheetTitle>
@@ -90,7 +90,7 @@ function MoreDrawer({ views, view }) {
 export function AdminMobileNav({ views, view }) {
   const { t } = useText();
   return (
-    <nav aria-label={t("mainMenu")} className="glass fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl topnav:hidden">
+    <nav aria-label={t("mainMenu")} className="glass fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 topnav:hidden">
       <ul className="mx-auto flex max-w-2xl gap-1 p-1">
         {views.filter((v) => !v.isMore).map((tab) => <li key={tab.id} className="min-w-11 flex-auto"><BarTab tab={tab} open={isOpen(tab, view)} /></li>)}
         <li className="min-w-11 flex-auto"><MoreDrawer views={views.filter((v) => v.isMore)} view={view} /></li>
