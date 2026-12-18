@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { Loaded } from "@/components/parts";
+import { NoticesSkeleton } from "@/components/feed/feed-skeletons";
 import { NoticeCard } from "@/components/feed/notice-card";
 import { api } from "@/lib/api";
 import { DAY_MS } from "@/lib/dates";
@@ -69,7 +70,7 @@ export function Notices() {
           <p className="leading-relaxed text-muted-foreground">{t("noNoticesHint")}</p>
         </div>
       ) : (
-        <Loaded from={notices}>{(list) => <NoticeFeed list={list} />}</Loaded>
+        <Loaded from={notices} loading={<NoticesSkeleton />}>{(list) => <NoticeFeed list={list} />}</Loaded>
       )}
     </section>
   );

@@ -132,9 +132,9 @@ export function Loading() {
 }
 
 /** Loading, error and empty states for anything fetched with useLoad. */
-export function Loaded({ from, empty, children }) {
+export function Loaded({ from, empty, loading, children }) {
   const { t } = useText();
-  if (from.loading) return <Loading />;
+  if (from.loading) return loading ?? <Loading />;
   if (from.error) {
     return (
       <div className="grid gap-3">

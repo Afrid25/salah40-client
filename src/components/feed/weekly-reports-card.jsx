@@ -1,5 +1,6 @@
 "use client";
 
+import { WeeklyReportsSkeleton } from "@/components/feed/feed-skeletons";
 import { Loaded, Panel } from "@/components/parts";
 import { ReportDownload } from "@/components/report/report-download";
 import { api } from "@/lib/api";
@@ -13,7 +14,7 @@ export function WeeklyReportsCard() {
   if (!reports.loading && !reports.error && reports.data?.length === 0) return null;
   return (
     <Panel title={t("weeklyReport")}>
-      <Loaded from={reports}>{(rows) => (
+      <Loaded from={reports} loading={<WeeklyReportsSkeleton />}>{(rows) => (
         <ul className="grid gap-3">
           {rows.map((r) => (
             <li key={r._id} className="grid gap-2 rounded-xl border bg-card p-3">

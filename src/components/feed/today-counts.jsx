@@ -1,5 +1,6 @@
 "use client";
 
+import { CountsSkeleton } from "@/components/feed/feed-skeletons";
 import { WaqtSummary } from "@/components/mentor/waqt-summary";
 import { Loaded, Panel } from "@/components/parts";
 import { api } from "@/lib/api";
@@ -12,7 +13,7 @@ export function TodayCounts() {
   const counts = useLoad("today-counts", () => api.get("/feed/today-counts"));
   return (
     <Panel title={t("todayAttendance")}>
-      <Loaded from={counts} empty={t("none")}>{(data) => (data ? <Counts data={data} /> : <p className="text-muted-foreground">{t("none")}</p>)}</Loaded>
+      <Loaded from={counts} loading={<CountsSkeleton />} empty={t("none")}>{(data) => (data ? <Counts data={data} /> : <p className="text-muted-foreground">{t("none")}</p>)}</Loaded>
     </Panel>
   );
 }

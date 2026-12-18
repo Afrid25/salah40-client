@@ -1,5 +1,6 @@
 "use client";
 
+import { FundsSkeleton } from "@/components/feed/feed-skeletons";
 import { Loaded, Panel } from "@/components/parts";
 import { FundReportDownload } from "@/components/report/fund-report-download";
 import { api } from "@/lib/api";
@@ -71,7 +72,7 @@ export function FundsCard({ canReport = false, version = 0 }) {
   const funds = useLoad(`feed-funds|${version}`, () => api.get("/feed/funds"));
   return (
     <Panel title={t("funds")} action={canReport ? <FundReportDownload size="sm" /> : null}>
-      <Loaded from={funds}>{(list) => <div className="grid gap-3 md:grid-cols-2">{list.map((f) => <FundBlock key={f.fund} fund={f} />)}</div>}</Loaded>
+      <Loaded from={funds} loading={<FundsSkeleton />}>{(list) => <div className="grid gap-3 md:grid-cols-2">{list.map((f) => <FundBlock key={f.fund} fund={f} />)}</div>}</Loaded>
     </Panel>
   );
 }
