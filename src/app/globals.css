@@ -167,7 +167,7 @@ html:lang(bn) body {
 
 /*
  * Dark glass, for the Admin's rail, bottom bar and drawer. No backdrop blur here: it costs low-end phones too much; only the desktop rail adds one (8px). Navy from the logo, a burgundy glow from its red.
- * The tint is dark enough that white text keeps AA contrast (about 6:1 for --glass-muted; checked at the worst case: a white page behind the red glow) over any page behind it,
+ * The tint is dark enough that white text keeps AA contrast (about 7:1 for --glass-muted; checked at the worst case: a white page behind the red glow) over any page behind it,
  * in either theme. Orange is for badges only.
  * Never put backdrop-filter, transform or filter on an ancestor of a position:fixed element: it becomes
  * that element's containing block and the bottom bar would scroll away.
@@ -180,8 +180,8 @@ html:lang(bn) body {
   --glass-solid-strong: #0f1a38;
   --glass-hairline: rgb(255 255 255 / 0.12);
   --glass-surface: rgb(255 255 255 / 0.08);
-  --glass-tint: rgb(14 24 52 / 0.9);
-  --glass-tint-strong: rgb(10 18 38 / 0.94);
+  --glass-tint: rgb(14 24 52 / 0.96);
+  --glass-tint-strong: rgb(10 18 38 / 0.97);
   --glass-glow: radial-gradient(120% 70% at 0% 100%, rgb(229 35 42 / 0.3), transparent 62%);
 }
 
