@@ -56,7 +56,7 @@ function FundBlock({ fund }) {
           <Figure label={t("fundLeft")} value={taka(fund.balance)} className={cn(fund.balance < 0 && "text-destructive")} />
         </>
       )}
-      <p className="text-xs text-muted-foreground">{fund.updatedAt ? t("fundUpdated", { when: time(fund.updatedAt) }) : t("fundNoEntries")}</p>
+      <p className="text-caption text-muted-foreground">{fund.updatedAt ? t("fundUpdated", { when: time(fund.updatedAt) }) : t("fundNoEntries")}</p>
       {fund.recent?.length > 0 && <ul className="grid gap-1.5 border-t pt-2">{fund.recent.map((e) => <EntryLine key={e._id} entry={e} />)}</ul>}
     </section>
   );

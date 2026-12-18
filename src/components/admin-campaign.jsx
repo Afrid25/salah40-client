@@ -101,7 +101,7 @@ function RankingCards({ rows }) {
       {rows.map((r) => (
         <li key={r.enrollmentId} className="grid gap-2 rounded-xl border p-3 leading-relaxed">
           <p className="flex items-center gap-2 font-semibold"><Badge className="bg-accent text-accent-foreground">{num(r.rank)}</Badge>{r.displayName}</p>
-          <dl className="grid grid-cols-3 gap-2 text-center text-xs">
+          <dl className="grid grid-cols-3 gap-2 text-center text-caption">
             {SCORES.map(([label, key]) => (
               <div key={label} className="flex flex-col-reverse justify-end">
                 <dt className="leading-relaxed text-muted-foreground">{t(label)}</dt><dd className="text-lg font-bold">{num(r[key])}</dd>

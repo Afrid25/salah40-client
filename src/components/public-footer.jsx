@@ -43,7 +43,7 @@ function Developer() {
   return (
     <div className="text-sm leading-relaxed text-muted-foreground md:text-right">
       <p lang="en">Developed by <span className="font-medium text-foreground">{DEVELOPER}</span></p>
-      <p lang="en" className="text-xs leading-relaxed">{DEVELOPER_BIO}</p>
+      <p lang="en" className="text-caption leading-relaxed">{DEVELOPER_BIO}</p>
       {/* Pulled out so the icons, not their padding, line up with the text. */}
       <ul className="-ml-3 flex md:-mr-3 md:ml-0 md:justify-end">
         {DEVELOPER_LINKS.map((link) => <li key={link.label}><IconLink {...link} /></li>)}
@@ -61,7 +61,7 @@ export function PublicFooter() {
           <Organization />
           <Developer />
         </div>
-        <p className="border-t pt-4 text-center text-xs leading-relaxed text-muted-foreground">© {year()} {t("appName")}</p>
+        <p className="border-t pt-4 text-center text-caption leading-relaxed text-muted-foreground">© {year()} {t("appName")}</p>
       </div>
     </footer>
   );

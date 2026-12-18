@@ -11,6 +11,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), var(--font-bengali), sans-serif;
+  /* The smallest text. 13px, not text-xs (12px): Bangla conjuncts turn to mush below it. Body text stays 16px. */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
   --font-mono: ui-monospace, monospace;
   --font-heading: var(--font-inter), var(--font-bengali), sans-serif;
   --color-active: var(--active);
@@ -140,6 +143,11 @@
 :root { --bar-h: 3.8125rem; }
 @media (width >= 48rem) and (not (display-mode: standalone)) {
   :root { --bar-h: 0px; }
+}
+
+/* Muted text in thin Bangla strokes fades; keep it at medium weight or heavier. In base, so an explicit font-* still wins. */
+@layer base {
+  .text-muted-foreground, .text-glass-muted { font-weight: 500; }
 }
 
 /* Conjuncts and vowel signs need room above and below. */

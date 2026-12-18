@@ -25,7 +25,7 @@ function TodayPrayers({ enrollmentId, date, version }) {
           {PRAYERS.map((prayer) => {
             const { state } = readPrayer(prayer, d);
             return (
-              <li key={prayer} className="grid justify-items-center gap-1 rounded-lg bg-muted/60 px-0.5 py-2 text-xs leading-relaxed">
+              <li key={prayer} className="grid justify-items-center gap-1 rounded-lg bg-muted/60 px-0.5 py-2 text-caption leading-relaxed">
                 <StateMark state={state} />
                 <span className="font-medium">{t(prayer)}</span>
                 <span className="sr-only">{t(STATES[state].label)}</span>

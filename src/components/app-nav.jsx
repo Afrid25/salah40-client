@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
 
 const tabClass = (open) => cn(
-  "flex min-h-15 w-full flex-col items-center justify-center gap-0.5 rounded-lg px-px text-xs leading-relaxed font-medium focus-visible:outline-2 focus-visible:-outline-offset-2",
+  "flex min-h-15 w-full flex-col items-center justify-center gap-0.5 rounded-lg px-px text-caption leading-relaxed font-medium focus-visible:outline-2 focus-visible:-outline-offset-2",
   "topnav:min-h-11 topnav:flex-row topnav:gap-2 topnav:px-2 topnav:text-sm topnav:hover:bg-muted",
   open ? "text-active" : "text-muted-foreground hover:text-foreground",
 );
@@ -23,7 +23,7 @@ function TabLink({ tab: { id, href, icon: Icon, label, badge }, open }) {
       <span className="relative">
         <Icon aria-hidden="true" className="size-6 shrink-0 topnav:size-4" strokeWidth={open ? 2.4 : 2} />
         {badge > 0 && (
-          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-accent px-1 text-center text-[0.6875rem] leading-5 font-bold text-accent-foreground ring-2 ring-card topnav:-top-2 topnav:left-2.5">
+          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-accent px-1 text-center text-caption leading-5 font-bold text-accent-foreground ring-2 ring-card topnav:-top-2 topnav:left-2.5">
             {num(badge)}
           </span>
         )}

@@ -27,7 +27,7 @@ function Badge({ count, isCollapsed }) {
     <>
       <span aria-hidden="true" className={isCollapsed
         ? "absolute end-2 top-2 size-2 rounded-full bg-brand-orange"
-        : "min-w-6 rounded-full bg-brand-orange px-1.5 text-center text-xs leading-6 font-bold text-white"}>
+        : "min-w-6 rounded-full bg-brand-orange px-1.5 text-center text-caption leading-6 font-bold text-white"}>
         {!isCollapsed && num(count)}
       </span>
       <span className="sr-only">, {t("peopleToReview", { n: count })}</span>
@@ -78,7 +78,7 @@ function Person({ user, isCollapsed }) {
       <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 text-sm font-bold">{[...name][0]?.toUpperCase()}</span>
       <span className={cn("min-w-0 leading-snug", isCollapsed && "sr-only")}>
         <span className="block text-sm font-semibold break-words">{name}</span>
-        <span className="block text-xs text-glass-muted">{t("roleAdmin")}</span>
+        <span className="block text-caption text-glass-muted">{t("roleAdmin")}</span>
       </span>
     </div>
   );
@@ -125,7 +125,7 @@ export function AdminRail({ views, view, user }) {
           <LogoMark className="size-9 shrink-0" />
           <span className={cn("min-w-0 flex-1 leading-snug", isCollapsed && "sr-only")}>
             <span className="block text-base font-bold"><Wordmark /></span>
-            <span className="block text-xs text-glass-muted">{t("tagline")}</span>
+            <span className="block text-caption text-glass-muted">{t("tagline")}</span>
           </span>
         </div>
         <SearchField query={query} onQuery={setQuery} isCollapsed={isCollapsed} inputRef={inputRef}

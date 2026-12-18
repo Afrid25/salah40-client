@@ -7,7 +7,7 @@ import { timeAgo } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky";
-const BADGE = "inline-flex items-center gap-1 rounded-full bg-brand-orange px-2 text-xs leading-6 font-bold text-glass-ink";
+const BADGE = "inline-flex items-center gap-1 rounded-full bg-brand-orange px-2 text-caption leading-6 font-bold text-glass-ink";
 
 /** The sliding gradient around the top notice. Still under reduced motion (see globals.css). */
 function GlowFrame({ children }) {
@@ -54,7 +54,7 @@ export function NoticeCard({ notice, now, isNew = false, isHero = false }) {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {isNew && <span className={BADGE}>{t("noticeNew")}</span>}
             {notice.isPinned && <span className={BADGE}><Pin aria-hidden="true" className="size-3" />{t("pinned")}</span>}
-            <time dateTime={notice.createdAt} className="text-xs leading-relaxed text-glass-muted">{timeAgo(lang, notice.createdAt, now)}</time>
+            <time dateTime={notice.createdAt} className="text-caption leading-relaxed text-glass-muted">{timeAgo(lang, notice.createdAt, now)}</time>
           </div>
           <h3 id={`${id}-title`} className="text-base leading-relaxed font-bold break-words text-white">{notice.title}</h3>
           <p ref={bodyRef} className={cn("leading-relaxed break-words whitespace-pre-line text-glass-fg", !isOpen && "line-clamp-2")}>{notice.body}</p>
@@ -63,7 +63,7 @@ export function NoticeCard({ notice, now, isNew = false, isHero = false }) {
               {t(isOpen ? "readLess" : "readMore")}
             </button>
           )}
-          {notice.expiresOn && <p className="text-xs text-glass-muted">{t("noticeUntil", { date: day(notice.expiresOn) })}</p>}
+          {notice.expiresOn && <p className="text-caption text-glass-muted">{t("noticeUntil", { date: day(notice.expiresOn) })}</p>}
         </div>
       </div>
     </article>

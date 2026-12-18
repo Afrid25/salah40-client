@@ -60,7 +60,7 @@ function Row({ notice, now, onChanged }) {
   return (
     <li className="grid gap-2">
       <NoticeCard notice={notice} now={now} />
-      {notice.isExpired && <p className="text-xs text-muted-foreground">{t("noticeExpired")}</p>}
+      {notice.isExpired && <p className="text-caption text-muted-foreground">{t("noticeExpired")}</p>}
       <ErrorNote error={action.error} />
       <div className="flex gap-2">
         <Button variant="outline" className="min-h-11" onClick={() => setEditing(true)}><Pencil aria-hidden="true" />{t("edit")}</Button>

@@ -25,7 +25,7 @@ export function WaqtSummary({ counts, total, extra, date, today, times, now, cur
             title={isPicked ? t("waqtClear") : t("waqtNotRecorded", { prayer: t(prayer) })}
             onClick={() => onPick(isPicked ? null : prayer)}
             className={cn(
-              "grid min-h-16 content-center justify-items-center gap-0.5 rounded-xl border bg-card px-1 py-2 text-center text-xs leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+              "grid min-h-16 content-center justify-items-center gap-0.5 rounded-xl border bg-card px-1 py-2 text-center text-caption leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
               current === prayer && "border-primary bg-primary/5 ring-2 ring-primary",
               isPicked && "bg-primary text-primary-foreground",
             )}

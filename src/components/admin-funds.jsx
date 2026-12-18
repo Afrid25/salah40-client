@@ -123,9 +123,9 @@ function LedgerRow({ entry, onReversed }) {
     <li className={cn("grid gap-2 py-2", entry.isReversed && "opacity-60")}>
       <div className="flex items-start justify-between gap-3">
         <ul className="min-w-0 flex-1"><EntryLine entry={entry} /></ul>
-        <span className="shrink-0 text-xs text-muted-foreground">{t("balanceAfter", { balance: taka(entry.balanceAfter) })}</span>
+        <span className="shrink-0 text-caption text-muted-foreground">{t("balanceAfter", { balance: taka(entry.balanceAfter) })}</span>
       </div>
-      {entry.isReversed && <p className="text-xs text-muted-foreground">{t("reversedAlready")}</p>}
+      {entry.isReversed && <p className="text-caption text-muted-foreground">{t("reversedAlready")}</p>}
       {canReverse && !isAsking && <Button variant="outline" className="min-h-11 justify-self-start" onClick={() => setAsking(true)}><Undo2 aria-hidden="true" />{t("fundReverse")}</Button>}
       {isAsking && (
         <form onSubmit={reverse} className="grid gap-2" noValidate>

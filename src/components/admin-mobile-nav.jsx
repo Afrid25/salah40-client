@@ -15,7 +15,7 @@ const SWIPE_PX = 60;
 
 const isOpen = (tab, view) => tab.id === (view?.parent ?? view?.id);
 const tabClass = (open) => cn(
-  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-px text-xs leading-relaxed font-medium transition-colors duration-200 motion-reduce:transition-none",
+  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-px text-caption leading-relaxed font-medium transition-colors duration-200 motion-reduce:transition-none",
   FOCUS, open ? OPEN : IDLE,
 );
 
@@ -26,7 +26,7 @@ function BarTab({ tab: { id, icon: Icon, label, badge }, open }) {
       <span className="relative">
         <Icon aria-hidden="true" className="size-6 shrink-0" strokeWidth={open ? 2.4 : 2} />
         {badge > 0 && (
-          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-brand-orange px-1 text-center text-[0.6875rem] leading-5 font-bold text-white">{num(badge)}</span>
+          <span aria-hidden="true" className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-brand-orange px-1 text-center text-caption leading-5 font-bold text-white">{num(badge)}</span>
         )}
       </span>
       <span className="max-w-full truncate">{t(label)}</span>

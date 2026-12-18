@@ -33,7 +33,7 @@ export function ReviewStatusBadge({ review, className }) {
   const label = kind === "PENDING" ? t("reviewPending", { n: count }) : t("reviewAllDone");
   return (
     <span role="img" aria-label={label} title={label}
-      className={cn("grid h-5.5 min-w-5.5 place-items-center rounded-full px-1 text-xs leading-none font-bold ring-2 ring-card", LOOK[kind], className)}>
+      className={cn("grid h-5.5 min-w-5.5 place-items-center rounded-full px-1 text-caption leading-none font-bold ring-2 ring-card", LOOK[kind], className)}>
       {kind === "PENDING" ? <span aria-hidden="true">{num(count)}</span> : <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />}
     </span>
   );
